@@ -11,7 +11,7 @@
 3. Wrote the extraction pipeline (src/ingest): 8.3M measurements covering 5,738 human proteins, 1.56M compounds and 5.06M drug–protein pairs; streamed the 9 GB BindingDB file down to 2.34M human records.
 4. Profiled the data by protein family, source, assay quality, endpoint and missing values, with plots (interaction skew, potency distribution).
 5. Measured ChEMBL–BindingDB overlap: the naive count is 13× inflated because each database copies the other; BindingDB would add only ~8% new pairs.
-6. Added 10 automated tests (e.g. censored values survive extraction). A full re-run reproduced all 16 result files byte-for-byte. Published the Stage 0 data report.
+6. Added 10 automated tests (e.g. censored values survive extraction). A full re-run reproduced all 16 result files byte-for-byte. A later independent rebuild on different hardware/OS and a fresh environment reproduced the ChEMBL 37 extraction, standardization and Network 1 checkpoints exactly (see `REPRODUCIBILITY_2026-12-02.md`). Published the Stage 0 data report.
 ```
 
 ### ROADBLOCKS & CHALLENGES ENCOUNTERED
@@ -68,4 +68,5 @@ https://github.com/Itsabhirajurs/Trust_DTI/compare/2430958c632a98171afd075aa9267
 | `W3_07_interaction_skew.png` | Partners per protein and per compound (log scale) |
 | `W3_08_pchembl_distribution.png` | Potency distribution, overall and top 3 families |
 | `W3_09_trial_and_error_log.png` | What went wrong, how we caught it, what changed |
+| `REPRODUCIBILITY_2026-12-02.md` | Independent cross-machine rebuild of ChEMBL 37 and Network 1 |
 | `references.md` | Data sources, tools and literature |

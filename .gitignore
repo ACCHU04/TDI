@@ -13,6 +13,7 @@ data/processed/*
 
 # secrets, if any API keys come later
 .env
+cases/sealed.json
 
 # notebook checkpoints
 .ipynb_checkpoints/

@@ -1,13 +1,14 @@
 # STATUS: current TrustDTI project state
 
-*Last updated: 2026-11-29. Detailed history is maintained in `PROJECT_LOG.md`.*
+*Last updated: 2026-12-02. Detailed history is maintained in `PROJECT_LOG.md`.*
 
 ## One-line state
 
 **TrustDTI has a validated measured DTI network, a curated protein–disease association network, a classical baseline, a row-capped ChemBERTa + ESM-2 Fusion V1 pilot, an integrated local fusion inference path, a small human-reviewed literature pilot, and a working disease-first local Streamlit graph prototype.** The main retrieval hypothesis is not yet established: the reviewed evidence set is small and disease-context-only, with no CONTRADICT records. The application operates on local curated Parquet data and is not a continuously updating knowledge graph.
 
-## Current verified checkpoint — 29 November 2026
+## Current verified checkpoint — 2 December 2026
 
+- Independent ChEMBL 37 rebuild on different hardware/OS and a fresh Python 3.12.6 environment matched all Network 1 checkpoints; validation 13/13; fast suite 94 passed, 1 deselected. See `reports/week03_data_pipeline/REPRODUCIBILITY_2026-12-02.md`.
 - Fusion V1: 14/14 predictor tests passed; real-pair CPU parity smoke test passed within the 0.005 tolerance (absolute probability difference approximately 0.00013).
 - Selected full regression suite: 99 passed, 1 deselected.
 - Human evidence review: 8 unique candidate–publication pairs; 7 SUPPORT, 1 UNKNOWN, 0 CONTRADICT; all reviewed records were DISEASE_CONTEXT.
@@ -22,7 +23,7 @@
 - 1,006,840 compounds and 2,312 proteins.
 - 748,430 ACTIVE and 1,157,156 INACTIVE records.
 - Random, drug-cold, target-cold and temporal split definitions.
-- Earlier data validation passed 13 checks; one retained row per compound–protein pair.
+- Independent rebuild from ChEMBL 37 on 2026-12-02 matched all manifest counts; validation passed 13/13 checks; one retained row per compound–protein pair.
 - Unmeasured pairs remain untested; they are not relabelled INACTIVE.
 
 ### Network 2 — curated protein–disease associations

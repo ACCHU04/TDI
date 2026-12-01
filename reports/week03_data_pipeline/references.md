@@ -27,7 +27,7 @@ Repository: https://github.com/Itsabhirajurs/Trust_DTI
 
 ## Tools and documentation
 - ChEMBL schema documentation: https://chembl.gitbook.io/chembl-interface-documentation/ (table and field meanings)
-- EBI ChEMBL downloads and checksums: https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/latest/
+- EBI ChEMBL downloads and checksums: https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/
 - pandas: https://pandas.pydata.org/docs/ · Apache Arrow / Parquet: https://arrow.apache.org/docs/python/
 - SQLite: https://www.sqlite.org/docs.html · pytest: https://docs.pytest.org/
 - ChEMBL web client: https://github.com/chembl/chembl_webresource_client

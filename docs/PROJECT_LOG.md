@@ -1,3 +1,23 @@
+## 2026-12-02 · Independent ChEMBL 37 rebuild on new workstation
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; commit `c226c81` · **Stage / project week:** reproducibility audit / Week 12
+**Done:**
+- Downloaded ChEMBL 37 from the versioned EBI release URL; verified `5,764,252,857` bytes and SHA-256 `33c203740555f96067710cdfc1c3c55d890660e5908ec5cbf5817492c290d281`.
+- Extracted the `30,480,314,368`-byte SQLite database; confirmed `ChEMBL_37` and `24,527,044` activities.
+- Ran `chembl_extract`, `standardize_compounds`, `build_network1` and `validate_network1` in a fresh Python 3.12.6 environment on different hardware/OS.
+- All checkpoints matched the committed outputs: 5,869 targets; 8,299,186 activity rows; 1,559,417 compounds in; 1,557,250 standardized OK; 1,905,586 Network 1 rows; 748,430 ACTIVE / 1,157,156 INACTIVE; 1,006,840 compounds; 2,312 proteins.
+- Network 1 validation passed 13/13; fast suite passed 94 tests with 1 deselected and 0 skipped.
+- Replaced the `latest` ChEMBL URL with the versioned release URL in `data/MANIFEST.md` and `reports/week03_data_pipeline/references.md`.
+- Added `reports/week03_data_pipeline/REPRODUCIBILITY_2026-12-02.md` and updated the Week 3 form entries.
+
+**Found:** regenerated tracked result files had no substantive content differences; Git showed only Windows line-ending metadata. The cross-machine run strengthens the earlier same-machine rerun claim.
+**Changed vs plan:** none.
+**Decisions:** none.
+**Open / next:** BindingDB, Network 2, Week 10 candidates, Streamlit app, Fusion V1 weights/calibration/conformal artifacts and `cases/sealed.json` remain unavailable/not rebuilt. Do not hash the sealed file until it exists.
+**For the owner to understand:** the same ChEMBL source, checksum and pipeline reproduced every expected Network 1 number on a different machine. That is a stronger reproducibility result than rerunning on the original laptop.
+
+---
+
 ## 2026-11-22 · Week 11 local Network 2 validation, candidate build and retrieval diagnostics
 
 **Where:** Windows research workstation `C:\Users\91701\code\Trust_DTI`; documentation checkpoint captured to GitHub branch `docs/week11-actual-progress` · **Stage / project week:** Week 11 / final Network 2 + adaptive literature retrieval pilot
