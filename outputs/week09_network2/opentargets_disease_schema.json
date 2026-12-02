@@ -1,0 +1,100 @@
+[
+  {
+    "file": "00000000.parquet",
+    "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/disease/00000000.parquet",
+    "rows": 45896,
+    "columns": [
+      {
+        "name": "id",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "code",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "name",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "description",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "dbXRefs",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "parents",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "exactSynonyms",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "relatedSynonyms",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "narrowSynonyms",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "broadSynonyms",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "obsoleteTerms",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "obsoleteXRefs",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "children",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "ancestors",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "therapeuticAreas",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "descendants",
+        "type": "large_list<element: large_string>",
+        "nullable": true
+      },
+      {
+        "name": "ontology",
+        "type": "struct<isTherapeuticArea: bool, leaf: bool, sources: struct<url: large_string, name: large_string>>",
+        "nullable": true
+      },
+      {
+        "name": "synonyms",
+        "type": "struct<hasExactSynonym: large_list<element: large_string>, hasRelatedSynonym: large_list<element: large_string>, hasNarrowSynonym: large_list<element: large_string>, hasBroadSynonym: large_list<element: large_string>>",
+        "nullable": true
+      }
+    ],
+    "local_path": "E:\\Project\\Trust_DTI\\data\\external\\opentargets\\26.09\\disease\\00000000.parquet"
+  }
+]

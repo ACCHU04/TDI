@@ -3,7 +3,7 @@
   "task": "Open Targets target-index validation",
   "release": "26.09",
   "source_url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/target/",
-  "retrieved_at_utc": "2026-11-07T19:05:20.308589+00:00",
+  "retrieved_at_utc": "2026-12-01T23:07:32.296673+00:00",
   "downloaded_parquet_shards": 3,
   "target_index_rows": 78733,
   "target_index_unique_ids": 78733,
@@ -26,9 +26,9 @@
   },
   "opentargets_target_found_percentage": 99.5242,
   "outputs": {
-    "target_index": "C:\\Users\\91701\\code\\Trust_DTI\\outputs\\week09_network2\\opentargets_target_index.csv",
-    "target_bridge": "C:\\Users\\91701\\code\\Trust_DTI\\outputs\\week09_network2\\uniprot_opentargets_target_bridge.csv",
-    "accession_summary": "C:\\Users\\91701\\code\\Trust_DTI\\outputs\\week09_network2\\uniprot_opentargets_accession_summary.csv",
-    "validation_issues": "C:\\Users\\91701\\code\\Trust_DTI\\outputs\\week09_network2\\opentargets_target_validation_issues.csv"
+    "target_index": "E:\\Project\\Trust_DTI\\outputs\\week09_network2\\opentargets_target_index.csv",
+    "target_bridge": "E:\\Project\\Trust_DTI\\outputs\\week09_network2\\uniprot_opentargets_target_bridge.csv",
+    "accession_summary": "E:\\Project\\Trust_DTI\\outputs\\week09_network2\\uniprot_opentargets_accession_summary.csv",
+    "validation_issues": "E:\\Project\\Trust_DTI\\outputs\\week09_network2\\opentargets_target_validation_issues.csv"
   }
 }

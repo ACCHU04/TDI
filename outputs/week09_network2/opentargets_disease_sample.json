@@ -1,0 +1,165 @@
+[
+  {
+    "id": "GO_0000050",
+    "code": "http://purl.obolibrary.org/obo/GO_0000050",
+    "name": "urea cycle",
+    "description": "The sequence of reactions by which arginine is synthesized from ornithine, then cleaved to yield urea and regenerate ornithine. The overall reaction equation is NH3 + CO2 + aspartate + 3 ATP + 2 H2O = urea + fumarate + 2 ADP + 2 phosphate + AMP + diphosphate.",
+    "dbXRefs": [
+      "Reactome:R-HSA-70635",
+      "Wikipedia:Urea_cycle"
+    ],
+    "parents": [
+      "GO_0009058"
+    ],
+    "exactSynonyms": [
+      "ornithine cycle",
+      "urea biosynthesis",
+      "urea biosynthetic process"
+    ],
+    "relatedSynonyms": [],
+    "narrowSynonyms": [],
+    "broadSynonyms": [],
+    "obsoleteTerms": [],
+    "obsoleteXRefs": [],
+    "children": [],
+    "ancestors": [
+      "GO_0009058",
+      "GO_0008152",
+      "GO_0009987",
+      "GO_0008150"
+    ],
+    "therapeuticAreas": [
+      "GO_0008150"
+    ],
+    "descendants": [],
+    "ontology": {
+      "isTherapeuticArea": false,
+      "leaf": false,
+      "sources": {
+        "url": "http://purl.obolibrary.org/obo/GO_0000050",
+        "name": "GO_0000050"
+      }
+    },
+    "synonyms": {
+      "hasExactSynonym": [
+        "ornithine cycle",
+        "urea biosynthesis",
+        "urea biosynthetic process"
+      ],
+      "hasRelatedSynonym": [],
+      "hasNarrowSynonym": [],
+      "hasBroadSynonym": []
+    }
+  },
+  {
+    "id": "GO_0000096",
+    "code": "http://purl.obolibrary.org/obo/GO_0000096",
+    "name": "sulfur amino acid metabolic process",
+    "description": "The chemical reactions and pathways involving amino acids containing sulfur.",
+    "dbXRefs": [
+      "Reactome:R-HSA-1614635"
+    ],
+    "parents": [
+      "GO_0006790"
+    ],
+    "exactSynonyms": [
+      "sulfur amino acid metabolism",
+      "sulphur amino acid metabolic process",
+      "sulphur amino acid metabolism"
+    ],
+    "relatedSynonyms": [],
+    "narrowSynonyms": [],
+    "broadSynonyms": [],
+    "obsoleteTerms": [],
+    "obsoleteXRefs": [],
+    "children": [
+      "GO_0009087",
+      "GO_0050667"
+    ],
+    "ancestors": [
+      "GO_0006790",
+      "GO_0008152",
+      "GO_0009987",
+      "GO_0008150"
+    ],
+    "therapeuticAreas": [
+      "GO_0008150"
+    ],
+    "descendants": [
+      "GO_0009087",
+      "GO_0050667"
+    ],
+    "ontology": {
+      "isTherapeuticArea": false,
+      "leaf": false,
+      "sources": {
+        "url": "http://purl.obolibrary.org/obo/GO_0000096",
+        "name": "GO_0000096"
+      }
+    },
+    "synonyms": {
+      "hasExactSynonym": [
+        "sulfur amino acid metabolism",
+        "sulphur amino acid metabolic process",
+        "sulphur amino acid metabolism"
+      ],
+      "hasRelatedSynonym": [],
+      "hasNarrowSynonym": [],
+      "hasBroadSynonym": []
+    }
+  },
+  {
+    "id": "GO_0000226",
+    "code": "http://purl.obolibrary.org/obo/GO_0000226",
+    "name": "microtubule cytoskeleton organization",
+    "description": "A process that is carried out at the cellular level which results in the assembly, arrangement of constituent parts, or disassembly of cytoskeletal structures comprising microtubules and their associated proteins.",
+    "dbXRefs": [],
+    "parents": [
+      "GO_0006996"
+    ],
+    "exactSynonyms": [
+      "microtubule cytoskeleton organisation"
+    ],
+    "relatedSynonyms": [
+      "microtubule cytoskeleton organization and biogenesis"
+    ],
+    "narrowSynonyms": [],
+    "broadSynonyms": [],
+    "obsoleteTerms": [],
+    "obsoleteXRefs": [],
+    "children": [
+      "GO_0007051"
+    ],
+    "ancestors": [
+      "GO_0006996",
+      "GO_0016043",
+      "GO_0009987",
+      "GO_0008150"
+    ],
+    "therapeuticAreas": [
+      "GO_0008150"
+    ],
+    "descendants": [
+      "GO_0007051",
+      "GO_0007052"
+    ],
+    "ontology": {
+      "isTherapeuticArea": false,
+      "leaf": false,
+      "sources": {
+        "url": "http://purl.obolibrary.org/obo/GO_0000226",
+        "name": "GO_0000226"
+      }
+    },
+    "synonyms": {
+      "hasExactSynonym": [
+        "microtubule cytoskeleton organisation"
+      ],
+      "hasRelatedSynonym": [
+        "microtubule cytoskeleton organization and biogenesis"
+      ],
+      "hasNarrowSynonym": [],
+      "hasBroadSynonym": []
+    }
+  }
+]

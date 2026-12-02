@@ -1,0 +1,101 @@
+{
+  "project": "TrustDTI",
+  "task": "Network 2 quality validation",
+  "validated_at_utc": "2026-12-02T00:32:06.299616+00:00",
+  "release": "26.09",
+  "checks": {
+    "bridge_one_to_one_accession": true,
+    "bridge_one_to_one_target": true,
+    "source_mapping_consistent": true,
+    "overall_mapping_consistent": true,
+    "source_rows_are_datasource_level": true,
+    "overall_rows_are_overall": true,
+    "overall_aggregation_value_empty": true,
+    "source_release_is_26_09": true,
+    "overall_release_is_26_09": true,
+    "source_id_present": true,
+    "source_keys_unique": true,
+    "overall_target_disease_keys_unique": true,
+    "source_score_within_0_1": true,
+    "overall_score_within_0_1": true,
+    "source_provenance_curated": true,
+    "overall_provenance_curated": true,
+    "disease_metadata_join_has_named_rows": true
+  },
+  "all_critical_checks_passed": true,
+  "warnings": [],
+  "bridge": {
+    "rows": 2295,
+    "unique_uniprot_accessions": 2295,
+    "unique_ensembl_ids": 2295
+  },
+  "source_specific": {
+    "rows": 1739224,
+    "unknown_uniprot_accession_rows": 0,
+    "uniprot_to_target_mismatch_rows": 0,
+    "unique_uniprot_accessions": 2295,
+    "unique_target_ids": 2295,
+    "rows_with_duplicate_keys": 0,
+    "aggregation_type_counts": {
+      "datasourceId": 1739224
+    },
+    "rows_missing_source_id": 0,
+    "rows_with_non_curated_provenance": 0,
+    "association_score": {
+      "rows": 1739224,
+      "null_or_non_numeric": 0,
+      "minimum": 0.0,
+      "maximum": 0.988562906674573,
+      "out_of_range_0_1": 0
+    },
+    "unique_disease_ids": 21268,
+    "unique_target_disease_pairs": 1633220,
+    "datasource_counts": {
+      "europepmc": 752854,
+      "impc": 680209,
+      "gwas_credible_sets": 165102,
+      "clinical_precedence": 56902,
+      "cancer_gene_census": 33961,
+      "expression_atlas": 25246,
+      "eva": 8366,
+      "gene_burden": 2780,
+      "genomics_england": 2589,
+      "crispr_screen": 2389,
+      "uniprot_literature": 1451,
+      "orphanet": 1359,
+      "uniprot_variants": 1161,
+      "intogen": 1139,
+      "gene2phenotype": 911,
+      "clingen": 825,
+      "eva_somatic": 781,
+      "reactome": 648,
+      "cancer_biomarkers": 331,
+      "crispr": 220
+    }
+  },
+  "overall_direct": {
+    "rows": 1633220,
+    "unknown_uniprot_accession_rows": 0,
+    "uniprot_to_target_mismatch_rows": 0,
+    "unique_uniprot_accessions": 2295,
+    "unique_target_ids": 2295,
+    "rows_with_duplicate_target_disease_keys": 0,
+    "aggregation_type_counts": {
+      "overall": 1633220
+    },
+    "rows_with_nonempty_aggregation_value": 0,
+    "rows_with_non_curated_provenance": 0,
+    "rows_missing_disease_name": 0,
+    "disease_name_coverage_fraction": 1.0,
+    "association_score": {
+      "rows": 1633220,
+      "null_or_non_numeric": 0,
+      "minimum": 0.0,
+      "maximum": 0.9138468741995438,
+      "out_of_range_0_1": 0
+    },
+    "unique_disease_ids": 21268,
+    "unique_target_disease_pairs": 1633220
+  },
+  "interpretation": "Source-specific and overall-direct association scores are separate Open Targets products. They are prioritisation scores, not probabilities or causal proof."
+}

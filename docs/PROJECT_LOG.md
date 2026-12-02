@@ -1,3 +1,24 @@
+## 2026-12-02 · Full Open Targets 26.09 Network 2 rebuild on new workstation
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `c226c81` · **Stage / project week:** reproducibility audit / Week 12
+**Done:**
+- Ran the full five-script Open Targets 26.09 Network 2 rebuild: target validation, bridge preparation, source-specific extraction, overall-direct extraction and joint validation.
+- Target audit: `78,733` target-index rows; `2,312` input UniProt accessions; `2,303` with Ensembl mapping; `2,301` with an Open Targets target; `99.52%` target-found rate.
+- High-confidence bridge: `2,295` targets; `17` accessions requiring review; `1` non-protein-coding target.
+- Source-specific direct associations: `7,522,466` input rows filtered to `1,739,224` retained rows; `2,295` targets; `21,268` diseases; `0` duplicate keys.
+- Overall-direct associations: `7,225,847` input rows filtered to `1,633,220` rows; `2,295` targets; `21,268` diseases; `100%` disease-name coverage; no unmatched disease metadata.
+- Network 2 validation passed `17/17` critical checks with zero warnings. Network 2 tests passed `12/12`; full fast suite passed `94` with `1` deselected.
+- Regenerated target index, target bridge and primary bridge were identical to the pre-rebuild copies after LF normalization. Recorded row counts, artifact sizes and SHA-256 fingerprints in `reports/week03_data_pipeline/REPRODUCIBILITY_2026-12-02.md`.
+- Fixed two execution-safety issues exposed by the rebuild: close the PyArrow reader before the Windows atomic rename in the target validator; normalize null-like `aggregationValue` values and mark the curated field nullable in the overall-direct builder.
+
+**Found:** the full Network 2 data path reproduces the expected target, bridge, direct and overall-direct checkpoint counts. Open Targets does not publish per-file checksums for these bulk files, so the scripts recorded per-shard SHA-256 values in their manifests/audits.
+**Changed vs plan:** no scientific scope change; two code fixes were required for Windows and the 26.09 null sentinel.
+**Decisions:** keep source-specific and overall-direct association products separate; treat Open Targets scores as prioritisation signals, not probabilities or causal proof.
+**Open / next:** the separate backup repo `ACCHU04/TDI` is configured as remote `backup`, but the push is blocked until the GitHub credential has `workflow` scope. Week 10 candidates, retrieval outputs, Streamlit app, Fusion V1 artifacts and `cases/sealed.json` remain unavailable locally.
+**For the owner to understand:** the Network 2 numbers were not copied from the old machine; they were regenerated from the Open Targets release and matched the expected checkpoint counts, with the target/bridge files exactly identical after line-ending normalization.
+
+---
+
 ## 2026-12-02 · Independent ChEMBL 37 rebuild on new workstation
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI`; commit `c226c81` · **Stage / project week:** reproducibility audit / Week 12

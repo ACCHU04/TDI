@@ -9,6 +9,7 @@
 ## Current verified checkpoint — 2 December 2026
 
 - Independent ChEMBL 37 rebuild on different hardware/OS and a fresh Python 3.12.6 environment matched all Network 1 checkpoints; validation 13/13; fast suite 94 passed, 1 deselected. See `reports/week03_data_pipeline/REPRODUCIBILITY_2026-12-02.md`.
+- Full five-script Open Targets 26.09 Network 2 rebuild reproduced 78,733 target-index rows, a 2,295-target bridge, 1,739,224 source-specific rows, 1,633,220 overall-direct rows and 21,268 disease IDs; validation 17/17; Network 2 tests 12/12; regenerated bridge/target CSVs identical after LF normalization.
 - Fusion V1: 14/14 predictor tests passed; real-pair CPU parity smoke test passed within the 0.005 tolerance (absolute probability difference approximately 0.00013).
 - Selected full regression suite: 99 passed, 1 deselected.
 - Human evidence review: 8 unique candidate–publication pairs; 7 SUPPORT, 1 UNKNOWN, 0 CONTRADICT; all reviewed records were DISEASE_CONTEXT.
@@ -27,11 +28,12 @@
 - Unmeasured pairs remain untested; they are not relabelled INACTIVE.
 
 ### Network 2 — curated protein–disease associations
-- Open Targets 26.09 high-confidence mapping bridge: 2,295 targets.
+- Open Targets 26.09 target index: 78,733 targets; 2,301 of 2,312 input accessions mapped to an Open Targets target.
+- High-confidence mapping bridge: 2,295 targets.
 - Source-specific direct associations: 1,739,224 rows.
 - Overall-direct associations: 1,633,220 rows.
-- 21,268 disease IDs.
-- Corrected local joint validation: 17/17 critical checks passed; zero warnings.
+- 21,268 disease IDs; 100% disease-name coverage in the overall-direct table.
+- Full five-script rebuild on 2026-12-02 reproduced all expected checkpoints; corrected joint validation passed 17/17 critical checks with zero warnings.
 - The Open Targets overall-direct score is an association/prioritisation signal, not a causal probability or proof of a compound–protein interaction.
 
 ## DTI models and evaluation
@@ -69,6 +71,13 @@ These are graph neighbourhood counts under the selected UI filters/limits, not t
 4. Repeat fusion experiments with multiple seeds and evaluate modality ablations and temporal calibration.
 5. Improve graph labels/layout and verify the complete disease → protein → compound → prediction → evidence journey.
 6. Keep LLM synthesis, explainable-AI attribution and live network expansion as future work until implemented and evaluated.
+
+## Repository backup
+
+- `origin` remains `https://github.com/Itsabhirajurs/Trust_DTI`.
+- `backup` is configured as `https://github.com/ACCHU04/TDI.git`.
+- Local `main` has three unpushed commits on top of `c226c81`, but pushing to `backup` is blocked until the GitHub credential has the `workflow` scope required by `.github/workflows/tests.yml`.
+- No raw/interim/processed data or `.venv` is pushed.
 
 ## Research safeguards
 

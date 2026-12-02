@@ -99,6 +99,10 @@ Open Targets 26.09 was used for protein–disease mapping and associations:
 
 The overall-direct score is a disease-context prioritisation signal. It is not a causal probability and does not establish that a compound binds the protein.
 
+### 4.3 Post-report cross-machine reproducibility check (2 December 2026)
+
+The ChEMBL 37 and Open Targets 26.09 data paths were independently rebuilt on different hardware and a fresh Python 3.12.6 environment. The ChEMBL-only Network 1 rebuild matched every expected checkpoint (1,905,586 pairs; 748,430 ACTIVE / 1,157,156 INACTIVE; 13/13 validation checks). The full five-script Network 2 rebuild reproduced 78,733 target-index rows, a 2,295-target bridge, 1,739,224 source-specific rows, 1,633,220 overall-direct rows and 21,268 disease IDs, with 17/17 validation checks and zero warnings. The regenerated target and bridge CSVs were identical after line-ending normalization; the full fast suite passed 94 tests with 1 deselected. BindingDB was not rebuilt. Details and artifact hashes are in `reports/week03_data_pipeline/REPRODUCIBILITY_2026-12-02.md`.
+
 ## 5. Fusion model evaluation
 
 Each split used approximately 5,000 training rows, 1,000 calibration rows and 2,000 test rows. Both models were evaluated on the same retained pair rows. The table reports raw test ROC-AUC; positive-slope Platt calibration preserves ranking and therefore does not change ROC-AUC.

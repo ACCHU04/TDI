@@ -1,0 +1,199 @@
+{
+  "project": "TrustDTI",
+  "task": "Open Targets direct association filtering",
+  "release": "26.09",
+  "retrieved_at_utc": "2026-12-02T00:09:29.597923+00:00",
+  "source_dataset": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/",
+  "input_shards_discovered": 14,
+  "input_rows_total": 7522466,
+  "primary_bridge_accessions": 2295,
+  "primary_bridge_target_ids": 2295,
+  "rows_matching_primary_target_bridge": 1739224,
+  "datasource_level_rows_written": 1739224,
+  "non_datasource_rows_excluded": 0,
+  "unique_target_ids_with_associations": 2295,
+  "primary_targets_without_association_rows": [],
+  "unique_disease_ids": 21268,
+  "unique_target_disease_datasource_keys": 1739224,
+  "duplicate_target_disease_datasource_rows": 0,
+  "aggregation_type_counts_for_matched_targets": {
+    "datasourceId": 1739224
+  },
+  "datasource_record_counts": {
+    "europepmc": 752854,
+    "gwas_credible_sets": 165102,
+    "impc": 680209,
+    "clinical_precedence": 56902,
+    "eva": 8366,
+    "expression_atlas": 25246,
+    "gene_burden": 2780,
+    "cancer_gene_census": 33961,
+    "reactome": 648,
+    "gene2phenotype": 911,
+    "genomics_england": 2589,
+    "crispr_screen": 2389,
+    "clingen": 825,
+    "intogen": 1139,
+    "eva_somatic": 781,
+    "cancer_biomarkers": 331,
+    "uniprot_literature": 1451,
+    "orphanet": 1359,
+    "uniprot_variants": 1161,
+    "crispr": 220
+  },
+  "association_score_summary": {
+    "count": 1739224,
+    "mean": 0.23845020059275635,
+    "minimum": 0.0,
+    "maximum": 0.988562906674573
+  },
+  "sum_of_evidence_count": 16257809,
+  "shard_audit": [
+    {
+      "shard": "part-00000-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00000-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 56371142,
+      "input_rows": 497136,
+      "target_matched_rows": 114855,
+      "datasource_rows_written": 114855,
+      "reused_existing_download": false,
+      "sha256": "790b88b94eab6092d909c73ea6c67a1e3ae0531af95770226acc79c73464bfae"
+    },
+    {
+      "shard": "part-00001-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00001-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 66444266,
+      "input_rows": 578448,
+      "target_matched_rows": 133979,
+      "datasource_rows_written": 133979,
+      "reused_existing_download": false,
+      "sha256": "e4ba7491cfdee93c5fd10b1536c3355a729cb7972e0782e7db64a038e0aec6a6"
+    },
+    {
+      "shard": "part-00002-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00002-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 57003009,
+      "input_rows": 496777,
+      "target_matched_rows": 114551,
+      "datasource_rows_written": 114551,
+      "reused_existing_download": false,
+      "sha256": "eebfc5f62d830bf8eac8256724b66a9bdce6820dc0b31fd5f0b79ba7daa6d949"
+    },
+    {
+      "shard": "part-00003-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00003-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 65486393,
+      "input_rows": 578748,
+      "target_matched_rows": 133537,
+      "datasource_rows_written": 133537,
+      "reused_existing_download": false,
+      "sha256": "bc2205ac8b272dbfbc707c21c0eeefb0751df1dcdbf63fd91cea409e7ce46ea1"
+    },
+    {
+      "shard": "part-00004-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00004-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 56585532,
+      "input_rows": 495946,
+      "target_matched_rows": 114738,
+      "datasource_rows_written": 114738,
+      "reused_existing_download": false,
+      "sha256": "e2f26ca9f98c3243b82dcf1bbf74d1975b793fb9c0562c43f8a95197709d6a9f"
+    },
+    {
+      "shard": "part-00005-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00005-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 66292295,
+      "input_rows": 578457,
+      "target_matched_rows": 134150,
+      "datasource_rows_written": 134150,
+      "reused_existing_download": false,
+      "sha256": "2b68e67e4251e5af3459c0c84a440dce3f2dd2f9ad896e67849daaf276c9306f"
+    },
+    {
+      "shard": "part-00006-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00006-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 66534710,
+      "input_rows": 579303,
+      "target_matched_rows": 134285,
+      "datasource_rows_written": 134285,
+      "reused_existing_download": false,
+      "sha256": "d4096ae93bb794b757ce9761475d9d19ea06251ea23b173d7835cf23aca5dc47"
+    },
+    {
+      "shard": "part-00007-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00007-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 57142036,
+      "input_rows": 497040,
+      "target_matched_rows": 114814,
+      "datasource_rows_written": 114814,
+      "reused_existing_download": false,
+      "sha256": "29a965f1b01247f379788de817d47e4d39cfa15451348d99c828008f3cb71510"
+    },
+    {
+      "shard": "part-00008-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00008-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 66177185,
+      "input_rows": 576022,
+      "target_matched_rows": 132819,
+      "datasource_rows_written": 132819,
+      "reused_existing_download": false,
+      "sha256": "9661ae2865eb2113e328e655d6e722a6880bae9a6b51d578afd1abceeaf0d9ce"
+    },
+    {
+      "shard": "part-00009-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00009-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 56982280,
+      "input_rows": 493142,
+      "target_matched_rows": 114499,
+      "datasource_rows_written": 114499,
+      "reused_existing_download": false,
+      "sha256": "a968dcc854aa9af6a6d464040e41a249f57ffac58389c0712dccc0c954976960"
+    },
+    {
+      "shard": "part-00010-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00010-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 66657963,
+      "input_rows": 579692,
+      "target_matched_rows": 133598,
+      "datasource_rows_written": 133598,
+      "reused_existing_download": false,
+      "sha256": "6c9b8e1b55b3f45a49fcbac2f2e91c291023a4d0efe845720491ea4e08af4add"
+    },
+    {
+      "shard": "part-00011-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00011-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 56919908,
+      "input_rows": 496417,
+      "target_matched_rows": 114543,
+      "datasource_rows_written": 114543,
+      "reused_existing_download": false,
+      "sha256": "cf98859cde9f246ddf1849267c27beeb8ca3c7d7177ed85b7c87cd1201743019"
+    },
+    {
+      "shard": "part-00012-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00012-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 65441648,
+      "input_rows": 580012,
+      "target_matched_rows": 133952,
+      "datasource_rows_written": 133952,
+      "reused_existing_download": false,
+      "sha256": "d82355ee44a4580c37cf945b6809d63205730133152389eeeea16b7b0ccf6bba"
+    },
+    {
+      "shard": "part-00013-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/association_by_datasource_direct/part-00013-12c9456a-96d1-4c6e-9d7e-c5504e6d478d-c000.zstd.parquet",
+      "file_size_bytes": 57193270,
+      "input_rows": 495326,
+      "target_matched_rows": 114904,
+      "datasource_rows_written": 114904,
+      "reused_existing_download": false,
+      "sha256": "77994c55d3adf2ba857c25ea5de90d59555a0e1a39b529c7ec6607b8567b4f64"
+    }
+  ],
+  "outputs": {
+    "filtered_parquet": "E:\\Project\\Trust_DTI\\data\\processed\\network2_direct_associations.parquet",
+    "source_counts_csv": "E:\\Project\\Trust_DTI\\outputs\\week09_network2\\network2_association_source_counts.csv",
+    "download_manifest_csv": "E:\\Project\\Trust_DTI\\outputs\\week09_network2\\network2_download_manifest.csv"
+  },
+  "interpretation_note": "associationScore is an Open Targets source-level association score. It is not a calibrated probability or proof of causality. Source-specific rows are retained separately and are not averaged or summed here."
+}
