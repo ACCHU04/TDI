@@ -11,6 +11,7 @@
 - Identified the only duplicate work: `PMID:37031222` and `DOI:10.1101/2022.06.03.22275600` are the published and medRxiv versions of the same taurolidine/HTR2B/schizophrenia study. The 48 pair rows therefore cover 47 publications; read the duplicate once and keep both rows in the sheets.
 - Added evaluator-only work grouping in `scripts/week10/evaluate_retrieval.py`: the published/preprint pair is collapsed for work-level metrics, while record-level metrics and the annotation sheets stay unchanged. Added work-level counts, coverage, precision, evidence shares, recall and conflict checks.
 - Added `tests/test_annotation_agreement.py` and evaluator work-group tests; full fast suite: 118 passed, 1 deselected.
+- Pushed `main` to `ACCHU04/TDI` using a repo-scoped SSH deploy key over `ssh.github.com:443`; verified remote `refs/heads/main` at `1622da1`. The HTTPS PAT route was rejected because it lacked `workflow` scope; no workflow file was removed.
 
 **Found:** the existing blinded sheet hides strategy and intent, but independent copies, a pre-drawn fallback subset and explicit provenance were still missing. Full-text retrieval makes access checking mandatory; otherwise an inaccessible methods/table mention can be misread as `UNKNOWN` or a negative finding.
 
@@ -18,7 +19,7 @@
 
 **Decisions:** D-023 independent annotation, strict UNKNOWN and provenance for Week 11; D-024 collapse the published/preprint duplicate only in the evaluator.
 
-**Open / next:** hand off both blinded sheets; freeze and hash the completed sheets; compute kappa on 20 or 48; adjudicate into the final sheet; then unblind and run the matched-budget evaluation. Backup push is still blocked by the PAT `workflow` scope.
+**Open / next:** hand off both blinded sheets; freeze and hash the completed sheets; compute kappa on 20 or 48; adjudicate into the final sheet; then unblind and run the matched-budget evaluation. Backup push is complete via the SSH deploy key.
 
 **For the owner to understand:** Abhishek is not labelling a different set of papers. He gets the same 48 blinded pair rows across 47 publications, or the pre-drawn 20 if time is short. Until both sheets are frozen, neither annotator should discuss a paper, a label or a general impression. Only after that do we measure agreement and resolve disagreements.
 
@@ -45,7 +46,7 @@
 
 **Decisions:** D-022 full-text field for mechanistic/counter/general retrieval. Keep UNKNOWN distinct from CONTRADICT; do not unblind the strategy key before annotation is frozen; candidate-set pooled counter-evidence recall is not exhaustive literature recall.
 
-**Open / next:** human-annotate the 48 blinded pair rows across 47 publications (Gate 4); run the matched-budget evaluator after annotation is complete (Gate 5); update the interim report and checklist. The backup push remains blocked by the personal-access-token `workflow` scope.
+**Open / next:** human-annotate the 48 blinded pair rows across 47 publications (Gate 4); run the matched-budget evaluator after annotation is complete (Gate 5); update the interim report and checklist. The backup push was blocked at that time by the personal-access-token `workflow` scope and was later completed via the SSH deploy key.
 
 **For the owner to understand:** the queries now find real mechanistic and counter-intent publications for most fixed pairs, but a hit only means that a paper mentions the drug, the target and words such as inhibit or resistant. A human must read the paper before it counts as SUPPORT or CONTRADICT.
 
@@ -67,7 +68,7 @@
 **Found:** the full Network 2 data path reproduces the expected target, bridge, direct and overall-direct checkpoint counts. Open Targets does not publish per-file checksums for these bulk files, so the scripts recorded per-shard SHA-256 values in their manifests/audits.
 **Changed vs plan:** no scientific scope change; two code fixes were required for Windows and the 26.09 null sentinel.
 **Decisions:** keep source-specific and overall-direct association products separate; treat Open Targets scores as prioritisation signals, not probabilities or causal proof.
-**Open / next:** the separate backup repo `ACCHU04/TDI` is configured as remote `backup`, but the push is blocked until the GitHub credential has `workflow` scope. Week 10 candidates, retrieval outputs, Streamlit app, Fusion V1 artifacts and `cases/sealed.json` remain unavailable locally.
+**Open / next:** the separate backup repo `ACCHU04/TDI` is configured as remote `backup`; at that time the push was blocked until the GitHub credential had `workflow` scope, later resolved via the SSH deploy key. Week 10 candidates, retrieval outputs, Streamlit app, Fusion V1 artifacts and `cases/sealed.json` remain unavailable locally.
 **For the owner to understand:** the Network 2 numbers were not copied from the old machine; they were regenerated from the Open Targets release and matched the expected checkpoint counts, with the target/bridge files exactly identical after line-ending normalization.
 
 ---

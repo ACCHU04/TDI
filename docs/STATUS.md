@@ -80,8 +80,8 @@ These are graph neighbourhood counts under the selected UI filters/limits, not t
 ## Repository backup
 
 - `origin` remains `https://github.com/Itsabhirajurs/Trust_DTI`.
-- `backup` is configured as `https://github.com/ACCHU04/TDI.git`.
-- Local `main` has three unpushed commits on top of `c226c81`, but pushing to `backup` is blocked until the GitHub credential has the `workflow` scope required by `.github/workflows/tests.yml`.
+- `backup` is configured as `https://github.com/ACCHU04/TDI.git`; pushes use the repo-scoped SSH deploy key at `C:\Users\Acchutha KS\.ssh\trustdti_backup_ed25519` over `ssh.github.com:443`.
+- `main` was pushed to `backup` on 2 December 2026; remote `refs/heads/main` was verified at `1622da1`. The earlier HTTPS PAT was rejected because it lacked `workflow` scope; no workflow file was removed.
 - No raw/interim/processed data or `.venv` is pushed.
 
 ## Research safeguards
