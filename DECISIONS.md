@@ -197,7 +197,7 @@ disjoint from that split's test set (needed by Week 7 conformal prediction). A l
 
 **Why.** Full-text retrieval has lower precision than title/abstract retrieval, so the annotation must separate a real mechanistic/contradictory result from an incidental co-mention. Independent labels and a preserved provenance split let the evaluation report both the gold-standard strength and the full-text access limitation. Parallel annotation is allowed; pre-drawing the fallback subset prevents selection based on impressions.
 
-**Evidence.** Code: `scripts/week11/prepare_independent_annotations.py`, `scripts/week11/compute_annotation_agreement.py`, `scripts/week11/finalize_annotations.py`, `scripts/week11/preflight_annotations.py`; tests: `tests/test_annotation_agreement.py`, `tests/test_annotation_preflight.py` and `tests/test_retrieval_evaluation.py` (127 tests pass); protocol: `docs/stages/retrieval_router.md` and `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` section 9; generated setup: `outputs/week11/retrieval_runs/20261202T064516Z/annotation_setup_manifest.json`.
+**Evidence.** Code: `scripts/week11/prepare_independent_annotations.py`, `scripts/week11/compute_annotation_agreement.py`, `scripts/week11/finalize_annotations.py`, `scripts/week11/preflight_annotations.py`; tests: `tests/test_annotation_agreement.py`, `tests/test_annotation_preflight.py` and `tests/test_retrieval_evaluation.py` (128 tests pass); protocol: `docs/stages/retrieval_router.md` and `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` section 9; generated setup: `outputs/week11/retrieval_runs/20261202T064516Z/annotation_setup_manifest.json`.
 
 **Status.** LOCKED for the Week 11 annotation. The strategy key remains sealed until the final adjudicated sheet is frozen.
 
@@ -226,6 +226,6 @@ The contributed state is committed as `3d71055` with author Acchutha KS. The ChE
 
 **Why.** The two records are the published article and medRxiv preprint of the same taurolidine/HTR2B/schizophrenia study. Collapsing them in the sheet would invalidate the hashes and force annotation to restart; keeping both rows preserves provenance but would double-count one work in work-level denominators.
 
-**Evidence.** Code: `scripts/week10/evaluate_retrieval.py`; tests: `tests/test_retrieval_evaluation.py`; protocol: `docs/stages/retrieval_router.md` metrics section; report: `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` sections 8 and 9. Fast suite: 127 passed, 1 deselected.
+**Evidence.** Code: `scripts/week10/evaluate_retrieval.py`; tests: `tests/test_retrieval_evaluation.py`; protocol: `docs/stages/retrieval_router.md` metrics section; report: `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` sections 8 and 9. Fast suite: 128 passed, 1 deselected.
 
 **Status.** LOCKED for the Week 11 evaluation. Revisit only if a second duplicate work is confirmed.

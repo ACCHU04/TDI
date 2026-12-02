@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 
 from scripts.week11.finalize_annotations import FINAL_COLUMNS
@@ -9,6 +11,7 @@ from scripts.week11.preflight_annotations import (
     validate_adjudication_frames,
     validate_final_frame,
     validate_handoff_frames,
+    validate_package,
 )
 from scripts.week11.prepare_independent_annotations import ANNOTATION_COLUMNS
 
@@ -242,3 +245,102 @@ def test_manifest_hash_detects_mismatch(tmp_path) -> None:
         include_mutable_annotation_files=True,
     )
     assert any("Source sheet hash mismatch" in error for error in errors)
+
+
+def write_package_run(run_dir, stage: str) -> dict:
+    source = run_dir / "source.csv"
+    source.write_text("pair_id\np1\np2\n", encoding="utf-8")
+    frame_a = annotation_rows(["p1", "p2"], "ABHISHEK")
+    frame_b = annotation_rows(["p1", "p2"], "OWNER")
+    subset = frame_a.iloc[[0]].copy()
+    subset_ids = pd.DataFrame({"pair_id": ["p1"]})
+
+    frame_a.to_csv(run_dir / "retrieval_annotation_abhishek.csv", index=False)
+    frame_b.to_csv(run_dir / "retrieval_annotation_owner.csv", index=False)
+    subset.to_csv(run_dir / "retrieval_annotation_abhishek_20.csv", index=False)
+    subset_ids.to_csv(run_dir / "annotation_kappa_subset_20_ids.csv", index=False)
+    (run_dir / "annotation_kappa_subset_20_sha256.txt").write_text(
+        "placeholder-subset-hash\n", encoding="utf-8"
+    )
+    (run_dir / "retrieval_strategy_key.csv").write_text(
+        "strategy_code,strategy\n", encoding="utf-8"
+    )
+    (run_dir / "retrieval_strategy_manifest.csv").write_text(
+        "pair_id,strategy_code\n", encoding="utf-8"
+    )
+
+    file_names = {
+        "annotator_a": "retrieval_annotation_abhishek.csv",
+        "annotator_b": "retrieval_annotation_owner.csv",
+        "subset_sheet": "retrieval_annotation_abhishek_20.csv",
+        "subset_ids": "annotation_kappa_subset_20_ids.csv",
+        "subset_hash": "annotation_kappa_subset_20_sha256.txt",
+    }
+    files = {
+        key: {"path": name, "sha256": sha256_file(run_dir / name)}
+        for key, name in file_names.items()
+    }
+    sealed_names = {
+        "retrieval_strategy_key.csv": "retrieval_strategy_key.csv",
+        "retrieval_strategy_manifest.csv": "retrieval_strategy_manifest.csv",
+    }
+    sealed = {
+        key: {"path": name, "sha256": sha256_file(run_dir / name)}
+        for key, name in sealed_names.items()
+    }
+    manifest = {
+        "pair_count": 2,
+        "subset_size": 1,
+        "annotators": ["ABHISHEK", "OWNER"],
+        "source_sheet": "source.csv",
+        "source_sheet_sha256": sha256_file(source),
+        "files": files,
+        "sealed_strategy_files": sealed,
+    }
+
+    if stage == "final":
+        completed_rows(["p1", "p2"], "OWNER").to_csv(
+            run_dir / "retrieval_annotation_owner.csv", index=False
+        )
+        final = final_rows(["p1", "p2"])
+        final_path = run_dir / "retrieval_annotation_final.csv"
+        final.to_csv(final_path, index=False)
+        (run_dir / "annotation_finalization.json").write_text(
+            json.dumps({"output_sha256": sha256_file(final_path)}),
+            encoding="utf-8",
+        )
+    elif stage == "adjudication":
+        completed_a = completed_rows(["p1", "p2"], "ABHISHEK")
+        completed_a.loc[0, "direction_label"] = "CONTRADICT"
+        completed_a.to_csv(run_dir / "retrieval_annotation_abhishek.csv", index=False)
+        completed_rows(["p1", "p2"], "OWNER").to_csv(
+            run_dir / "retrieval_annotation_owner.csv", index=False
+        )
+        pd.DataFrame(
+            [
+                {
+                    "pair_id": "p1",
+                    "final_direction_label": "SUPPORT",
+                    "final_evidence_category": "MECHANISTIC",
+                    "final_annotation_rationale": "The abstract supports SUPPORT.",
+                }
+            ]
+        ).to_csv(run_dir / "annotation_disagreements.csv", index=False)
+    return manifest
+
+
+def test_package_preflight_accepts_all_three_stages(tmp_path) -> None:
+    for stage in ("handoff", "final", "adjudication"):
+        run_dir = tmp_path / stage
+        run_dir.mkdir()
+        manifest = write_package_run(run_dir, stage)
+        result = validate_package(
+            run_dir,
+            stage,
+            manifest=manifest,
+            expected_pair_count=2,
+            expected_subset_size=1,
+            expected_work_count=2,
+            duplicate_record_ids=(),
+        )
+        assert result["ok"], (stage, result["errors"])
