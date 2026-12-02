@@ -1,0 +1,125 @@
+{
+  "splits": {
+    "random": {
+      "n_test": 2000,
+      "rows": [
+        {
+          "conformal_set": "INACTIVE",
+          "display": "{INACTIVE}",
+          "n": 692,
+          "share_of_test_percent": 34.6,
+          "point_accuracy_percent": 87.4,
+          "set_coverage_percent": 87.4
+        },
+        {
+          "conformal_set": "ACTIVE",
+          "display": "{ACTIVE}",
+          "n": 466,
+          "share_of_test_percent": 23.3,
+          "point_accuracy_percent": 76.0,
+          "set_coverage_percent": 76.0
+        },
+        {
+          "conformal_set": "INACTIVE|ACTIVE",
+          "display": "{both} - uncertain",
+          "n": 842,
+          "share_of_test_percent": 42.1,
+          "point_accuracy_percent": 62.9,
+          "set_coverage_percent": 100.0
+        }
+      ],
+      "signal_gap_percentage_points": 24.5
+    },
+    "drugcold": {
+      "n_test": 2000,
+      "rows": [
+        {
+          "conformal_set": "INACTIVE",
+          "display": "{INACTIVE}",
+          "n": 694,
+          "share_of_test_percent": 34.7,
+          "point_accuracy_percent": 86.2,
+          "set_coverage_percent": 86.2
+        },
+        {
+          "conformal_set": "ACTIVE",
+          "display": "{ACTIVE}",
+          "n": 419,
+          "share_of_test_percent": 20.9,
+          "point_accuracy_percent": 73.0,
+          "set_coverage_percent": 73.0
+        },
+        {
+          "conformal_set": "INACTIVE|ACTIVE",
+          "display": "{both} - uncertain",
+          "n": 887,
+          "share_of_test_percent": 44.4,
+          "point_accuracy_percent": 57.4,
+          "set_coverage_percent": 100.0
+        }
+      ],
+      "signal_gap_percentage_points": 28.8
+    },
+    "targetcold": {
+      "n_test": 2000,
+      "rows": [
+        {
+          "conformal_set": "INACTIVE",
+          "display": "{INACTIVE}",
+          "n": 712,
+          "share_of_test_percent": 35.6,
+          "point_accuracy_percent": 90.2,
+          "set_coverage_percent": 90.2
+        },
+        {
+          "conformal_set": "ACTIVE",
+          "display": "{ACTIVE}",
+          "n": 259,
+          "share_of_test_percent": 12.9,
+          "point_accuracy_percent": 74.1,
+          "set_coverage_percent": 74.1
+        },
+        {
+          "conformal_set": "INACTIVE|ACTIVE",
+          "display": "{both} - uncertain",
+          "n": 1029,
+          "share_of_test_percent": 51.5,
+          "point_accuracy_percent": 65.4,
+          "set_coverage_percent": 100.0
+        }
+      ],
+      "signal_gap_percentage_points": 24.8
+    },
+    "temporal": {
+      "n_test": 2000,
+      "rows": [
+        {
+          "conformal_set": "INACTIVE",
+          "display": "{INACTIVE}",
+          "n": 252,
+          "share_of_test_percent": 12.6,
+          "point_accuracy_percent": 60.3,
+          "set_coverage_percent": 60.3
+        },
+        {
+          "conformal_set": "ACTIVE",
+          "display": "{ACTIVE}",
+          "n": 595,
+          "share_of_test_percent": 29.8,
+          "point_accuracy_percent": 60.8,
+          "set_coverage_percent": 60.8
+        },
+        {
+          "conformal_set": "INACTIVE|ACTIVE",
+          "display": "{both} - uncertain",
+          "n": 1153,
+          "share_of_test_percent": 57.6,
+          "point_accuracy_percent": 54.7,
+          "set_coverage_percent": 100.0
+        }
+      ],
+      "signal_gap_percentage_points": 6.1
+    }
+  },
+  "missing_inputs": []
+}
