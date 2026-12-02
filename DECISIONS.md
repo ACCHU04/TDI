@@ -181,3 +181,33 @@ disjoint from that split's test set (needed by Week 7 conformal prediction). A l
 
 **Status.** PROVISIONAL. This is not the final architecture. The protein feature is family-level only. The split-conformal-style diagnostic reports empirical coverage, not a formal guarantee, since exchangeability and distribution-shift assumptions have not been established.
 
+## D-022 � 2026-12-02 � Full-text search field for mechanistic, counter and general retrieval
+
+**Decision.** `MECHANISTIC`, `COUNTER` and `GENERAL` Europe PMC queries use unfielded full-text search. `DISEASE_CONTEXT` keeps the `TITLE_ABS` field. The query intent remains a search instruction, never an evidence label; retrieved records still start `UNANNOTATED`. This supersedes the `TITLE_ABS`-only field used in the initial Week 11 diagnostic. It does not change D-020 or D-021.
+
+**Why.** After ChEMBL drug-name integration, the 36-query `TITLE_ABS` diagnostic returned 0 hits for all 9 candidates on `MECHANISTIC`, `COUNTER` and `GENERAL`, while `DISEASE_CONTEXT` returned 430 hits across 7 candidates. A field probe on the first four candidates showed the same zeros for `TITLE_ABS`, `ABSTRACT` and `TITLE`, but non-zero full-text hits: taurolidine 1/1/1, atorvastatin 11/11/11, daunorubicin 7/7/7, and ponatinib 22 for `MECHANISTIC`. The blocker was therefore the search field, not drug naming. Title/abstract-only retrieval is too restrictive for novel predicted drug�target pairs; full text recovers co-mention without asserting that the interaction is supported.
+
+**Evidence.** Code: `src/retrieval/europe_pmc.py`, `src/retrieval/pipeline.py`, `scripts/week11/diagnose_retrieval_queries.py`. Results: `outputs/week11/retrieval_diagnostics/diagnostics_latest.json` (36-query `TITLE_ABS` run) and the partial field probe log (`field_probe.log`, 42/108 queries, four candidates). Interpretation: `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` section 7 and following.
+
+**Status.** LOCKED for the Week 11 retrieval experiment. The 36-query gate must be rerun with the new field and reported before the four strategies run. If full-text also fails, do not loosen the query further without a new decision.
+
+## D-023 - 2026-12-02 - Independent annotation, strict UNKNOWN and provenance for Week 11
+
+**Decision.** Week 11 uses two independent annotators on identical blinded sheets, with no discussion of any pair, label or general impression until both sheets are frozen. A deterministic random 20-pair subset (seed 42) is drawn before annotation. If the second annotator cannot complete all 48 pair rows (47 works), they label that pre-drawn subset; Cohen's kappa is reported on the 20 and the remaining 28 are retained as `SINGLE_ANNOTATOR`. Every pair needs `full_text_accessible` (`YES`/`NO`) plus an access note, because retrieval now uses full text and a methods/table/reference-list mention can be incidental. Direction is `SUPPORT`, `CONTRADICT` or `UNKNOWN`; `UNKNOWN` is mandatory when the title, abstract and accessible full text do not permit a defensible directional decision. It is never forced into `SUPPORT` or `CONTRADICT`, and access failure is reported separately rather than silently treated as a negative finding. Evidence categories are `MECHANISTIC`, `DISEASE_CONTEXT`, `COUNTER`, `SAFETY` and `OTHER`. Every row needs a one-line rationale. Final adjudication records `label_provenance` as `ADJUDICATED` for pairs both annotators labelled and resolved, or `SINGLE_ANNOTATOR` otherwise. Kappa and confusion matrices use explicit label lists, and undefined kappa is reported as null with a note, not as zero.
+
+**Why.** Full-text retrieval has lower precision than title/abstract retrieval, so the annotation must separate a real mechanistic/contradictory result from an incidental co-mention. Independent labels and a preserved provenance split let the evaluation report both the gold-standard strength and the full-text access limitation. Parallel annotation is allowed; pre-drawing the fallback subset prevents selection based on impressions.
+
+**Evidence.** Code: `scripts/week11/prepare_independent_annotations.py`, `scripts/week11/compute_annotation_agreement.py`, `scripts/week11/finalize_annotations.py`; tests: `tests/test_annotation_agreement.py` and `tests/test_retrieval_evaluation.py` (118 tests pass); protocol: `docs/stages/retrieval_router.md` and `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` section 9; generated setup: `outputs/week11/retrieval_runs/20261202T064516Z/annotation_setup_manifest.json`.
+
+**Status.** LOCKED for the Week 11 annotation. The strategy key remains sealed until the final adjudicated sheet is frozen.
+
+
+## D-024 - 2026-12-02 - Collapse the published/preprint duplicate only in the evaluator
+
+**Decision.** The 48 annotation pair rows are frozen as-is and are not regrouped or regenerated. The evaluator maps `PMID:37031222` and `DOI:10.1101/2022.06.03.22275600` to one work id at evaluation time, reports record-level and work-level metrics side by side, and rejects conflicting direction labels within the same candidate/work. All other record IDs are their own work.
+
+**Why.** The two records are the published article and medRxiv preprint of the same taurolidine/HTR2B/schizophrenia study. Collapsing them in the sheet would invalidate the hashes and force annotation to restart; keeping both rows preserves provenance but would double-count one work in work-level denominators.
+
+**Evidence.** Code: `scripts/week10/evaluate_retrieval.py`; tests: `tests/test_retrieval_evaluation.py`; protocol: `docs/stages/retrieval_router.md` metrics section; report: `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` sections 8 and 9. Fast suite: 118 passed, 1 deselected.
+
+**Status.** LOCKED for the Week 11 evaluation. Revisit only if a second duplicate work is confirmed.

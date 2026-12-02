@@ -50,6 +50,66 @@ def test_invalid_candidate_is_rejected():
     else:
         raise AssertionError("Expected missing drug_name to fail.")
 
+
+def test_search_terms_are_propagated_and_queried_with_or():
+    client = FakeEuropePMC()
+    candidates = [{
+        "candidate_id": "c3",
+        "drug_name": "Imatinib",
+        "search_terms": ["Imatinib", "Gleevec"],
+        "gene_symbol": "ABL1",
+        "disease_name": "leukaemia",
+        "conformal_set": "ACTIVE|INACTIVE",
+        "anchor_tier": "STRONG",
+        "p_active": 0.52,
+    }]
+    records, failures = retrieve_candidate_set(candidates, client, budget_per_candidate=10)
+    assert not failures
+    assert all(row["search_terms"] == ["Imatinib", "Gleevec"] for row in records)
+    assert any('"Imatinib" OR "Gleevec"' in query for query, _ in client.calls)
+
+
+def test_search_field_is_applied_and_recorded():
+    client = FakeEuropePMC()
+    candidates = [{
+        "candidate_id": "c5",
+        "drug_name": "imatinib",
+        "gene_symbol": "ABL1",
+        "disease_name": "leukaemia",
+        "conformal_set": "ACTIVE|INACTIVE",
+        "anchor_tier": "STRONG",
+        "p_active": 0.52,
+    }]
+    records, failures = retrieve_candidate_set(
+        candidates,
+        client,
+        budget_per_candidate=10,
+        search_field="FULLTEXT",
+        disease_field="TITLE_ABS",
+    )
+    assert not failures
+    assert any(not query.startswith("TITLE_ABS:") for query, _ in client.calls)
+    assert any(query.startswith("TITLE_ABS:") for query, _ in client.calls)
+    assert any(row["search_field"] == "FULLTEXT" for row in records)
+
+
+def test_search_terms_can_replace_an_empty_drug_name():
+    client = FakeEuropePMC()
+    candidates = [{
+        "candidate_id": "c4",
+        "drug_name": "",
+        "search_terms": ["Imatinib"],
+        "gene_symbol": "ABL1",
+        "disease_name": "leukaemia",
+        "conformal_set": "ACTIVE",
+        "anchor_tier": "STRONG",
+        "p_active": 0.9,
+    }]
+    records, failures = retrieve_candidate_set(candidates, client, budget_per_candidate=10)
+    assert not failures
+    assert records
+    assert all(row["drug_name"] == "Imatinib" for row in records)
+
 def test_missing_disease_name_is_recorded_as_query_failure_not_fatal():
     client = FakeEuropePMC()
     candidates = [{

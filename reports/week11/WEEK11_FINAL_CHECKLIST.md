@@ -42,23 +42,31 @@ Use this checklist on the Windows research workstation. A gate is complete only 
 - [x] Record two 45-second ReadTimeout failures.
 - [x] Verify titles, abstracts and record identifiers present for all 15 records.
 - [x] Verify all 15 records remain UNANNOTATED.
-- [ ] Improve query construction and rerun the four arms into separate/versioned outputs.
-- [ ] Demonstrate useful coverage beyond disease-context-only results.
-- [ ] Inspect and resolve technical failures where possible.
+- [x] Improve query construction and rerun the four arms into separate/versioned outputs.
+- [x] Demonstrate useful coverage beyond disease-context-only results.
+- [x] Inspect and resolve technical failures where possible.
 
-**Status: PARTIAL — retrieval-quality work remains**
+**2 December 2026 update.** ChEMBL 37 names plus approved-drug filtering and D-022 full-text search were applied. The 36-query gate passed (MECHANISTIC 8/9, 145 hits; COUNTER 8/9, 133 hits). The four strategies ran into `outputs/week11/retrieval_runs/20261202T064516Z/`: 108 records, 0 failures, 48 candidate-publication pairs across 47 publications, all 9 candidates covered. The 48-row/47-publication blinded worksheet is PENDING; `PMID:37031222` and `DOI:10.1101/2022.06.03.22275600` are one published/preprint work and are collapsed only in the evaluator.
+
+**Status: PASSED - full-text revision. Human annotation remains Gate 4.**
 
 ## Gate 4 — blinded human annotation
 
-- [ ] Prepare the annotation sheet from the accepted retrieval run.
-- [ ] Keep `retrieval_strategy_manifest.csv` and `retrieval_strategy_key.csv` private.
-- [ ] For each unique candidate–publication pair, assign an allowed evidence category.
-- [ ] For each unique pair, choose SUPPORT, CONTRADICT or UNKNOWN from article content.
-- [ ] Enter a short publication-grounded rationale for every row.
-- [ ] Resolve ambiguity as UNKNOWN rather than guessing.
-- [ ] Freeze the worksheet before unblinding the strategy key.
+- [x] Prepare the annotation sheet from the accepted retrieval run.
+- [x] Create two identical blinded copies and a pre-drawn deterministic 20-pair fallback subset; record hashes.
+- [x] Keep `retrieval_strategy_manifest.csv` and `retrieval_strategy_key.csv` private; hash them in the setup manifest.
+- [x] Freeze the codebook: strict UNKNOWN, five evidence categories including SAFETY, full-text access field, and no communication between annotators.
+- [x] Document that the 48 pair rows cover 47 publications; read the published/preprint duplicate once and collapse it only in the evaluator.
+- [ ] For each of the 48 pair rows (47 works), assign an allowed evidence category.
+- [ ] For each row, choose SUPPORT, CONTRADICT or UNKNOWN from title, abstract and accessible full text.
+- [ ] Enter a short publication-grounded rationale for every row, including UNKNOWN.
+- [ ] Record `full_text_accessible` (YES/NO) and an access note for every row.
+- [ ] Freeze both independent sheets before either annotator sees the other labels.
+- [ ] Compute Cohen's kappa with explicit label lists and save the disagreements worksheet.
+- [ ] Adjudicate every disagreement and write the final sheet with `label_provenance`.
+- [ ] Do not unblind the strategy key until the final adjudicated sheet is frozen.
 
-**Status: PENDING**
+**Status: PENDING - setup complete; human annotation not started. Setup: `outputs/week11/retrieval_runs/20261202T064516Z/annotation_setup_manifest.json`.**
 
 ## Gate 5 — matched-policy evaluation
 
@@ -84,4 +92,4 @@ Use this checklist on the Windows research workstation. A gate is complete only 
 
 ## Completion rule
 
-The current project-management estimate is **80%**. The pilot is not 100% complete. It reaches final pilot completion only after retrieval-quality work is accepted, every unique candidate–publication record is human-annotated, the four-arm evaluator runs successfully and the final denominators/limitations are reviewed. A passing CI run, a passing data validator or a prepared worksheet alone does not close those later gates.
+The current project-management estimate is **80%**. The pilot is not 100% complete. It reaches final pilot completion only after retrieval-quality work is accepted, every pair row across the 47 publications is human-annotated, the four-arm evaluator runs successfully and the final denominators/limitations are reviewed. A passing CI run, a passing data validator or a prepared worksheet alone does not close those later gates.

@@ -20,6 +20,54 @@ def test_evaluation_keeps_unknown_separate_and_reports_pooled_counter_recall():
     assert combined["pooled_candidate_set_counter_evidence_recall"] == 1.0
 
 
+def test_evaluation_reports_record_and_work_metrics_for_published_preprint_duplicate():
+    frame = pd.DataFrame([
+        {
+            "candidate_id": "c1",
+            "strategy": "fixed",
+            "record_id": "PMID:37031222",
+            "direction_label": "SUPPORT",
+        },
+        {
+            "candidate_id": "c1",
+            "strategy": "fixed",
+            "record_id": "DOI:10.1101/2022.06.03.22275600",
+            "direction_label": "SUPPORT",
+        },
+    ])
+    result = evaluate(frame, budget=10)
+    fixed = result["strategies"]["fixed"]
+    assert result["unique_candidate_publications_in_pool"] == 2
+    assert result["unique_candidate_works_in_pool"] == 1
+    assert result["unique_works_in_pool"] == 1
+    assert result["total_work_rows"] == 1
+    assert result["completed_work_rows"] == 1
+    assert fixed["retrieved_documents"] == 2
+    assert fixed["retrieved_works"] == 1
+    assert fixed["support_count"] == 2
+    assert fixed["support_work_count"] == 1
+    assert fixed["annotation_coverage_by_work"] == 1.0
+
+
+def test_evaluator_rejects_conflicting_labels_for_duplicate_work():
+    frame = pd.DataFrame([
+        {
+            "candidate_id": "c1",
+            "strategy": "fixed",
+            "record_id": "PMID:37031222",
+            "direction_label": "SUPPORT",
+        },
+        {
+            "candidate_id": "c1",
+            "strategy": "fixed",
+            "record_id": "DOI:10.1101/2022.06.03.22275600",
+            "direction_label": "CONTRADICT",
+        },
+    ])
+    with pytest.raises(ValueError, match="candidate/publication work"):
+        evaluate(frame, budget=10)
+
+
 def test_evaluator_rejects_budget_violations():
     frame = pd.DataFrame([
         {"candidate_id": "c1", "strategy": "fixed", "record_id": str(i), "direction_label": "UNKNOWN"}

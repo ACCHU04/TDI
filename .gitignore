@@ -38,3 +38,7 @@ outputs/week10/retrieval_strategy_key.csv
 # Week 11 local execution status and aggregate evaluation output
 outputs/week11/week11_execution_status.json
 outputs/week11/retrieval_policy_comparison.json
+
+# Week 11 query diagnostics and versioned retrieval runs stay local
+outputs/week11/retrieval_diagnostics/
+outputs/week11/retrieval_runs/

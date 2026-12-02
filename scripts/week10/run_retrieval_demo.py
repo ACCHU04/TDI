@@ -13,7 +13,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import pandas as pd
 
-from src.retrieval.europe_pmc import EuropePMCClient
+from src.retrieval.europe_pmc import SEARCH_FIELD_PREFIXES, EuropePMCClient
 from src.retrieval.pipeline import retrieve_candidate_set
 
 
@@ -21,10 +21,38 @@ CANDIDATES = PROJECT_ROOT / "data/processed/week10_candidates.csv"
 OUTPUT_DIR = PROJECT_ROOT / "outputs/week10"
 
 
+def parse_search_terms(value):
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    if value is None:
+        return []
+    text = str(value).strip()
+    if not text:
+        return []
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        parsed = None
+    if isinstance(parsed, list):
+        return [str(item) for item in parsed]
+    return [part.strip() for part in text.split("|") if part.strip()]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--budget-per-candidate", type=int, default=10)
     parser.add_argument("--limit-candidates", type=int, default=0)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    parser.add_argument(
+        "--search-field",
+        default="TITLE_ABS",
+        choices=sorted(SEARCH_FIELD_PREFIXES),
+    )
+    parser.add_argument(
+        "--disease-field",
+        default="TITLE_ABS",
+        choices=sorted(SEARCH_FIELD_PREFIXES),
+    )
     args = parser.parse_args()
 
     if args.budget_per_candidate < 0 or args.limit_candidates < 0:
@@ -33,10 +61,13 @@ def main():
         raise SystemExit(f"Candidate file not found: {CANDIDATES}")
 
     frame = pd.read_csv(CANDIDATES).fillna("")
+    if "search_terms" in frame.columns:
+        frame["search_terms"] = frame["search_terms"].apply(parse_search_terms)
     if args.limit_candidates:
         frame = frame.head(args.limit_candidates)
     candidates = frame.to_dict(orient="records")
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir = args.output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     client = EuropePMCClient()
     try:
@@ -44,13 +75,15 @@ def main():
             candidates,
             client,
             budget_per_candidate=args.budget_per_candidate,
+            search_field=args.search_field,
+            disease_field=args.disease_field,
         )
     finally:
         client.close()
 
-    records_path = OUTPUT_DIR / "retrieval_records.jsonl"
-    failures_path = OUTPUT_DIR / "retrieval_failures.json"
-    metadata_path = OUTPUT_DIR / "retrieval_run_metadata.json"
+    records_path = output_dir / "retrieval_records.jsonl"
+    failures_path = output_dir / "retrieval_failures.json"
+    metadata_path = output_dir / "retrieval_run_metadata.json"
 
     with records_path.open("w", encoding="utf-8") as handle:
         for record in records:
@@ -60,6 +93,8 @@ def main():
     summary = {
         "candidate_count": len(candidates),
         "strategies": ["fixed", "uncertainty_only", "disease_only", "combined"],
+        "search_field": args.search_field,
+        "disease_field": args.disease_field,
         "budget_per_candidate": args.budget_per_candidate,
         "retrieved_unique_candidate_strategy_records": len(records),
         "retrieval_failures": len(failures),

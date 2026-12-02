@@ -6,8 +6,6 @@ import argparse
 import hashlib
 import json
 import sys
-import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -15,9 +13,15 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import pandas as pd
-import requests
 
+from src import config
 from src.network.router import derive_anchor_thresholds, classify_anchor
+from src.retrieval.chembl_drug_names import (
+    attach_drug_identity,
+    filter_literature_searchable,
+    load_drug_identity,
+    summarise,
+)
 
 
 PREDICTIONS = PROJECT_ROOT / "reports/model_baseline/baseline_predictions_random_morgan_family.csv"
@@ -27,52 +31,44 @@ OUTPUT_DIR = PROJECT_ROOT / "data/processed"
 AUDIT_DIR = PROJECT_ROOT / "outputs/week10"
 VALIDATION_AUDIT = AUDIT_DIR / "network2_validation_audit.json"
 OUTPUT_CSV = OUTPUT_DIR / "week10_candidates.csv"
-CACHE = AUDIT_DIR / "pubchem_title_cache.json"
-PUBCHEM_URL = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/inchikey/{}/property/Title/JSON"
+CONFORMAL_STATES = ("ACTIVE_ONLY", "UNCERTAIN", "INACTIVE_ONLY")
 
 
-def resolve_pubchem_title(inchikey: str, timeout: tuple[int, int] = (10, 25)) -> tuple[str, str]:
-    try:
-        response = requests.get(
-            PUBCHEM_URL.format(inchikey),
-            timeout=timeout,
-            headers={"User-Agent": "TrustDTI/0.1 research candidate name resolver"},
-        )
-        if response.status_code == 404:
-            return "", "NOT_FOUND"
-        response.raise_for_status()
-        props = response.json().get("PropertyTable", {}).get("Properties", [])
-        title = props[0].get("Title") if props else None
-        return (str(title).strip(), "PUBCHEM_INCHIKEY") if title else ("", "NO_TITLE")
-    except Exception as exc:
-        return "", f"ERROR:{type(exc).__name__}"
-
-
-def add_drug_names(frame: pd.DataFrame) -> pd.DataFrame:
-    AUDIT_DIR.mkdir(parents=True, exist_ok=True)
-    cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
-    unique = sorted(set(frame["pik"].astype(str)))
-    missing = [key for key in unique if key not in cache]
-    print(f"Resolving {len(missing)} new compound InChIKeys through PubChem...")
-    # Keep concurrency modest to avoid unnecessary load on the public service.
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futures = {pool.submit(resolve_pubchem_title, key): key for key in missing}
-        for future in as_completed(futures):
-            key = futures[future]
-            try:
-                title, status = future.result()
-            except Exception as exc:
-                title, status = "", f"ERROR:{type(exc).__name__}"
-            cache[key] = {"title": title, "status": status}
-    CACHE.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+def cap_search_terms(frame: pd.DataFrame, max_terms: int) -> pd.DataFrame:
+    """Keep the preferred name plus high-priority synonyms; never emit InChIKeys."""
+    if max_terms < 1:
+        raise ValueError("max_terms must be at least 1.")
     frame = frame.copy()
-    frame["drug_name"] = frame["pik"].map(
-        lambda key: cache.get(str(key), {}).get("title") or f"compound {key}"
+    frame["search_terms"] = frame["search_terms"].apply(
+        lambda terms: list(terms)[:max_terms] if isinstance(terms, (list, tuple)) else []
     )
-    frame["drug_name_source"] = frame["pik"].map(
-        lambda key: cache.get(str(key), {}).get("status", "MISSING")
+    frame["drug_name"] = frame["search_terms"].apply(
+        lambda terms: terms[0] if terms else ""
     )
     return frame
+
+
+def per_state_capacity(frame: pd.DataFrame) -> dict[str, int]:
+    """Count surviving candidates in each conformal state."""
+    if "conformal_state" not in frame.columns:
+        raise ValueError("Candidate frame must contain 'conformal_state'.")
+    return {
+        state: int(frame["conformal_state"].eq(state).sum())
+        for state in CONFORMAL_STATES
+    }
+
+
+def assert_per_state_capacity(frame: pd.DataFrame, required: int) -> dict[str, int]:
+    """Stop rather than silently draw a short candidate set from any state."""
+    counts = per_state_capacity(frame)
+    short = {state: count for state, count in counts.items() if count < required}
+    if short:
+        raise SystemExit(
+            "Insufficient literature-searchable candidates after ChEMBL/phase "
+            f"filtering: {counts}. Required at least {required} per conformal state; "
+            f"short states: {short}. Lower --min-max-phase or --per-state."
+        )
+    return counts
 
 
 
@@ -137,9 +133,16 @@ def parse_args():
     parser.add_argument("--per-state", type=int, default=12)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-candidates", type=int, default=48)
+    parser.add_argument("--chembl-db", type=Path, default=config.CHEMBL_DB)
+    parser.add_argument("--min-max-phase", type=int, default=4)
+    parser.add_argument("--max-search-terms", type=int, default=4)
     args = parser.parse_args()
     if args.per_state < 1 or args.max_candidates < 1:
         parser.error("per-state and max-candidates must be positive.")
+    if args.min_max_phase < 0 or args.min_max_phase > 4:
+        parser.error("--min-max-phase must be between 0 and 4.")
+    if args.max_search_terms < 1:
+        parser.error("--max-search-terms must be positive.")
     return args
 
 
@@ -225,6 +228,20 @@ def main():
         )
     )
     merged = merged[merged["conformal_state"] != "INVALID"].copy()
+    pre_filter_state_counts = per_state_capacity(merged)
+
+    if not args.chembl_db.exists():
+        raise SystemExit(
+            f"ChEMBL SQLite database not found: {args.chembl_db}. "
+            "Set --chembl-db to the extracted ChEMBL 37 database."
+        )
+    print(f"Resolving ChEMBL identity for {merged['pik'].nunique():,} compounds...")
+    identity = load_drug_identity(args.chembl_db, merged["pik"].unique())
+    merged = attach_drug_identity(merged, identity)
+    merged = cap_search_terms(merged, args.max_search_terms)
+    merged = filter_literature_searchable(merged, min_max_phase=args.min_max_phase)
+    post_filter_state_counts = assert_per_state_capacity(merged, args.per_state)
+    print(f"Literature-searchable candidates by state: {post_filter_state_counts}")
 
     selected_parts = []
     for state, group in merged.groupby("conformal_state", sort=True):
@@ -236,10 +253,11 @@ def main():
 
     selected = pd.concat(selected_parts, ignore_index=True) if selected_parts else merged.head(0)
     selected = deduplicate_candidate_pairs(selected)
+    assert_per_state_capacity(selected, args.per_state)
     if len(selected) > args.max_candidates:
         selected = selected.sample(n=args.max_candidates, random_state=args.seed)
 
-    selected = add_drug_names(selected)
+    literature_summary = summarise(selected)
     selected["candidate_id"] = [
         hashlib.sha256(
             (
@@ -251,7 +269,8 @@ def main():
     ]
 
     output_cols = [
-        "candidate_id", "pik", "drug_name", "drug_name_source",
+        "candidate_id", "pik", "drug_name", "drug_name_source", "search_terms",
+        "chembl_id", "max_phase", "name_match",
         "uniprot_accession", "ensembl_gene_id", "approved_gene_symbol", "target_biotype",
         "diseaseId", "disease_name", "associationScore", "evidenceCount",
         "currentNovelty", "anchor_tier", "p_active", "conformal_set",
@@ -264,6 +283,9 @@ def main():
         "disease_name": "disease_name",
         "associationScore": "anchor_score",
     })
+    selected["search_terms"] = selected["search_terms"].apply(
+        lambda terms: json.dumps(list(terms), ensure_ascii=False)
+    )
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
     selected.to_csv(OUTPUT_CSV, index=False)
@@ -271,6 +293,8 @@ def main():
     audit = {
         "candidate_count": len(selected),
         "candidate_state_counts": selected["conformal_state"].value_counts().to_dict(),
+        "pre_filter_state_counts": pre_filter_state_counts,
+        "post_filter_state_counts": post_filter_state_counts,
         "anchor_tier_counts": selected["anchor_tier"].value_counts().to_dict(),
         "anchor_thresholds": thresholds,
         "candidate_selection_seed": args.seed,
@@ -278,15 +302,20 @@ def main():
         "max_candidates": args.max_candidates,
         "baseline_source": str(PREDICTIONS),
         "network2_source": str(NETWORK2),
+        "chembl_db": str(args.chembl_db),
+        "min_max_phase_filter": args.min_max_phase,
+        "max_search_terms": args.max_search_terms,
         "label_blind_selection": True,
         "true_label_column_used": False,
-        "drug_names_resolved": int(selected["drug_name_source"].eq("PUBCHEM_INCHIKEY").sum()),
-        "drug_names_unresolved": int((~selected["drug_name_source"].eq("PUBCHEM_INCHIKEY")).sum()),
+        "drug_name_source_counts": selected["drug_name_source"].value_counts().to_dict(),
+        "literature_searchable_summary": literature_summary,
         "output": str(OUTPUT_CSV),
         "interpretation": (
             "A fixed, seed-controlled candidate set drawn from the random-split test predictions. "
-            "The observed DTI label is excluded before candidate selection. One top overall-direct "
-            "disease association is selected per protein for this prototype."
+            "The observed DTI label is excluded before candidate selection. Compound identity and "
+            "literature-searchable names come from ChEMBL; compounds below the phase threshold are "
+            "removed before sampling. One top overall-direct disease association is selected per "
+            "protein for this prototype."
         ),
     }
     (AUDIT_DIR / "candidate_build_audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")

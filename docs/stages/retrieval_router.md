@@ -53,12 +53,52 @@ Each has the same maximum per-candidate document budget. STOP can intentionally 
 
 Annotate the paper's content, not the search query.
 
-- `SUPPORT`: relevant content that supports the stated drug–protein/disease hypothesis.
-- `CONTRADICT`: relevant content that directly weakens or challenges the stated hypothesis.
-- `UNKNOWN`: the article is retrieved, but the available title/abstract does not permit a defensible directional decision or it is not relevant.
-- Evidence categories: `MECHANISTIC`, `DISEASE_CONTEXT`, `COUNTER`, `SAFETY`, `OTHER`.
+### Direction labels
 
-Use a short rationale. The preparation script deduplicates each candidate–publication pair so a paper retrieved by multiple policies is annotated once. The worksheet hides strategy, search query, retrieval intent, prediction confidence and anchor tier. Keep `retrieval_strategy_manifest.csv` and `retrieval_strategy_key.csv` away from annotators until labels are complete; the evaluator uses them to expand one blinded annotation back onto all strategy exposures. Resolve disagreements before calculating metrics.
+- `SUPPORT`: relevant content that supports the stated drug–protein/disease hypothesis.
+- `CONTRADICT`: relevant content that directly weakens or challenges the stated hypothesis. Absence of a negative result is not `CONTRADICT`.
+- `UNKNOWN`: after checking title, abstract and full text via `source_url`, the article does not permit a defensible directional decision. Typical cases are a passing mention, a methods/table/reagent/reference-list appearance, discussion of the target or disease without testing the compound, or an inaccessible full text whose abstract is insufficient.
+
+Every row needs a one-line rationale, including every `UNKNOWN`.
+
+### Evidence categories
+
+- `MECHANISTIC`: direct compound–target binding, inhibition, activation or target engagement.
+- `DISEASE_CONTEXT`: target–disease association, genetics, pathway or expression evidence without direct compound–target testing.
+- `COUNTER`: negative or failed assay, resistance, lack of effect or a directly contradictory compound–target finding.
+- `SAFETY`: toxicity, adverse effects, off-target liability or terminated-trial evidence.
+- `OTHER`: incidental, passing, methods/table/reference-list mention or otherwise unclassifiable content.
+
+Category and direction are independent. An incidental mention can be `OTHER` + `UNKNOWN`.
+
+### Full-text access
+
+Full-text retrieval can surface a compound in methods, tables or a reference list. Annotators must open `source_url` when the abstract lacks the relevant mention. Record `full_text_accessible` as `YES` or `NO` with a short access note. Report the number of pairs whose full text was not accessible; do not silently treat access failure as a negative finding.
+
+### Independence and sheet handling
+
+Two annotators label identical blinded copies. Neither may discuss any pair, label or general impression until both sheets are frozen; offhand remarks count as communication. Parallel annotation is allowed. The worksheet hides strategy, search query, retrieval intent, prediction confidence and anchor tier. Keep `retrieval_strategy_manifest.csv` and `retrieval_strategy_key.csv` away from annotators until labels are complete.
+
+The 48 pair rows cover 47 distinct publications. `PMID:37031222` and `DOI:10.1101/2022.06.03.22275600` are the published and preprint versions of one taurolidine/HTR2B/schizophrenia work; read it once and apply the same assessment to both rows. Before annotation, draw a deterministic random 20-pair subset (seed 42) and hash it. If the second annotator cannot complete all 48 pair rows (47 works), they label that pre-drawn 20 and agreement is reported on the 20 only.
+
+### Agreement and final file
+
+Freeze both sheets and their hashes before opening the other annotator's labels. Compute Cohen's κ with explicit label lists for direction and category, plus observed agreement, a confusion matrix and label distributions. Adjudicate disagreements into one canonical sheet. The final file carries `label_provenance`: `ADJUDICATED` when both annotators labelled and the pair was agreed or resolved, `SINGLE_ANNOTATOR` when only the owner labelled it. Keep the strategy key sealed until the final adjudicated sheet is frozen.
+
+### Annotation commands
+
+```powershell
+# Already run: creates the two blinded sheets, the 20-pair fallback and hashes.
+python -m scripts.week11.prepare_independent_annotations --run-dir outputs/week11/retrieval_runs/20261202T064516Z
+
+# After both sheets are frozen and filled:
+python -m scripts.week11.compute_annotation_agreement --run-dir outputs/week11/retrieval_runs/20261202T064516Z
+
+# Fill final_* columns in annotation_disagreements.csv, then:
+python -m scripts.week11.finalize_annotations --run-dir outputs/week11/retrieval_runs/20261202T064516Z
+```
+
+The agreement script chooses all 48 pair rows (47 works) if both annotators completed them, otherwise the pre-drawn 20. The finalization script refuses to run if any disagreement lacks `final_direction_label`, `final_evidence_category` and `final_annotation_rationale`.
 
 ## Metrics and limitations
 
@@ -66,5 +106,6 @@ Use a short rationale. The preparation script deduplicates each candidate–publ
 - Annotation coverage = direction-labelled records / all retrieved records.
 - Counter-evidence share = CONTRADICT / (SUPPORT + CONTRADICT).
 - Pooled candidate-set counter-evidence recall = the share of all distinct CONTRADICT-labelled publications found by each strategy, where the denominator is the union of counter-labelled publications retrieved by the four policies for the same fixed candidates.
+- Per-work versions of these metrics collapse the duplicate published/preprint record only inside the evaluator; annotation sheets keep all 48 pair rows. The evaluator reports both record-level and work-level denominators so the 47-publication workload is visible without changing sheet provenance.
 
 The pooled recall denominator is **not the whole literature corpus**. It is a within-experiment comparative diagnostic and must not be called exhaustive literature recall. A later, externally adjudicated candidate/evidence set is needed for stronger recall claims. The policies must never be described as improving retrieval until measured results support that conclusion.

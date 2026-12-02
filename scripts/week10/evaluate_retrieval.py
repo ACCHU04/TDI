@@ -21,6 +21,19 @@ DEFAULT_STRATEGY_KEY = ROOT / "outputs/week10/retrieval_strategy_key.csv"
 DEFAULT_STRATEGY_MANIFEST = ROOT / "outputs/week10/retrieval_strategy_manifest.csv"
 STRATEGIES = ("fixed", "uncertainty_only", "disease_only", "combined")
 VALID_LABELS = {"SUPPORT", "CONTRADICT", "UNKNOWN"}
+PUBLICATION_WORK_GROUPS = {
+    "PMID:37031222": "WORK:taurolidine_htr2b_schizophrenia",
+    "DOI:10.1101/2022.06.03.22275600": "WORK:taurolidine_htr2b_schizophrenia",
+}
+
+
+def assign_work_ids(frame: pd.DataFrame) -> pd.DataFrame:
+    """Collapse known published/preprint duplicates into one publication work."""
+    result = frame.copy()
+    result["work_id"] = (
+        result["record_id"].map(PUBLICATION_WORK_GROUPS).fillna(result["record_id"])
+    )
+    return result
 
 
 def expand_blinded_annotations(
@@ -85,7 +98,7 @@ def evaluate(frame: pd.DataFrame, budget: int, expected_candidate_count: int | N
     if missing:
         raise ValueError(f"Annotation file missing columns: {missing}")
 
-    work = frame.copy()
+    work = assign_work_ids(frame)
     work["strategy"] = work["strategy"].astype(str).str.lower()
     work["direction_label"] = work["direction_label"].fillna("").astype(str).str.upper().str.strip()
     unknown_strategies = sorted(set(work["strategy"]) - set(STRATEGIES))
@@ -108,6 +121,12 @@ def evaluate(frame: pd.DataFrame, budget: int, expected_candidate_count: int | N
             "Conflicting annotations for the same candidate/publication across strategies."
         )
 
+    work_consistency = directional.groupby(["candidate_id", "work_id"])["direction_label"].nunique()
+    if (work_consistency > 1).any():
+        raise ValueError(
+            "Conflicting annotations for the same candidate/publication work across duplicate records."
+        )
+
     counts = work.groupby(["candidate_id", "strategy"]).size()
     if not counts.empty and (counts > budget).any():
         raise ValueError("Observed unique document count exceeds the matched per-candidate budget.")
@@ -119,6 +138,15 @@ def evaluate(frame: pd.DataFrame, budget: int, expected_candidate_count: int | N
         .apply(set)
         .to_dict()
     )
+    pooled_contradictions_by_work = (
+        complete.loc[complete["direction_label"].eq("CONTRADICT")]
+        .drop_duplicates(["candidate_id", "work_id"])
+        .groupby("candidate_id")["work_id"]
+        .apply(set)
+        .to_dict()
+    )
+    work_exposures = work.drop_duplicates(["candidate_id", "strategy", "work_id"])
+    complete_work_exposures = complete.drop_duplicates(["candidate_id", "strategy", "work_id"])
 
     observed_candidate_count = int(work["candidate_id"].nunique())
     candidate_denominator = expected_candidate_count or observed_candidate_count
@@ -146,6 +174,25 @@ def evaluate(frame: pd.DataFrame, budget: int, expected_candidate_count: int | N
             recall_denominator += len(pooled)
             numerator += len(counter_retrieved.get(candidate_id, set()) & pooled)
 
+        work_subset = subset.drop_duplicates(["candidate_id", "work_id"])
+        work_labelled = work_subset[work_subset["direction_label"].isin(VALID_LABELS)]
+        support_work = int(work_labelled["direction_label"].eq("SUPPORT").sum())
+        contradict_work = int(work_labelled["direction_label"].eq("CONTRADICT").sum())
+        unknown_work = int(work_labelled["direction_label"].eq("UNKNOWN").sum())
+        docs_work = len(work_subset)
+        denominator_work = support_work + contradict_work + unknown_work
+        counter_retrieved_work = (
+            work_labelled.loc[work_labelled["direction_label"].eq("CONTRADICT")]
+            .groupby("candidate_id")["work_id"]
+            .apply(set)
+            .to_dict()
+        )
+        numerator_work = 0
+        recall_denominator_work = 0
+        for candidate_id, pooled in pooled_contradictions_by_work.items():
+            recall_denominator_work += len(pooled)
+            numerator_work += len(counter_retrieved_work.get(candidate_id, set()) & pooled)
+
         results[strategy] = {
             "candidate_count_with_any_retrieval": int(subset["candidate_id"].nunique()),
             "candidate_retrieval_coverage": (
@@ -172,6 +219,32 @@ def evaluate(frame: pd.DataFrame, budget: int, expected_candidate_count: int | N
             "pooled_candidate_set_counter_evidence_recall": (
                 float(numerator / recall_denominator) if recall_denominator else None
             ),
+            "retrieved_works": int(docs_work),
+            "mean_works_per_candidate_with_retrieval": (
+                float(docs_work / work_subset["candidate_id"].nunique()) if docs_work else 0.0
+            ),
+            "annotation_coverage_by_work": (
+                float(denominator_work / docs_work) if docs_work else None
+            ),
+            "relevant_evidence_precision_support_or_contradict_by_work": (
+                float((support_work + contradict_work) / denominator_work)
+                if denominator_work else None
+            ),
+            "support_work_count": support_work,
+            "contradict_work_count": contradict_work,
+            "unknown_work_count": unknown_work,
+            "support_share_of_directional_evidence_by_work": (
+                float(support_work / (support_work + contradict_work))
+                if support_work + contradict_work else None
+            ),
+            "counter_evidence_share_of_directional_evidence_by_work": (
+                float(contradict_work / (support_work + contradict_work))
+                if support_work + contradict_work else None
+            ),
+            "pooled_candidate_set_counter_evidence_recall_by_work": (
+                float(numerator_work / recall_denominator_work)
+                if recall_denominator_work else None
+            ),
         }
 
     return {
@@ -181,15 +254,29 @@ def evaluate(frame: pd.DataFrame, budget: int, expected_candidate_count: int | N
         "unique_candidate_publications_in_pool": int(
             work[["candidate_id", "record_id"]].drop_duplicates().shape[0]
         ),
+        "unique_candidate_works_in_pool": int(
+            work[["candidate_id", "work_id"]].drop_duplicates().shape[0]
+        ),
+        "unique_works_in_pool": int(work["work_id"].nunique()),
         "total_annotation_rows": int(len(work)),
         "completed_annotation_rows": int(len(complete)),
         "annotation_completion_fraction": float(len(complete) / len(work)) if len(work) else 0.0,
+        "total_work_rows": int(len(work_exposures)),
+        "completed_work_rows": int(len(complete_work_exposures)),
+        "annotation_completion_fraction_by_work": (
+            float(len(complete_work_exposures) / len(work_exposures))
+            if len(work_exposures) else 0.0
+        ),
         "strategies": results,
         "interpretation": (
             "Precision is the fraction of annotated retrieved records judged SUPPORT or CONTRADICT. "
-            "Pooled candidate-set counter-evidence recall uses the union of CONTRADICT-labelled "
-            "records retrieved by these four strategies as its denominator; it is not recall over "
-            "all literature. UNKNOWN remains a separate label and is not counted as CONTRADICT."
+            "Record-level metrics keep every retrieved publication row. Work-level metrics collapse "
+            "the known published/preprint duplicate PMID:37031222 and "
+            "DOI:10.1101/2022.06.03.22275600 before computing denominators; all other records are "
+            "their own work. Pooled candidate-set counter-evidence recall uses the union of "
+            "CONTRADICT-labelled records or works retrieved by these four strategies as its "
+            "denominator; it is not recall over all literature. UNKNOWN remains a separate label "
+            "and is not counted as CONTRADICT."
         ),
     }
 

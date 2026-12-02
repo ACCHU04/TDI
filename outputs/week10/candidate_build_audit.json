@@ -1,0 +1,53 @@
+{
+  "candidate_count": 9,
+  "candidate_state_counts": {
+    "ACTIVE_ONLY": 3,
+    "INACTIVE_ONLY": 3,
+    "UNCERTAIN": 3
+  },
+  "pre_filter_state_counts": {
+    "ACTIVE_ONLY": 465,
+    "UNCERTAIN": 836,
+    "INACTIVE_ONLY": 673
+  },
+  "post_filter_state_counts": {
+    "ACTIVE_ONLY": 7,
+    "UNCERTAIN": 58,
+    "INACTIVE_ONLY": 28
+  },
+  "anchor_tier_counts": {
+    "STRONG": 9
+  },
+  "anchor_thresholds": {
+    "moderate_threshold": 0.007400497920106558,
+    "strong_threshold": 0.0484621606298178,
+    "moderate_quantile": 0.25,
+    "strong_quantile": 0.75,
+    "n_scores": 1633220
+  },
+  "candidate_selection_seed": 42,
+  "per_state_requested": 3,
+  "max_candidates": 9,
+  "baseline_source": "E:\\Project\\Trust_DTI\\reports\\model_baseline\\baseline_predictions_random_morgan_family.csv",
+  "network2_source": "E:\\Project\\Trust_DTI\\data\\processed\\network2_overall_direct.parquet",
+  "chembl_db": "E:\\Project\\Trust_DTI\\data\\raw\\chembl_37\\chembl_37_sqlite\\chembl_37.db",
+  "min_max_phase_filter": 4,
+  "max_search_terms": 4,
+  "label_blind_selection": true,
+  "true_label_column_used": false,
+  "drug_name_source_counts": {
+    "CHEMBL_EXACT": 9
+  },
+  "literature_searchable_summary": {
+    "candidates": 9,
+    "with_search_terms": 9,
+    "approved_max_phase_4": 9,
+    "clinical_max_phase_1_to_3": 0,
+    "name_match_exact": 9,
+    "name_match_connectivity": 0,
+    "name_match_none": 0,
+    "mean_terms_per_candidate": 3.111111111111111
+  },
+  "output": "E:\\Project\\Trust_DTI\\data\\processed\\week10_candidates.csv",
+  "interpretation": "A fixed, seed-controlled candidate set drawn from the random-split test predictions. The observed DTI label is excluded before candidate selection. Compound identity and literature-searchable names come from ChEMBL; compounds below the phase threshold are removed before sampling. One top overall-direct disease association is selected per protein for this prototype."
+}

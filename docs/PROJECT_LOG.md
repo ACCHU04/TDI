@@ -1,3 +1,56 @@
+## 2026-12-02 · Week 11 independent annotation setup and agreement tooling
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `c226c81` · **Stage / project week:** Week 11 annotation gate
+
+**Done:**
+- Froze the Week 11 annotation protocol in `docs/stages/retrieval_router.md`, report section 9 and D-023: strict `UNKNOWN`, five evidence categories including `SAFETY`, full-text access field, no communication between annotators, parallel annotation allowed, deterministic 20-pair fallback subset, and `ADJUDICATED` / `SINGLE_ANNOTATOR` provenance.
+- Added `scripts/week11/prepare_independent_annotations.py`: creates two identical blinded 48-pair/47-publication sheets, the pre-drawn 20-pair Abhishek subset (seed 42), an ID/hash file, and a setup manifest with sealed hashes for the private strategy key/manifest.
+- Added `scripts/week11/compute_annotation_agreement.py`: explicit label lists for Cohen's kappa and confusion matrices, observed agreement, label distributions, full-text-access counts, null kappa when undefined, and a disagreements worksheet with blank adjudication fields.
+- Added `scripts/week11/finalize_annotations.py`: validates complete labels, requires adjudication for every disagreement, merges full-text access conservatively (`NO` wins), and writes `retrieval_annotation_final.csv` with `label_provenance` and a finalization summary.
+- Generated setup in `outputs/week11/retrieval_runs/20261202T064516Z/`: 48-pair/47-publication Abhishek and owner sheets, 20-pair fallback sheet, subset hash `3a6b7e55…`, and `annotation_setup_manifest.json`. All rows PENDING; strategy columns remain absent.
+- Identified the only duplicate work: `PMID:37031222` and `DOI:10.1101/2022.06.03.22275600` are the published and medRxiv versions of the same taurolidine/HTR2B/schizophrenia study. The 48 pair rows therefore cover 47 publications; read the duplicate once and keep both rows in the sheets.
+- Added evaluator-only work grouping in `scripts/week10/evaluate_retrieval.py`: the published/preprint pair is collapsed for work-level metrics, while record-level metrics and the annotation sheets stay unchanged. Added work-level counts, coverage, precision, evidence shares, recall and conflict checks.
+- Added `tests/test_annotation_agreement.py` and evaluator work-group tests; full fast suite: 118 passed, 1 deselected.
+
+**Found:** the existing blinded sheet hides strategy and intent, but independent copies, a pre-drawn fallback subset and explicit provenance were still missing. Full-text retrieval makes access checking mandatory; otherwise an inaccessible methods/table mention can be misread as `UNKNOWN` or a negative finding.
+
+**Changed vs plan:** annotation protocol strengthened per owner direction: no discussion between annotators, pre-drawn 20-pair fallback, strict `UNKNOWN`, explicit `SAFETY`, explicit kappa labels, inaccessible full-text count, and `label_provenance`.
+
+**Decisions:** D-023 independent annotation, strict UNKNOWN and provenance for Week 11; D-024 collapse the published/preprint duplicate only in the evaluator.
+
+**Open / next:** hand off both blinded sheets; freeze and hash the completed sheets; compute kappa on 20 or 48; adjudicate into the final sheet; then unblind and run the matched-budget evaluation. Backup push is still blocked by the PAT `workflow` scope.
+
+**For the owner to understand:** Abhishek is not labelling a different set of papers. He gets the same 48 blinded pair rows across 47 publications, or the pre-drawn 20 if time is short. Until both sheets are frozen, neither annotator should discuss a paper, a label or a general impression. Only after that do we measure agreement and resolve disagreements.
+
+---
+
+## 2026-12-02 · Week 11 retrieval fix: ChEMBL names, full-text gate, four-strategy run
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `c226c81` - **Stage / project week:** Week 11 retrieval completion
+
+**Done:**
+- Replaced the PubChem/InChIKey compound-name fallback with ChEMBL 37 identity (`pref_name` plus `molecule_synonyms`); filtered to `max_phase = 4`, capped search terms at 4 and added a per-state fill guard.
+- Regenerated the 9-candidate set (3 per conformal state); all 9 ChEMBL EXACT, all approved, mean 3.11 terms. Post-filter survival: ACTIVE_ONLY 7, UNCERTAIN 58, INACTIVE_ONLY 28.
+- Added OR-joined search terms, a hit `count()` method, `ReadTimeout` retry, and selectable search fields in the query builder, pipeline and demo runner.
+- The 36-query `TITLE_ABS` diagnostic returned 0 MECHANISTIC, 0 COUNTER and 0 GENERAL hits; DISEASE_CONTEXT returned 430 hits across 7 candidates. The imatinib/ABL1 control returned 959 MECHANISTIC hits, and target aliases did not change the title/abstract zeros; a partial field probe found full-text co-mention instead.
+- Recorded D-022: MECHANISTIC, COUNTER and GENERAL use unfielded full-text search; DISEASE_CONTEXT keeps `TITLE_ABS`.
+- Reran the 36-query gate: MECHANISTIC 8/9 (145 hits), COUNTER 8/9 (133 hits), GENERAL 8/9 queries (136 hits; one transient HTTP 503), DISEASE_CONTEXT 7/9 (430 hits). Gate passed.
+- Ran all four strategies into `outputs/week11/retrieval_runs/20261202T064516Z/`: 108 candidate-strategy-publication records, 0 failures, 48 candidate-publication pairs across 47 publications, all 9 candidates covered, maximum 5 records per candidate-strategy cell.
+- Prepared a 48-row/47-publication blinded annotation worksheet; all rows PENDING. The private strategy manifest (108 rows) and four-code key remain in the local run directory.
+- Fast suite: 110 passed, 1 deselected.
+
+**Found:** ChEMBL name integration was necessary but not sufficient. The limiting factor was the search field: title/abstract returned zero co-mentions, while full text returned mechanistic and counter-intent candidates for 8 of 9 fixed pairs. These are unannotated search hits, not accepted evidence.
+
+**Changed vs plan:** documented protocol revision D-022. No candidate or policy-weight change was made to inflate results; the initial `TITLE_ABS` diagnostic and probe log are retained locally.
+
+**Decisions:** D-022 full-text field for mechanistic/counter/general retrieval. Keep UNKNOWN distinct from CONTRADICT; do not unblind the strategy key before annotation is frozen; candidate-set pooled counter-evidence recall is not exhaustive literature recall.
+
+**Open / next:** human-annotate the 48 blinded pair rows across 47 publications (Gate 4); run the matched-budget evaluator after annotation is complete (Gate 5); update the interim report and checklist. The backup push remains blocked by the personal-access-token `workflow` scope.
+
+**For the owner to understand:** the queries now find real mechanistic and counter-intent publications for most fixed pairs, but a hit only means that a paper mentions the drug, the target and words such as inhibit or resistant. A human must read the paper before it counts as SUPPORT or CONTRADICT.
+
+---
+
 ## 2026-12-02 · Full Open Targets 26.09 Network 2 rebuild on new workstation
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `c226c81` · **Stage / project week:** reproducibility audit / Week 12

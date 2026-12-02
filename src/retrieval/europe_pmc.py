@@ -6,6 +6,8 @@ or CONTRADICT.
 """
 from __future__ import annotations
 
+import json
+import time
 from datetime import datetime, timezone
 from typing import Any, Mapping
 from urllib.parse import quote
@@ -15,6 +17,13 @@ import requests
 
 EUROPE_PMC_SEARCH_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+MAX_OR_TERMS = 8
+SEARCH_FIELD_PREFIXES = {
+    "TITLE_ABS": "TITLE_ABS:",
+    "ABSTRACT": "ABSTRACT:",
+    "TITLE": "TITLE:",
+    "FULLTEXT": "",
+}
 
 
 def _quoted_term(value: Any) -> str:
@@ -26,20 +35,65 @@ def _quoted_term(value: Any) -> str:
     return f'"{text}"'
 
 
-def build_europe_pmc_query(intent: str, candidate: Mapping[str, Any]) -> str:
-    """Build a title/abstract query; query intent is not an evidence label."""
+def normalise_search_terms(candidate: Mapping[str, Any]) -> list[str]:
+    """Return ordered, de-duplicated drug-name alternatives for a candidate."""
+    raw = candidate.get("search_terms")
+    terms: list[str] = []
+    if isinstance(raw, (list, tuple)):
+        terms = [str(item) for item in raw]
+    elif isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            parsed = None
+        if isinstance(parsed, list):
+            terms = [str(item) for item in parsed]
+        else:
+            terms = raw.replace(";", "|").split("|")
+    if not terms and candidate.get("drug_name"):
+        terms = [str(candidate["drug_name"])]
+
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for term in terms:
+        text = " ".join(str(term).strip().split())
+        if not text or text.lower() in seen:
+            continue
+        seen.add(text.lower())
+        cleaned.append(text)
+        if len(cleaned) >= MAX_OR_TERMS:
+            break
+    return cleaned
+
+
+def _drug_clause(candidate: Mapping[str, Any]) -> str:
+    terms = normalise_search_terms(candidate)
+    if not terms:
+        raise ValueError("A required literature search term is empty.")
+    return "(" + " OR ".join(_quoted_term(term) for term in terms) + ")"
+
+
+def build_europe_pmc_query(
+    intent: str,
+    candidate: Mapping[str, Any],
+    field: str = "TITLE_ABS",
+) -> str:
+    """Build a Europe PMC query; query intent is not an evidence label."""
     intent = str(intent).strip().upper()
-    drug = _quoted_term(candidate.get("drug_name"))
+    field_key = str(field).strip().upper()
+    if field_key not in SEARCH_FIELD_PREFIXES:
+        allowed = ", ".join(SEARCH_FIELD_PREFIXES)
+        raise ValueError(f"field must be one of {allowed}.")
     gene = _quoted_term(candidate.get("gene_symbol"))
 
     if intent == "MECHANISTIC":
         expression = (
-            f"{drug} AND {gene} AND "
+            f"{_drug_clause(candidate)} AND {gene} AND "
             '(bind* OR inhibit* OR agonist OR antagonist OR interact* OR target*)'
         )
     elif intent == "COUNTER":
         expression = (
-            f"{drug} AND {gene} AND "
+            f"{_drug_clause(candidate)} AND {gene} AND "
             '(resistan* OR ineffective OR "no effect" OR '
             '"failed to inhibit" OR "does not bind" OR "lack of activity")'
         )
@@ -47,13 +101,13 @@ def build_europe_pmc_query(intent: str, candidate: Mapping[str, Any]) -> str:
         disease = _quoted_term(candidate.get("disease_name"))
         expression = f"{gene} AND {disease}"
     elif intent == "GENERAL":
-        expression = f"{drug} AND {gene}"
+        expression = f"{_drug_clause(candidate)} AND {gene}"
     else:
         raise ValueError(
             "intent must be MECHANISTIC, COUNTER, DISEASE_CONTEXT or GENERAL."
         )
 
-    return f"TITLE_ABS:({expression})"
+    return f"{SEARCH_FIELD_PREFIXES[field_key]}({expression})"
 
 
 def _publication_url(record: Mapping[str, Any]) -> str:
@@ -138,13 +192,13 @@ class EuropePMCClient:
             {"User-Agent": "TrustDTI/0.1 (research prototype; Europe PMC REST client)"}
         )
 
-    def search(self, query: str, max_results: int = 10) -> list[dict[str, Any]]:
+    def _get_payload(self, query: str, max_results: int) -> dict[str, Any]:
         if not query or not query.strip():
             raise ValueError("query must be non-empty.")
         if not isinstance(max_results, int) or max_results < 0:
             raise ValueError("max_results must be a non-negative integer.")
         if max_results == 0:
-            return []
+            return {}
         if max_results > 1000:
             raise ValueError("Europe PMC pageSize is capped at 1000 per request.")
 
@@ -157,11 +211,18 @@ class EuropePMCClient:
 
         response = None
         for attempt in range(self.max_retries + 1):
-            response = self.session.get(
-                EUROPE_PMC_SEARCH_URL,
-                params=params,
-                timeout=self.timeout,
-            )
+            try:
+                response = self.session.get(
+                    EUROPE_PMC_SEARCH_URL,
+                    params=params,
+                    timeout=self.timeout,
+                )
+            except requests.RequestException:
+                if attempt >= self.max_retries:
+                    raise
+                time.sleep(0.5 * (2 ** attempt))
+                continue
+
             if response.status_code not in RETRYABLE_STATUS:
                 response.raise_for_status()
                 break
@@ -173,16 +234,25 @@ class EuropePMCClient:
                 delay = min(10.0, max(0.5, float(retry_after))) if retry_after else 0.5 * (2 ** attempt)
             except ValueError:
                 delay = 0.5 * (2 ** attempt)
-            import time
             time.sleep(delay)
 
-        payload = response.json()
+        return response.json()
+
+    def search(self, query: str, max_results: int = 10) -> list[dict[str, Any]]:
+        payload = self._get_payload(query, max_results)
+        if not payload:
+            return []
         results = (payload.get("resultList") or {}).get("result") or []
         timestamp = datetime.now(timezone.utc).isoformat()
         return [
             normalise_article(item, query, timestamp)
             for item in results[:max_results]
         ]
+
+    def count(self, query: str) -> int:
+        """Return Europe PMC's total hit count for a query."""
+        payload = self._get_payload(query, 1)
+        return int(payload.get("hitCount") or 0)
 
     def close(self) -> None:
         self.session.close()

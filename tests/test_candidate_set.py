@@ -2,7 +2,10 @@ import pandas as pd
 import pytest
 
 from scripts.week10.build_candidate_set import (
+    assert_per_state_capacity,
+    cap_search_terms,
     deduplicate_candidate_pairs,
+    per_state_capacity,
     select_label_blind_predictions,
     select_primary_named_disease_association,
 )
@@ -81,3 +84,59 @@ def test_primary_named_disease_anchor_returns_empty_when_no_named_associations()
     ])
     result = select_primary_named_disease_association(network)
     assert result.empty
+
+
+def test_cap_search_terms_keeps_preferred_name_and_caps_alternatives():
+    frame = pd.DataFrame([{
+        "pik": "KEY",
+        "drug_name": "Imatinib",
+        "search_terms": ["Imatinib", "Gleevec", "STI-571"],
+    }])
+    result = cap_search_terms(frame, 2)
+    assert result.loc[0, "search_terms"] == ["Imatinib", "Gleevec"]
+    assert result.loc[0, "drug_name"] == "Imatinib"
+
+
+def test_cap_search_terms_never_emits_a_fallback_inchikey_name():
+    frame = pd.DataFrame([{"pik": "KEY", "drug_name": "x", "search_terms": []}])
+    assert cap_search_terms(frame, 4).loc[0, "drug_name"] == ""
+
+
+def test_cap_search_terms_rejects_invalid_limit():
+    with pytest.raises(ValueError, match="at least 1"):
+        cap_search_terms(pd.DataFrame([{"search_terms": []}]), 0)
+
+
+def test_per_state_capacity_counts_each_conformal_state():
+    frame = pd.DataFrame({
+        "conformal_state": ["ACTIVE_ONLY", "UNCERTAIN", "UNCERTAIN", "INACTIVE_ONLY"]
+    })
+    assert per_state_capacity(frame) == {
+        "ACTIVE_ONLY": 1, "UNCERTAIN": 2, "INACTIVE_ONLY": 1,
+    }
+
+
+def test_per_state_capacity_requires_conformal_state_column():
+    with pytest.raises(ValueError, match="conformal_state"):
+        per_state_capacity(pd.DataFrame([{"pik": "KEY"}]))
+
+
+def test_assert_per_state_capacity_stops_when_a_state_is_short():
+    frame = pd.DataFrame({
+        "conformal_state": ["ACTIVE_ONLY", "ACTIVE_ONLY", "UNCERTAIN"]
+    })
+    with pytest.raises(SystemExit, match="short states"):
+        assert_per_state_capacity(frame, 2)
+
+
+def test_assert_per_state_capacity_passes_when_all_states_meet_quota():
+    frame = pd.DataFrame({
+        "conformal_state": [
+            "ACTIVE_ONLY", "ACTIVE_ONLY",
+            "UNCERTAIN", "UNCERTAIN",
+            "INACTIVE_ONLY", "INACTIVE_ONLY",
+        ]
+    })
+    assert assert_per_state_capacity(frame, 2) == {
+        "ACTIVE_ONLY": 2, "UNCERTAIN": 2, "INACTIVE_ONLY": 2,
+    }
