@@ -233,7 +233,12 @@ def run() -> dict:
             if association_schema is None:
                 association_schema = parquet.schema_arrow
                 fields = [
-                    field for field in association_schema
+                    (
+                        field.with_nullable(True)
+                        if field.name == "aggregationValue"
+                        else field
+                    )
+                    for field in association_schema
                     if field.name in required or field.name in {"aggregationType", "aggregationValue", "version"}
                 ]
                 output_schema = pa.schema(fields + [
@@ -285,7 +290,7 @@ def run() -> dict:
                     ]
                     filtered = filtered.set_column(
                         agg_idx,
-                        agg_field,
+                        agg_field.with_nullable(True),
                         pa.array(normalized_agg_values, type=agg_field.type),
                     )
 

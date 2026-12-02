@@ -281,10 +281,10 @@ def download_one_file(url: str) -> Path:
             raise IOError("Downloaded Parquet file is empty.")
 
         # Validate before replacing the destination.
-        parquet_file = pq.ParquetFile(temporary)
+        with pq.ParquetFile(temporary) as parquet_file:
 
-        if parquet_file.metadata.num_rows == 0:
-            raise IOError("Parquet file has zero rows.")
+            if parquet_file.metadata.num_rows == 0:
+                raise IOError("Parquet file has zero rows.")
 
         temporary.replace(destination)
 
