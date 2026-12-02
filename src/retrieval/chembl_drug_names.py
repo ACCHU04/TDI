@@ -2,6 +2,9 @@ from __future__ import annotations
 
 """Resolve literature-searchable drug names from the local ChEMBL 37 SQLite database.
 
+Provenance: D-024. Initial implementation by Acchutha KS; ChEMBL 37 integration
+and retrieval changes added in this repository.
+
 Why this exists
 ---------------
 `scripts/week10/build_candidate_set.py` resolves compound names through the PubChem

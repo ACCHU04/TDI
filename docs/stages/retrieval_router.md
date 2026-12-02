@@ -91,14 +91,21 @@ Freeze both sheets and their hashes before opening the other annotator's labels.
 # Already run: creates the two blinded sheets, the 20-pair fallback and hashes.
 python -m scripts.week11.prepare_independent_annotations --run-dir outputs/week11/retrieval_runs/20261202T064516Z
 
+# Read-only handoff check before either annotator starts:
+python -m scripts.week11.preflight_annotations --stage handoff --run-dir outputs/week11/retrieval_runs/20261202T064516Z
+
 # After both sheets are frozen and filled:
 python -m scripts.week11.compute_annotation_agreement --run-dir outputs/week11/retrieval_runs/20261202T064516Z
 
-# Fill final_* columns in annotation_disagreements.csv, then:
+# Fill final_* columns in annotation_disagreements.csv, then check the resolved file:
+python -m scripts.week11.preflight_annotations --stage adjudication --run-dir outputs/week11/retrieval_runs/20261202T064516Z
 python -m scripts.week11.finalize_annotations --run-dir outputs/week11/retrieval_runs/20261202T064516Z
+
+# Read-only final check before unblinding the strategy key:
+python -m scripts.week11.preflight_annotations --stage final --run-dir outputs/week11/retrieval_runs/20261202T064516Z
 ```
 
-The agreement script chooses all 48 pair rows (47 works) if both annotators completed them, otherwise the pre-drawn 20. The finalization script refuses to run if any disagreement lacks `final_direction_label`, `final_evidence_category` and `final_annotation_rationale`.
+The agreement script chooses all 48 pair rows (47 works) if both annotators completed them, otherwise the pre-drawn 20. The finalization script refuses to run if any disagreement lacks `final_direction_label`, `final_evidence_category` and `final_annotation_rationale`. The preflight validator never writes to the package; it fails on hash drift, leaked strategy columns, duplicate or missing pair IDs, partial/invalid labels, missing provenance or an incomplete adjudication file.
 
 ## Metrics and limitations
 

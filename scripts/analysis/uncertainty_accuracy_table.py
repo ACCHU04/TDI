@@ -2,6 +2,9 @@ from __future__ import annotations
 
 """Does the conformal state actually predict accuracy?
 
+Provenance: D-024. Initial implementation by Acchutha KS; used to generate
+`reports/analysis/uncertainty_vs_accuracy.md` and `.json` in this repository.
+
 Why this exists
 ---------------
 TrustDTI routes retrieval on the conformal state: confident pairs get mechanism

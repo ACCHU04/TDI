@@ -10,14 +10,16 @@
 - Generated setup in `outputs/week11/retrieval_runs/20261202T064516Z/`: 48-pair/47-publication Abhishek and owner sheets, 20-pair fallback sheet, subset hash `3a6b7e55…`, and `annotation_setup_manifest.json`. All rows PENDING; strategy columns remain absent.
 - Identified the only duplicate work: `PMID:37031222` and `DOI:10.1101/2022.06.03.22275600` are the published and medRxiv versions of the same taurolidine/HTR2B/schizophrenia study. The 48 pair rows therefore cover 47 publications; read the duplicate once and keep both rows in the sheets.
 - Added evaluator-only work grouping in `scripts/week10/evaluate_retrieval.py`: the published/preprint pair is collapsed for work-level metrics, while record-level metrics and the annotation sheets stay unchanged. Added work-level counts, coverage, precision, evidence shares, recall and conflict checks.
-- Added `tests/test_annotation_agreement.py` and evaluator work-group tests; full fast suite: 118 passed, 1 deselected.
-- Pushed `main` to `ACCHU04/TDI` using a repo-scoped SSH deploy key over `ssh.github.com:443`; verified remote `refs/heads/main` at `1622da1`. The HTTPS PAT route was rejected because it lacked `workflow` scope; no workflow file was removed.
+- Added `scripts/week11/preflight_annotations.py`: read-only `handoff`, `final` and `adjudication` checks for hashes, pair/work counts, forbidden columns, blank/PENDING state, valid labels, provenance and complete adjudication. It never rewrites or regenerates an annotation sheet.
+- Restored D-024 as the code-provenance entry for `chembl_drug_names.py`, `class_conditional_conformal.py`, `random_policy_arm.py`, `uncertainty_accuracy_table.py` and `test_improvements.py`, with matching file headers and an analysis-report note; renumbered the duplicate-work decision to D-025.
+- Added `tests/test_annotation_agreement.py`, `tests/test_annotation_preflight.py` and evaluator work-group tests; full fast suite: 127 passed, 1 deselected.
+- Pushed `main` to `ACCHU04/TDI` using a repo-scoped SSH deploy key over `ssh.github.com:443`; verified remote `refs/heads/main` at `e6c7ab6`. The HTTPS PAT route was rejected because it lacked `workflow` scope; no workflow file was removed.
 
 **Found:** the existing blinded sheet hides strategy and intent, but independent copies, a pre-drawn fallback subset and explicit provenance were still missing. Full-text retrieval makes access checking mandatory; otherwise an inaccessible methods/table mention can be misread as `UNKNOWN` or a negative finding.
 
 **Changed vs plan:** annotation protocol strengthened per owner direction: no discussion between annotators, pre-drawn 20-pair fallback, strict `UNKNOWN`, explicit `SAFETY`, explicit kappa labels, inaccessible full-text count, and `label_provenance`.
 
-**Decisions:** D-023 independent annotation, strict UNKNOWN and provenance for Week 11; D-024 collapse the published/preprint duplicate only in the evaluator.
+**Decisions:** D-023 independent annotation, strict UNKNOWN and provenance for Week 11; D-024 provenance for the contributed analysis and retrieval modules; D-025 collapse the published/preprint duplicate only in the evaluator.
 
 **Open / next:** hand off both blinded sheets; freeze and hash the completed sheets; compute kappa on 20 or 48; adjudicate into the final sheet; then unblind and run the matched-budget evaluation. Backup push is complete via the SSH deploy key.
 

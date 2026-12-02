@@ -2,6 +2,8 @@
 
 Computed from the committed baseline prediction files. `point_accuracy` is how often the point prediction matched the true label; `set_coverage` is how often the true label was inside the prediction set (trivially 100% for two-label sets).
 
+Provenance: D-024. The analysis script and its initial implementation were supplied by Acchutha KS; the script and results were integrated and documented in this repository.
+
 ## random split  (n = 2,000)
 
 | Conformal set | n | Share of test | Point accuracy | Set coverage |

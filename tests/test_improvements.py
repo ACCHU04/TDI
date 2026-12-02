@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-"""Tests for the four additions. Run with: python -m pytest tests/test_improvements.py -q"""
+"""Tests for the four additions. Run with: python -m pytest tests/test_improvements.py -q
+
+Provenance: D-024. Initial tests supplied by Acchutha KS; integrated here.
+"""
 
 import numpy as np
 import pytest

@@ -2,6 +2,9 @@ from __future__ import annotations
 
 """Class-conditional (Mondrian) split conformal prediction.
 
+Provenance: D-024. Initial implementation by Acchutha KS; integrated and tested
+in this repository.
+
 Why this exists
 ---------------
 ``src/model/evaluate_dti_baseline.py::split_conformal_prediction_sets`` computes one

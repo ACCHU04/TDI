@@ -2,6 +2,9 @@ from __future__ import annotations
 
 """A random-allocation control arm for the retrieval experiment.
 
+Provenance: D-024. Initial implementation by Acchutha KS; integrated and tested
+in this repository.
+
 Why this exists
 ---------------
 ``src/network/router.py`` defines four strategies: fixed, uncertainty_only,
