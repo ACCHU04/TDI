@@ -13,7 +13,7 @@
 - Added `scripts/week11/preflight_annotations.py`: read-only `handoff`, `final` and `adjudication` checks for hashes, pair/work counts, forbidden columns, blank/PENDING state, valid labels, provenance and complete adjudication. It never rewrites or regenerates an annotation sheet.
 - Restored D-024 as the code-provenance entry for `chembl_drug_names.py`, `class_conditional_conformal.py`, `random_policy_arm.py`, `uncertainty_accuracy_table.py` and `test_improvements.py`, with matching file headers and an analysis-report note; renumbered the duplicate-work decision to D-025.
 - Added `tests/test_annotation_agreement.py`, `tests/test_annotation_preflight.py` and evaluator work-group tests; full fast suite: 127 passed, 1 deselected.
-- Pushed `main` to `ACCHU04/TDI` using a repo-scoped SSH deploy key over `ssh.github.com:443`; verified remote `refs/heads/main` at `e6c7ab6`. The HTTPS PAT route was rejected because it lacked `workflow` scope; no workflow file was removed.
+- Pushed `main` to `ACCHU04/TDI` using a repo-scoped SSH deploy key over `ssh.github.com:443`; verified remote `refs/heads/main` at `e352237`. The HTTPS PAT route was rejected because it lacked `workflow` scope; no workflow file was removed.
 
 **Found:** the existing blinded sheet hides strategy and intent, but independent copies, a pre-drawn fallback subset and explicit provenance were still missing. Full-text retrieval makes access checking mandatory; otherwise an inaccessible methods/table mention can be misread as `UNKNOWN` or a negative finding.
 
