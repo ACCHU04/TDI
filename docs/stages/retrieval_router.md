@@ -103,6 +103,16 @@ python -m scripts.week11.finalize_annotations --run-dir outputs/week11/retrieval
 
 # Read-only final check before unblinding the strategy key:
 python -m scripts.week11.preflight_annotations --stage final --run-dir outputs/week11/retrieval_runs/20261202T064516Z
+
+# After the final gold sheet is frozen and the final preflight passes,
+# run the four-arm matched-budget comparison:
+python -m scripts.week10.evaluate_retrieval `
+  --input outputs/week11/retrieval_runs/20261202T064516Z/retrieval_annotation_final.csv `
+  --output outputs/week11/retrieval_policy_comparison.json `
+  --budget-per-candidate 5 `
+  --candidates data/processed/week10_candidates.csv `
+  --strategy-key outputs/week11/retrieval_runs/20261202T064516Z/retrieval_strategy_key.csv `
+  --strategy-manifest outputs/week11/retrieval_runs/20261202T064516Z/retrieval_strategy_manifest.csv
 ```
 
 The agreement script chooses all 48 pair rows (47 works) if both annotators completed them, otherwise the pre-drawn 20. The finalization script refuses to run if any disagreement lacks `final_direction_label`, `final_evidence_category` and `final_annotation_rationale`. The preflight validator never writes to the package; it fails on hash drift, leaked strategy columns, duplicate or missing pair IDs, partial/invalid labels, missing provenance or an incomplete adjudication file.

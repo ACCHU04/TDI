@@ -229,3 +229,33 @@ The contributed state is committed as `3d71055` with author Acchutha KS. The ChE
 **Evidence.** Code: `scripts/week10/evaluate_retrieval.py`; tests: `tests/test_retrieval_evaluation.py`; protocol: `docs/stages/retrieval_router.md` metrics section; report: `reports/week11/WEEK11_RETRIEVAL_DIAGNOSTICS.md` sections 8 and 9. Fast suite: 128 passed, 1 deselected.
 
 **Status.** LOCKED for the Week 11 evaluation. Revisit only if a second duplicate work is confirmed.
+
+## D-026 - 2026-12-04 - Rebuild the dashboard as Next.js + FastAPI, keep Streamlit as fallback
+
+**Decision.** Build a new `frontend/` application with Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4, shadcn-style Radix primitives, TanStack Query/Table, Recharts and Cytoscape.js. Back it with a local FastAPI service that reuses `src/ui/app_data.py` and `src/model/fusion_v1.py`; do not duplicate data logic in TypeScript. Keep the existing Streamlit dashboard untouched as the working fallback until the new app reaches seven-page parity and passes accessibility, visual and content QA. Lock the UX to a refined clinical light theme, balanced motion, a first-visit tour plus glossary, Storybook-first component review, and keyboard-first core journeys. Start with a design-foundation milestone that uses labelled placeholders and no live data wiring.
+
+**Why.** Streamlit constrains layout, responsive behaviour, component state and accessibility, which makes a reviewer-facing professional interface hard to sustain. A typed frontend/backend split gives testable components, a documented API contract and a cleaner path to a local demo while preserving the existing Python analysis, data access and scientific guardrails. Storybook and explicit provenance labels let the owner review look, feel and wording before data is connected.
+
+**Evidence.** `frontend/` scaffold and design system; `frontend/src/app/globals.css`, `frontend/src/content/copy.ts`, `frontend/src/lib/design-tokens.ts`; UI primitives, `app-shell.tsx`, page wireframes, `src/lib/router-policy.ts` and its tests; `.storybook/main.ts` and preview; `frontend/README.md`; plan in `docs/plans/frontend_rebuild.md`. Verified: `npm run typecheck`, `npm run lint`, `npm run test` (6 passed), `npm run build`, `npm run build-storybook`; route health returned `/` 307 and all eight pages 200.
+
+**Status.** LOCKED for the rebuild direction. Milestone 0 (design foundation) is complete. FastAPI, typed client and data wiring are next. Streamlit remains the operational fallback and must not be modified or removed during the transition.
+
+## D-027 - 2026-12-05 - Train full-dataset Fusion V1 separately from the 5k pilot reproduction
+
+**Decision.** Extend `src/model/train_fusion_v1_reproduction.py` with configurable partition caps (`--train-cap`, `--calib-cap`, `--test-cap`, where `0` selects full partitions), incremental embedding caching (`--seed-cache-dir`, `--reuse-pairs`), and low-memory GPU-gather training, and train a full-dataset Fusion V1 model into a separate gitignored directory (`models/fusion_v1_full/` and `outputs/fusion_v1_full/`). Keep `models/fusion_v1_reproduction/` untouched as the 5k/1k/2k pilot comparator, and expose both via `variant="reproduction" | "full"` in the local FastAPI service (`/api/fusion/*`) and the Next.js `/models` and `/scoring` views.
+
+**Why.** The 5k/1k/2k pilot used 0.26% of Network 1 per training split and left full-partition generalization unmeasured. Training on all valid pairs tests the full Network 1 distribution while preserving the row-capped pilot separately so comparisons remain honest and transparent, including the temporal Mondrian coverage drop (70.02%) under pre-2020 vs. post-2020 distribution shift.
+
+**Evidence.** Code: `src/model/train_fusion_v1_reproduction.py`, `src/model/fusion_v1.py`, `api/main.py`, `api/schemas.py`, `api/services.py`, `frontend/src/app/(app)/models/`, `frontend/src/app/(app)/scoring/`. Artifacts: `models/fusion_v1_full/manifest.json` (`1,006,838` valid compounds, `2,312` proteins, `6,962,443` split rows; 2 invalid-valence SMILES / 10 rows excluded). Test metrics: `random` acc 0.9397 / ROC-AUC 0.9851 / Mondrian 90.07%; `drugcold` acc 0.8847 / ROC-AUC 0.9617 / Mondrian 89.13%; `targetcold` acc 0.8325 / ROC-AUC 0.8920 / Mondrian 93.36%; `temporal` acc 0.7184 / ROC-AUC 0.8030 / Mondrian 70.02%.
+
+**Status.** LOCKED. Both `reproduction` (5k pilot) and `full` (~1.9M) checkpoints remain labelled as local models, distinct from the missing original Week 12 checkpoint and without external validation.
+
+## D-028 - 2026-12-06 - Retire Streamlit and make Next.js + FastAPI the sole dashboard
+
+**Decision.** Remove the Streamlit application, page package, Streamlit-only tests, `.streamlit` configuration, logo asset and `requirements-app.txt`. Move the shared read-only data helpers from `src/ui/app_data.py` to `src/data_access.py`, update the FastAPI service and tests to import that neutral module, and make the Next.js frontend backed by FastAPI the only supported dashboard. This supersedes only the Streamlit-fallback clause of D-026; the rebuild direction and the historical record in D-026 remain unchanged.
+
+**Why.** All seven research pages, the guided experience and the typed API client are live, and the owner has approved retiring the fallback. Keeping a second UI would maintain duplicate presentation code, an obsolete dependency set and two run paths with no scientific benefit. Relocating the data layer prevents the API from depending on a UI-named package after Streamlit is gone.
+
+**Evidence.** `frontend/` has seven live pages and the guided experience; frontend `49` tests passed with `npm run typecheck`, `npm run lint`, `npm run build` and `npm run build-storybook` passing; the Python suite passed `157` tests with `1` deselected after removal (`165` before removal, including the eight retired Streamlit tests). Streamlit was reachable at `127.0.0.1:8501`; it is stopped and removed in this change. The API imports `src/data_access.py`; no data, model, annotation or retrieval artifact is changed. Ten dashboard screenshots are saved under `reports/week12/screenshots/`.
+
+**Status.** LOCKED. Streamlit is retired. Next.js + FastAPI is the sole operational dashboard; remaining accessibility/visual QA is a frontend task, not a Streamlit fallback task.

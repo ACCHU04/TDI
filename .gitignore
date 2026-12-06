@@ -42,3 +42,14 @@ outputs/week11/retrieval_policy_comparison.json
 # Week 11 query diagnostics and versioned retrieval runs stay local
 outputs/week11/retrieval_diagnostics/
 outputs/week11/retrieval_runs/
+
+# Local Fusion V1 reproduction artifacts and embedding cache
+models/fusion_v1_reproduction/
+outputs/fusion_v1_reproduction/
+
+# Local full-dataset Fusion V1 artifacts and embedding cache
+models/fusion_v1_full/
+outputs/fusion_v1_full/
+
+# Locally rendered completion-plan PDF supplied outside the source tree
+docs/plans/final_completion_plan.pdf

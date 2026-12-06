@@ -1,0 +1,6 @@
+# Optional dependencies for the local Fusion V1 reproduction scorer.
+# torch must match the workstation's CUDA/CPU build; install it separately if needed.
+#   uv pip install --python .\.venv\Scripts\python.exe -r requirements-fusion.txt
+transformers==5.26.0
+safetensors==0.8.0
+sentencepiece==0.2.3

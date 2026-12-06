@@ -1,3 +1,548 @@
+## 2026-12-06 - M5 accessibility and responsive QA complete
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423`; approved dashboard-source commit follows this entry; no push - **Stage / project week:** Week 12 / frontend M5
+
+**Done:**
+- Fixed the M5 defects found in the first QA pass: the Boundaries trigger now has an explicit accessible name; muted text and the amber badge text meet AA contrast; the table scroll wrapper is keyboard-focusable with a visible focus ring; overview/candidates/models/disease/scoring/about grids can shrink without document overflow; disease tabs wrap instead of trapping horizontal focus; the `BaselineStat` note is inside its `<dd>`; low-opacity text was removed from scoring and API-state surfaces; footer and help text use the muted token.
+- Aligned the remaining hard-coded chart tick/label colours and the design-token catalogue with `--color-muted: #5f6e81`.
+- Ran a headless Chrome `158.0.8127.108` and Edge `150.0.4078.65` audit over the seven research pages at 375, 768 and 1440 px: 21 page/viewport scans per browser, zero document overflow, zero page exceptions, console errors or error-level log entries. Every scanned page exposed its expected `<h1>`.
+- Ran axe WCAG 2.0/2.1 A/AA on the same 14 page/viewport combinations per browser: zero violations. Axe reported one `color-contrast` incomplete group per scan because the fixed, blurred sidebar makes the background under some brand/nav text indeterminate; manual inspection of the intended colours passed and no contrast violation was raised.
+- Verified the keyboard journey reached `/overview`, `/disease`, `/candidates`, `/router` and `/scoring` with a visible focus ring; the Guide/help dialog opened with `?` and closed with `Escape`.
+- Verified `prefers-reduced-motion: reduce` matched, with no animation longer than 700 ms; 200% zoom, 200% text size, API-unavailable Overview/About and an empty disease search all kept the document within the viewport.
+- Lighthouse on `/overview`: desktop performance `0.98`, accessibility/best-practices/SEO `1`, LCP `913 ms`, CLS `0.066`, TBT `0 ms`; mobile performance `0.81`, accessibility/best-practices/SEO `1`, LCP `4,005 ms`, CLS `0.108`, TBT `202 ms`. An earlier mobile run scored `0.84` and desktop `0.99`, so mobile performance is variable and remains below the plan's `>= 0.90` target.
+- Refreshed all ten report screenshots after the final build: eight desktop images at `1425 px` content width and `overview-mobile.png` / `disease-mobile.png` at `390 px`; total `4,021,277` bytes.
+- Added `models/fusion_v1_full/`, `outputs/fusion_v1_full/` and the locally rendered completion-plan PDF to `.gitignore`; the two full Fusion directories total `1,749,242,007` bytes (about `1.63 GiB`) and must stay untracked.
+
+**Found:** The mobile Lighthouse CLS `0.108` is attributed to the footer being pushed down after dynamically loaded content settles; it occurs below the main accessibility work and did not produce an axe violation. Mobile LCP is about `4.0 s` on the throttled profile, consistent with the overview page's `308 kB` first-load JavaScript and chart work. Desktop comfortably meets the performance target; mobile does not.
+
+**Changed vs plan:** No functional or scientific scope change. M5 is complete for accessibility, keyboard use, responsive layout and cross-browser behaviour; mobile performance remains a documented residual rather than a hidden pass. No data rebuild, annotation access, decision entry or push.
+
+**Decisions:** No new `D-NNN`. The scientific boundaries and the deterministic router are unchanged.
+
+**Verification:** `npm run typecheck`, `npm run lint`, `npm run test` (`49 passed, 10 files`), `npm run build` and `npm run build-storybook` pass. Python was unchanged in M5 and remains `157 passed, 1 deselected`. Chrome and Edge QA both report `21` responsive scans with `0` overflow and `0` events, and `14` axe scans with `0` violations. The production server serves `/overview` with `200`.
+
+**Open / next:** Optional mobile performance work (code-splitting the overview chart, reserving footer space, reducing first-load JavaScript); owner visual review of the refreshed screenshots. The 48-pair/47-publication annotation remains PENDING; matched-budget evaluation and adaptive-retrieval claims remain blocked.
+
+**For the owner to understand:** the dashboard now passes the accessibility and responsive checks in both installed browsers, and its tables, tabs and small text no longer create the problems found earlier. The main remaining web issue is speed on a throttled phone, not access to the content. The screenshots in the Week 12 report match the final build.
+
+---
+
+## 2026-12-06 - Streamlit retired; Next.js + FastAPI is the sole dashboard
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend cutover
+
+**Done:**
+- Stopped the Streamlit server on `127.0.0.1:8501` and removed `streamlit_app.py`, `src/ui/`, `.streamlit/`, the Streamlit logo asset, `requirements-app.txt`, `tests/test_streamlit_app.py` and ignored Streamlit logs.
+- Moved the shared read-only helpers from `src/ui/app_data.py` to `src/data_access.py`; updated `api/services.py`, `tests/test_app_data.py` and the CI path filter. No data or model logic changed.
+- Added `D-028`, which retires the Streamlit fallback and supersedes only that clause of `D-026`. Updated current-state docs, the frontend README, the rebuild plan, the final-completion plan and the root run instructions.
+- Added screenshots for all eight dashboard routes at desktop width plus overview and disease at mobile width under `reports/week12/screenshots/`; added the folder to the Week 12 report index.
+
+**Found:** The only remaining `Streamlit` references outside historical records are the intended retirement notes in `STATUS`, `PROJECT_LOG`, `DECISIONS` and the Week 12 report archive. `networkx` and `plotly` were Streamlit-only dependencies and are gone with `requirements-app.txt`.
+
+**Changed vs plan:** none. Streamlit is permanently retired; historical log/archive entries and `D-026` are preserved as records. No data rebuild, annotation access, commit or push.
+
+**Decisions:** `D-028` is LOCKED. Next.js + FastAPI is the sole operational dashboard.
+
+**Verification:** Python `157 passed, 1 deselected`; frontend `49 passed, 10 files`; `npm run typecheck`, `npm run lint`, `npm run build` and `npm run build-storybook` pass (Storybook emitted existing chunk-size and `use client` bundling warnings). API health and disease detail return `200`, coverage is `2295/2312` mapped with `17` outside the bridge, and no absolute path leaks. All eight Next.js routes return `200`; port `8501` is closed. Ten screenshots were captured via headless Chrome after suppressing the first-visit tour.
+
+**Open / next:** M5 accessibility and visual QA. The 48-pair/47-publication annotation remains PENDING; matched-budget evaluation and adaptive-retrieval claims remain blocked.
+
+**For the owner to understand:** there is now one web app to run. The API reads its data from a neutral Python module, and the Streamlit copy is no longer part of the project. The screenshots show the current Next.js pages, not the retired prototype.
+
+---
+
+## 2026-12-06 - Network 2 coverage and score transparency
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / Network 2 hardening
+
+**Done:**
+- Added `Network2Coverage` and `DiseaseDetailData.coverage` in `api/schemas.py`; the API returns the same audit-backed coverage object on populated and empty disease details.
+- Added `derive_network2_coverage()` and `load_network2_coverage()` in `src/ui/app_data.py`. Counts are read from `outputs/week10/network2_validation_audit.json` and `outputs/week09_network2/opentargets_target_validation_audit.json`; the loader returns `None` when audits are missing, malformed, fail checks or disagree arithmetically.
+- Added a global Network 2 coverage card to the Next.js disease detail page and a matching audit caption/expander to the Streamlit disease page. The card is explicitly global, not disease-specific.
+- Added `formatAssociationScore` / `format_association_score` so a real `0.000` stays distinct from a positive score below `0.001`; median pChEMBL still uses the ordinary three-decimal formatter.
+- Added a Streamlit score-label column and captions, regenerated `frontend/src/lib/api/schema.ts`, and updated API, loader, formatter and Streamlit tests.
+
+**Found:** The mapping audit reconciles exactly: `2,170` one-to-one + `125` resolved one-to-many = `2,295` mapped; `17` outside = `9` no Ensembl + `2` no target + `6` unresolved one-to-many. Regenerating the OpenAPI types also exposed stale fixtures missing the existing `variant` field; those fixtures were corrected and typecheck now passes.
+
+**Changed vs plan:** No scope change. The study guide and PDF were not edited; their correction list remains separate. No data rebuild, filtering, annotation access, decision entry, commit or push.
+
+**Decisions:** No new decision. This is presentation-only transparency; Network 2 data and scientific claims are unchanged.
+
+**Verification:** Python `165 passed, 1 deselected`; frontend `49 passed, 10 files`; `npm run typecheck`, `npm run lint`, `npm run build` and `npm run build-storybook` pass. API smoke check returns `coverage={mapped: 2295, input: 2312, review: 17, one_to_many_total: 131, one_to_many_resolved: 125, one_to_many_unresolved: 6, diseases: 21268, pairs: 1633220}` with no absolute-path leak.
+
+**Open / next:** Owner visual review of the disease coverage card and low-score labels. The 48-pair/47-publication annotation remains PENDING; matched-budget evaluation and any adaptive-retrieval claim remain blocked.
+
+**For the owner to understand:** the app now tells you how complete the protein-to-disease bridge is, and it no longer makes a tiny positive association score look like a true zero. It still does not turn a score into causality, and it does not hide low-scoring rows.
+
+---
+
+## 2026-12-05 - M4 guided experience: tour, glossary drawer and keyboard journey
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M4
+
+**Done:**
+- Added `GuidedTour` and pure `guided-tour-state` helpers: seven non-modal steps, auto-start after 900 ms only for a new browser, Skip/Back/Next/Finish, `Left`/`Right`/`Esc`, focus on the card when the user explicitly starts from Guide, and persistence in `localStorage` under `trustdti.tour.v1` (`in_progress` with step, `dismissed`, `completed`).
+- Added `HelpCenter`: a right-side Sheet with a searchable glossary, keyboard-shortcut list, resume control and a Start/restart control, opened from the header Guide button or `?`. Added `HelpTip` help on Candidates (`State`, `p(ACTIVE)`, `Anchor`), Scoring (`Mondrian coverage`, `Class-conditional set`) and Models (cold splits, provenance).
+- Added `RouteAnnouncer` using the same `navItems` labels as the shell, a polite tour live region, a global `TooltipProvider`, `SheetContent side="left" | "right"`, Help-centre (closed/open) and mid-tour Storybook states, and three Vitest cases for tour state/resume.
+- Removed the remaining literal `\n` text node in `app-shell.tsx`.
+- Restarted the production Next server after the final build. Current processes: API PID `14936` on `127.0.0.1:8000`; production Next PID `16372` on `127.0.0.1:3000`.
+
+**Found:** Radix focus restoration initially returned focus to the Guide trigger (or body) after starting the tour from the drawer. Deferring the tour-start event until `onCloseAutoFocus` completes and adding a focus-request counter makes the tour card the active element in the normal skip-then-restart flow (verified as `ASIDE`, `aria-labelledby="guided-tour-title"`). Starting the tour while it is already open is also handled by the focus-request counter.
+
+**Changed vs plan:** none. M4 is functionally complete; Streamlit is untouched and there is no commit or push.
+
+**Decisions:** No new decision; `D-026` and `D-027` still govern. The tour is non-gating and never labels, ranks truth or adjudicates a pair. Week 11 annotation remains PENDING.
+
+**Verification:** `npm run typecheck`, `npm run lint`, `npm run test` (**49 passed, 10 files**), `npm run build` and `npm run build-storybook` pass; Python `161 passed, 1 deselected`. All eight routes return `200`; `/` redirects `307` to `/overview`; `/api/health` returns `ok` and full Fusion status reports `available=True`, model `fusion-v1-full-20261204T184537Z`, alpha `0.1`. A headless Chrome/CDP pass on `/scoring` verified auto tour, Guide drawer, 9 -> 3 glossary search, start-from-drawer focus, Right/Esc, dismissed-state reload, `?` shortcut, restart, 7/7 Finish, completed persistence and About route announcement, with no page exception or console error.
+
+**Open / next:** M5 accessibility/QA and M6 cutover. Owner visual review of the Guide drawer, tour card and Storybook M4 states is still needed; the agent has no screenshot capability.
+
+**For the owner to understand:** the Guide now teaches the review path without hiding data. Skip is always available, the tour remembers where you stopped, and the glossary explains uncertainty and provenance terms in place. The tour is an aid, not evidence, and it does not change the scientific boundaries.
+
+---
+
+## 2026-12-05 - Scoring final verification: full-dataset states and production smoke
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3 verification
+
+**Done:**
+- Finished the `/scoring` review surface with live-derived full-dataset fixtures (`fusion-v1-full-20261204T184537Z`, random ROC-AUC 0.9851, average precision 0.9746, Mondrian coverage 90.07%, 19,201 empty sets) and separate reproduction fixtures.
+- Expanded Storybook `Pages/Fusion scoring` to 10 states: loaded, candidate result, both-class, abstain, in-progress, full-dataset, public-precomputed, metrics-unavailable, candidates-unavailable and scorer-unavailable.
+- Kept the recorded Week 10 candidate state separate from the local score: TAUROLIDINE/HTR2B remains recorded `p_active` 0.9407 / ACTIVE_ONLY versus local reproduction `p_active` 0.0776 / INACTIVE.
+- Updated the app copy version to `Rebuild - all seven research pages live`.
+- Restarted the local API and production Next server, then verified `/scoring` `200` and a headless DOM load containing the pair form, local metric cards, TAUROLIDINE candidate and submit control with no error or CORS state.
+- Verified full-dataset API paths: `/api/fusion/status?variant=full` and `/api/fusion/metrics/random?variant=full` returned `200`; full candidate scoring returned `p_active` 0.1188 / INACTIVE, while reproduction candidate scoring returned `p_active` 0.0776 / INACTIVE.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (46 passed, 9 files), `npm run build`, `npm run build-storybook`, and Python `161 passed, 1 deselected`.
+
+**Found:** The production `next start` process again needed a restart after `next build`; the old process was gone when checked and both servers were restarted cleanly. The full-dataset model gives much stronger recorded test metrics than the 5k reproduction, but it is still a local model, not the original Week 12 checkpoint, and its temporal Mondrian coverage is only 70.02%.
+
+**Changed vs plan:** none. This closes the M3 scoring verification; all seven research pages are live. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` and `D-027` still govern the rebuild. No pair labelling, truth ranking, original-checkpoint parity, clinical, prospective or adaptive-retrieval benefit claim was added. The Week 11 annotation sheets remain PENDING.
+
+**Open / next:** M4 guided experience (first-visit tour, glossary drawer, contextual help, keyboard journeys), then M5 accessibility/QA and M6 cutover. Owner visual review of `/scoring` and the Storybook scoring stories is still needed; the agent has no screenshot capability.
+
+**For the owner to understand:** the scoring page now lets you choose either the small 5k pilot model or the full-dataset model. Both are local models trained in this project, not the original Week 12 checkpoint. The full model scores much better on its recorded test set, but a high score is still a ranking signal, not proof that a drug works. The candidate table shows what the earlier Week 10 pipeline said; the live result can disagree because it is a different model pipeline.
+
+---
+
+## 2026-12-05 - Full-dataset Fusion V1 training, API/UI wiring and lint fixes
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (uncommitted local workspace) - **Stage / project week:** Week 12 / full-dataset DTI training & Next.js/API integration
+
+**Done:**
+- Extended `src/model/train_fusion_v1_reproduction.py` with configurable split caps (`--train-cap`, `--calib-cap`, `--test-cap`), incremental embedding caching (`--seed-cache-dir`, `--reuse-pairs`), RDKit valence error filtering (2 invalid-valence SMILES / 10 rows excluded), and low-memory GPU-gather training on CUDA (RTX 3060).
+- Encoded and trained Fusion V1 on all valid Network 1 pairs (`1,006,838` compounds, `2,312` proteins, `6,962,443` rows across `random`, `drugcold`, `targetcold`, `temporal`) into `models/fusion_v1_full/` and `outputs/fusion_v1_full/`, keeping `models/fusion_v1_reproduction/` intact.
+- Full-dataset test metrics: `random` acc 93.97% / ROC-AUC 0.9851 / Mondrian 90.07%; `drugcold` acc 88.47% / ROC-AUC 0.9617 / Mondrian 89.13%; `targetcold` acc 83.25% / ROC-AUC 0.8920 / Mondrian 93.36%; `temporal` acc 71.84% / ROC-AUC 0.8030 / Mondrian 70.02%.
+- Fixed literal `` `r`n `` newline escapes in `models-view.tsx` and `app-shell.tsx`, fixed `candidateStateTone` lookup in `scoring-view.tsx`, and cleared all 7 unused-variable ESLint warnings across `candidates-view.tsx`, `disease-view.tsx`, `models-view.tsx`, and `overview-view.tsx`.
+- Exposed `variant="reproduction" | "full"` on `/api/fusion/status`, `/api/fusion/metrics/{split}`, `/api/fusion/score`, `/api/fusion/score-candidate`, and `/api/health`, added a Full-dataset Fusion V1 benchmark table to `/models`, and added a training-set selector (`5k pilot` vs. `Full dataset`) on `/scoring`.
+- Recorded decision `D-027` in `DECISIONS.md` and updated `docs/STATUS.md`.
+
+**Found:** Full-dataset training improved test ROC-AUC and accuracy substantially across all splits (`temporal` ROC-AUC 0.6465 -> 0.8030), while `temporal` Mondrian coverage dropped to 70.02% because pre-2020 calibration logits are sharper than post-2020 test pairs.
+
+**Changed vs plan:** none; `models/fusion_v1_reproduction/` and the Week 11 blinded annotation workflow remain untouched.
+
+**Decisions:** `D-027` added to `DECISIONS.md`.
+
+**Open / next:** Complete WP1 human annotation of the 48 blinded retrieval pairs (`outputs/week11/retrieval_runs/20261202T064516Z/`), then WP2–WP6 evaluation and M4–M6 frontend QA/cutover.
+
+---
+
+## 2026-12-05 - Frontend rebuild M3: About wired to the local API (M3 complete)
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3, page 7 of 7
+
+**Done:**
+- Replaced the static `/about` page with a live version reading `/api/health`, `/api/overview` and `/api/fusion/status`.
+- Added a live release-status strip (API health, data release, artifact coverage, Fusion replica availability) and an artifact-health table with explicit present/missing badges and row counts.
+- Added retrieval-pilot counts from `/api/overview` (nine candidates, five-document cap, 15 strategy exposures, eight unique reviewed pairs, 7 SUPPORT / 1 UNKNOWN / 0 CONTRADICT, benefit claim not supported), keeping them separate from the 48-pair/47-publication annotation set.
+- Kept the static scientific boundaries, provenance, what-it-does/does-not, release notes and glossary; updated release notes to M0-M2 foundation, M3 all-seven-pages complete, and the next guided-experience/QA/cutover work.
+- The page now degrades safely: if the API is down it keeps the static content and shows an explicit notice, with no substituted numbers. A retry refreshes all three queries.
+- Added `about-format.ts` helpers, live-derived fixtures, six Vitest cases and four Storybook states (loaded, loading, API-unavailable, degraded artifacts).
+- Updated the app-shell version string to `Rebuild · all seven pages live`.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (46 passed, 9 files), `npm run build`, `npm run build-storybook`, Python `160 passed, 1 deselected`, `/about` `200`, and all eight routes `200` on production port 3000.
+- A headless-browser load of `/about` showed the live status cards, artifact table, retrieval counts, boundaries, provenance and glossary with no error or CORS state.
+
+**Found:** `/about` had been a polished static page, so the work was wiring live provenance rather than building layout. The overview retrieval summary reports eight unique reviewed pairs from the initial pilot, which is not the same as the 48 pairs across 47 publications in the still-PENDING annotation set; the page labels both explicitly. The production `next start` server again needed a restart to serve the rebuilt page. Health artifacts and fusion status can be missing independently, so the status strip treats them as separate degraded states.
+
+**Changed vs plan:** none. About was the last M3 placeholder; all seven research pages are now live. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. No pair labelling, truth ranking, original-checkpoint parity, clinical, prospective or adaptive-retrieval benefit claim was added. The Week 11 annotation sheets remain PENDING.
+
+**Open / next:** M4 guided experience (first-visit tour, glossary drawer, contextual help, keyboard journeys), then M5 accessibility/QA and M6 cutover. Owner visual review of `/about` and the Storybook `Pages/About & boundaries` stories is still needed; the agent has no screenshot capability.
+
+**For the owner to understand:** this page explains where every number comes from and what the system refuses to claim. The live cards show whether the local API, its files and the scoring replica are actually present. The artifact table says what exists; a missing row is shown as missing, not as zero. The retrieval counts describe a small initial human review, while the 48-pair annotation set is still waiting for people. The boundaries and glossary are deliberately static so a reviewer can still read them when the API is offline.
+
+---
+
+## 2026-12-05 - Frontend rebuild M3: Fusion V1 scoring wired to the local API
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3, page 6 of 7
+
+**Done:**
+- Replaced the `/scoring` placeholder with live local Fusion V1 scoring through `/api/fusion/status`, `/api/fusion/metrics/{split}`, `/api/candidates`, `POST /api/fusion/score` and `POST /api/fusion/score-candidate`.
+- Added a split selector (random, drugcold, targetcold, temporal), controlled Week 10-candidate and custom-pair tabs, ready-gated submit, scoring spinner and a result key that only shows a stored result when the current mode, split, candidate and trimmed inputs still match.
+- Added local split-specific test metric cards (ROC-AUC, average precision, Mondrian coverage, empty sets) that stay independent of the form and do not block scoring when unavailable.
+- Added the result panel: P(ACTIVE), P(INACTIVE), predicted label, class-conditional set, abstain and both-class alerts, probability table, marginal/class sets, temperature, sequence length, split, model ID, pair, notes, API warnings and request/source provenance.
+- Added a recorded-candidate-versus-live-reproduction comparison that says the two pipelines are different and neither output is a label.
+- Added an unavailable state that names the missing artifacts and points to the rebuild command; no fabricated or fallback score.
+- Added `scoring-format.ts` helpers (split labels, input keys, readiness, conformal outcomes, metric extraction, formatting), live-derived fixtures, six Vitest cases and eight Storybook states.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (40 passed, 8 files), `npm run build`, `npm run build-storybook`, Python `160 passed, 1 deselected`, `/scoring` `200`, and all eight page routes `200` on production port 3000.
+- A headless-browser load of `/scoring` showed the local warning, metric cards (random ROC-AUC 0.8799, average precision 0.7770, Mondrian coverage 92.4%, 0 empty sets), the TAUROLIDINE candidate selector and the empty result panel with no error or CORS state.
+- Restarted the production Next server on port 3000 because the previously running `next start` kept serving the pre-build placeholder HTML; API stayed on port 8000.
+
+**Found:** the production server does not pick up a new `next build` without a restart, so the first DOM read still showed the old "Preview only" copy. The scoring page uses the four explicit split unions from the generated schema; an early string state caused a type error and is now narrowed with `isFusionSplit`. A live candidate score via the API returned `p_active` 0.0776, `class_conditional` INACTIVE for TAUROLIDINE/HTR2B, while the recorded Week 10 candidate reports `p_active` 0.9407 and ACTIVE_ONLY; the page keeps these separate by design.
+
+**Changed vs plan:** none. Fusion V1 Scoring is the sixth M3 page; About is the last remaining placeholder. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. No pair labelling, truth ranking, original-checkpoint parity, clinical, prospective or adaptive-retrieval benefit claim was added. The Week 11 annotation sheets remain PENDING.
+
+**Open / next:** About, provenance and glossary. Owner visual review of `/scoring` and the Storybook `Pages/Fusion scoring` stories is still needed; the agent has no screenshot capability.
+
+**For the owner to understand:** the page scores one pair with a local copy of the model, not the missing Week 12 checkpoint. P(ACTIVE) is the model's ranking signal; the conformal set says which labels remain plausible. A set with both classes means "uncertain", and an empty set means "abstain"; neither is a label. The recorded candidate and the live reproduction can disagree because they come from different pipelines. The page is triage support, not a decision tool.
+
+---
+
+## 2026-12-05 - Frontend rebuild M3: Model evidence wired to the local API
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3, page 5 of 7
+
+**Done:**
+- Replaced the `/models` placeholder with live recorded Week 12 evidence from `/api/models/evidence`, split-specific baseline detail from `/api/models/baseline/{split}` and local replica identity from `/api/fusion/status`.
+- Added a server page wrapper plus `ModelsContent` for query/state ownership and `ModelsView` for the recorded split chart, accessible table, four metric cards and split-question cards.
+- Added classical-baseline detail tabs with test metrics, confusion matrix, sample composition, model setup, conformal diagnostic, integrity checks and limitations.
+- Kept recorded Week 12 evidence, the classical comparator and the local reproduction separate: the page names the local replica, states that it is not the original Week 12 checkpoint, and says what the pilot cannot support.
+- Added CSV export for the recorded split metrics, null-safe formatting helpers and pure baseline extraction helpers in `models-format.ts`.
+- Added actual evidence/baseline/status fixtures, seven Vitest cases, and loaded, temporal-baseline, baseline-loading and status-unavailable Storybook states.
+- Updated the sidebar version string to include Models.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (34 passed, 7 files), `npm run build`, `npm run build-storybook`, Python `160 passed, 1 deselected`, dev `/models` (`200`) and production `/models` (`200` on port 3000).
+- A headless-browser load of `/models` showed the recorded chart/table, baseline detail tabs, local replica identity, caveats and reading guide with no error or loading state.
+
+**Found:** the recorded summary baseline random ROC-AUC is `0.8096`, while the detailed baseline artifact reports `0.810333...` (`0.8103`). The page presents each from its own source; a future note could explain the source/rounding difference. Production smoke must run on port `3000` (or `3100`) because the API CORS allowlist is limited to those localhost origins; an arbitrary port produces browser CORS errors and the client error state.
+
+**Changed vs plan:** none. Model evidence is the fifth M3 page; scoring and About remain placeholders. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. No clinical, prospective, original-checkpoint-parity or adaptive-retrieval benefit claim was added. The Week 11 annotation sheets remain PENDING.
+
+**Open / next:** Fusion V1 scoring form and result. Owner visual review of `/models` and the Storybook `Pages/Model evidence` stories is still needed; the agent has no screenshot capability.
+
+**For the owner to understand:** this page shows what the pilot recorded, not what the model guarantees. The random split is the easiest comparison; drug-cold, target-cold and temporal splits deliberately remove information and are stress tests. The baseline is a classical comparator, and the local replica is a separate live scorer, not the missing original Week 12 checkpoint. A lower ROC-AUC is a generalisation warning, not proof that a pair is inactive.
+
+---
+
+## 2026-12-05 - Frontend rebuild M3: Router wired to the local API
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3, page 4 of 7
+
+**Done:**
+- Replaced the `/router` placeholder with the live policy matrix and simulator from `/api/router/policy` and `/api/router/simulate`.
+- Added four summary metrics, a four-set by four-tier matrix with the current simulation highlighted, and set meanings from the API.
+- Added an API-backed simulator for conformal set, anchor tier and a 0-20 document budget, with a strategy allocation table and an explicit STOP warning.
+- Added the "How the nine candidates are routed" table using the combined policy, candidate conformal states and anchor tiers, with intent-slot counts, candidate-to-disease links and `week10_candidate_routes.csv` export.
+- Added pure matrix, budget-allocation, normalisation, candidate-route and CSV helpers with five Vitest cases, plus loaded, STOP and loading Storybook states.
+- Fixed the API simulation note that said the Week 11 pilot cap was 3 documents; the runner default and retrieval metadata use 5. Added a test assertion for the corrected note.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (27 passed), `npm run build`, `npm run build-storybook`, Python `160 passed, 1 deselected`, and `200` responses for `/router`.
+- A headless-browser load of `/router` showed the policy matrix, CHALLENGE simulation, strategy table, nine candidate routes, export control and no error state.
+
+**Found:** the `/api/router/policy` schema still types `conformal_sets` as `list[dict[str, str]]`, so the frontend has to narrow the `label`/`meaning` objects locally. The UI uses four sets (including EMPTY) even though the legacy Streamlit matrix displayed three; EMPTY routes as uncertain/low priority in the API.
+
+**Changed vs plan:** none. Router is the fourth M3 page; models, scoring and About remain placeholders. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. No search, retrieval ranking, evidence labelling, causal, clinical or adaptive-benefit claim was added. The Week 11 annotation sheets remain PENDING.
+
+**Open / next:** model evidence, separating recorded Week 12, baseline and local reproduction. Owner visual review of `/router` and the Storybook `Pages/Evidence router` stories is still needed; the agent has no screenshot capability.
+
+**For the owner to understand:** the conformal set is how sure the model is, and the anchor tier is how strong the curated disease link is. The router multiplies neither into a truth claim; it simply looks up a fixed policy and turns that policy into caps on how many documents each search intent may receive. The candidate route table shows those caps, not papers that were found or evidence that was judged.
+
+---
+
+## 2026-12-05 - Frontend rebuild M3: Candidates wired to the local API
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3, page 3 of 7
+
+**Done:**
+- Replaced the `/candidates` placeholder with the live nine-pair label-blind review set from `/api/candidates`.
+- Added four candidate counts, conformal-state and anchor-tier filters, free-text search across compound/target/disease/identifiers, and a CSV export that excludes truth labels.
+- Added a Recharts map of classical baseline p(ACTIVE) against the curated anchor, coloured by conformal state, with the table as the accessible fallback.
+- Added a candidate table and selected-detail panel with ChEMBL/UniProt identifiers, phase, evidence count, novelty, search aliases, conformal set, deterministic route policy and the policy rationale.
+- Added candidate-to-disease links via `/disease?q=<disease-id>`; the disease page now reads the `q` search parameter on the server and starts its search from it.
+- Added pure formatting, filtering, policy and CSV helpers with five Vitest cases, actual candidate fixtures, and Storybook loaded/empty/refreshing states.
+- Added a Vitest `@` alias to match the TypeScript path alias so tests can import shared router policy code.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (22 passed), `npm run build`, `npm run build-storybook`, and `200` responses for `/candidates` and `/disease?q=MONDO_0005090`.
+- A headless-browser load of `/candidates` showed the map, table, selected detail and CONFIRM route policy; `/disease?q=MONDO_0005090` opened the schizophrenia slice.
+
+**Found:** the current candidate artifact has all nine anchors at `STRONG`, so the tier selector has only one real option but stays future-proof. The map is intentionally paired with the table because nine overlapping labels would reduce readability and the tooltip is not keyboard-accessible on its own.
+
+**Changed vs plan:** none. Candidates is the third M3 page; router, models, scoring and About remain placeholders. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. No pair labelling, truth ranking, causal, clinical, original-checkpoint-parity or adaptive-retrieval benefit claim was added. The Week 11 annotation sheets remain PENDING.
+
+**Open / next:** router matrix and simulator. Owner visual review of `/candidates`, `/disease?q=...` and the Storybook `Pages/Candidate triage` stories is still needed; the agent has no screenshot capability.
+
+**For the owner to understand:** the candidate page compares two different signals: a classical model probability and a curated disease anchor. Neither is a truth label. The conformal state says how confident the model is, and the router turns that state plus the anchor tier into a fixed evidence-search policy. The page is for triage and human review, not for deciding that a drug interacts with a protein.
+
+---
+
+## 2026-12-04 - Frontend rebuild M3: Disease explorer wired to the local API
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3, page 2 of 7
+
+**Done:**
+- Replaced the `/disease` placeholder with live disease search and detail from `/api/diseases` and `/api/diseases/{disease_id}`.
+- Added a searchable result list, example searches, selectable disease rows, bounded protein/compound controls, four curated metrics, an association table, a protein profile, notes, legend and a layered Cytoscape graph.
+- Kept provenance explicit: disease-to-protein edges are curated associations; protein-to-compound edges are measured Network 1 assay labels. The graph and both tables use the same bounded slice, and the tables are the accessible fallback.
+- Added pure disease formatting and graph builders, four Vitest cases, actual `EFO_0022984` fixtures and `Pages/Disease explorer` loaded/no-curated-protein stories.
+- Fixed the generated-type gap where `compounds` is optional by deriving the compound type from `DiseaseDetailData` and coalescing optional arrays; removed the unused icon and memoized the graph so local tab/profile state does not rebuild the Cytoscape instance.
+- Corrected the protein-profile copy so `compound_count` is described as the total measured compounds for that protein, not the current bounded graph slice.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (17 passed), `npm run build`, `npm run build-storybook`, a production `/disease` response (`200`) and a headless-browser load showing the disease, metrics, graph and notes with no graph fallback.
+- Full Python suite: `160 passed, 1 deselected` (including 16 API tests). Live API detail returned 5 curated proteins and 15 bounded compound rows for `proteins=6&compounds=3`.
+
+**Found:** the disease detail can legitimately return fewer proteins than requested because a disease may have fewer curated proteins. The graph is a bounded neighbourhood under the selected controls, not the complete Network 1/Network 2 graph. `compound_count` reports all measured compounds for the protein, while `compounds` reports only the requested slice. The 0.5 ACTIVE fraction threshold used for the display edge label matches the existing Streamlit chart convention.
+
+**Changed vs plan:** none. Disease is the second M3 page; candidates, router, models, scoring and About remain placeholders. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. No causal, clinical, original-checkpoint-parity or adaptive-retrieval benefit claim was added. The Week 11 annotation sheets remain PENDING.
+
+**Open / next:** candidates table/map and candidate-to-disease links. Owner visual review of `/disease` and the Storybook `Pages/Disease explorer` stories is still needed; the agent has no browser screenshot capability.
+
+**For the owner to understand:** the disease page now reads the same local disease and measured-edge tables as Streamlit. It deliberately draws two different relationships: a curated disease-to-protein link and a measured protein-to-compound label. A compound marked INACTIVE is an observed assay result, not evidence against a disease and not a literature claim.
+
+---
+
+## 2026-12-04 - Frontend rebuild M3: Overview wired to the local API
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M3, page 1 of 7
+
+**Done:**
+- Replaced the Overview wireframe with live data from `/api/overview` and `/api/health`.
+- Added five provenance-labelled release metrics, a grouped ROC-AUC chart for the four recorded Week 12 splits, an accessible split table, artifact presence/row counts, the retrieval-pilot summary and the API notices.
+- Kept the chart and table explicitly separate from measured evidence: both ROC-AUC series are labelled as model outputs, and the page says the Week 11 annotation sheet remains PENDING.
+- Added reduced-motion-aware chart animation, a Storybook loaded state and artifact-error state, reusable overview fixtures, and pure formatting helpers with unit tests.
+- Corrected the overview notice so it says live Fusion V1 *scoring* uses a local reproduction, while the displayed split metrics are the recorded Week 12 execution evidence. This avoids implying the recorded 0.7084 temporal result is the local reproduction.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test` (13 passed), `npm run build`, `npm run build-storybook`, `pytest -q` (160 passed, 1 deselected) and a production `/overview` route response (`200`).
+- Confirmed the page loads through the local API shape; `/api/overview` returns recorded Week 12 metrics with no absolute paths or sealed/label data.
+
+**Found:** the overview notices were generic enough to blur two different things: recorded Week 12 split metrics and the live local reproduction scorer. The notice now names the live scorer explicitly. Overview also shows the retrieval-pilot counts (9 candidates, 15 exposures, 8 candidate–publication pairs, 7 support / 0 contradict / 1 unknown) while keeping the separate Week 11 annotation sheet PENDING.
+
+**Changed vs plan:** none. Overview is the first M3 page; the remaining six pages stay labelled placeholders. Streamlit remains untouched, and no commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. No claim of adaptive-retrieval benefit, original Week 12 checkpoint parity, clinical validity or prospective validation was added.
+
+**Open / next:** disease explorer, including search/detail data and the layered Cytoscape graph. Owner visual review of `/overview` and the Storybook `Pages/Overview` stories is still needed; the agent has no browser screenshot capability.
+
+**For the owner to understand:** the first live page now reads the same local data the Streamlit app reads. The chart is a recorded Week 12 result, not the local Fusion reproduction used by the live scoring page; the notice language now makes that distinction explicit.
+
+---
+
+## 2026-12-04 - Frontend rebuild M2: typed client, router/model/fusion endpoints
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M2
+
+**Done:**
+- Extended the local API with `/api/router/policy`, `/api/router/simulate`, `/api/models/evidence`, `/api/models/baseline/{split}`, `/api/fusion/status`, `/api/fusion/metrics/{split}`, `POST /api/fusion/score` and `POST /api/fusion/score-candidate`.
+- Reused `src/network/router.py` for the seven-policy matrix and four strategy allocations; reused Week 12 evidence, baseline metrics and local Fusion V1 reproduction artifacts without exposing absolute paths.
+- Added typed M2 response/request contracts and kept Fusion scoring fail-closed: missing artifacts or dependencies return explicit `503` errors, and scoring is labelled as local reproduction, not the missing Week 12 checkpoint.
+- Generated `frontend/src/lib/api/schema.ts` with `openapi-typescript`; added the typed `frontend/src/lib/api/client.ts`, TanStack Query hooks in `frontend/src/lib/api/queries.ts`, a `QueryClientProvider`, and reusable loading/error states and an error boundary.
+- Added `frontend/src/lib/api/client.test.ts`; frontend suite is now 9 passed (6 router, 3 client). Added Storybook coverage for the API loading and artifact-error states.
+- Added seven API tests; `tests/test_api.py` is 16 passed; full fast suite is `160 passed, 1 deselected`.
+- Live scoring smoke test through `POST /api/fusion/score-candidate` returned `200` for `f8d80715ce1b0b22` (TAUROLIDINE / HTR2B), confirming the local reproduction path works end to end.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build` and `npm run build-storybook`.
+
+**Found:** `route_prediction_set` takes `(conformal_set, anchor_tier)` and `allocate_intent_budget` takes `(strategy, conformal_set, anchor_tier, budget)`; the API was aligned to those exact signatures. Router simulation now accepts both `UNCERTAIN` and `ACTIVE|INACTIVE`, while matrix rows use the frontend label `UNCERTAIN`. Baseline metric output paths are removed before the response leaves the API. Candidate scoring resolves SMILES and protein sequence from existing local compound/sequence parquet files, so it fails honestly when those inputs are absent.
+
+**Changed vs plan:** none. Pages remain labelled placeholders because M3 owns page wiring. No Streamlit, annotation, sealed-case or raw artifact was changed. No commit or push was made.
+
+**Decisions:** none new; `D-026` still governs the rebuild. The API remains read-only and localhost-only.
+
+**Open / next:** M3 page wiring in the planned order, starting with Overview; owner visual review of the new typed-client states and Storybook remains useful. Human annotation and matched-budget evaluation remain blocked on the two annotators.
+
+**For the owner to understand:** the frontend can now call every local data endpoint with TypeScript-checked request and response types. The pages are still deliberately showing placeholders; the next stage replaces them one page at a time with real charts, tables and scoring results.
+
+---
+
+## 2026-12-04 - Frontend rebuild M1: typed local FastAPI foundation
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M1
+
+**Done:**
+- Added `requirements-api.txt` and installed FastAPI `0.141.1`, Uvicorn `0.55.0` and Pydantic `2.14.4` into the project venv.
+- Added `api/main.py` with a `/api` router, localhost CORS, request-ID/process-time middleware, typed success envelopes and typed error envelopes for HTTP, validation and unexpected errors.
+- Added `api/schemas.py` with Pydantic contracts for health, overview metrics/splits/retrieval pilot, disease search/detail, associations, measured compounds and label-blind candidates.
+- Added `api/services.py` reusing `src/ui/app_data.py`: `lru_cache` over the disease index, candidates and Week 12 evidence; filtered Parquet reads for disease associations and measured edges; explicit null handling; no absolute paths.
+- Implemented `/api/health`, `/api/overview`, `/api/diseases`, `/api/diseases/{id}` and `/api/candidates` (with state/tier filters and comma-separated values).
+- Added `tests/test_api.py`: 9 tests covering health, overview contract, disease search, bounded disease detail, typed 404, label-blind candidates, filters, validation errors and CORS.
+- Added `scripts/dev/start_api.ps1` and `scripts/dev/start_web.ps1`; documented the API command and docs URL in `frontend/README.md` and `docs/plans/frontend_rebuild.md`.
+- Full fast suite: `153 passed, 1 deselected`. Live API smoke checks on `127.0.0.1:8000` returned `200` for health, overview, disease search, disease detail and candidate filtering.
+
+**Found:** the project venv already had newer Pydantic/Uvicorn than the system Python, so the API requirements were pinned to the existing venv versions to avoid unnecessary downgrades. FastAPI type-checking through Pydantic generics worked cleanly; explicit `None` conversion is required because pandas `NaN` is not valid JSON.
+
+**Changed vs plan:** M1 is complete in one pass. The API is read-only and localhost-only. It does not run retrieval, open sealed cases or read blinded annotation sheets. The frontend is not wired yet; M2 adds the typed client and remaining router/model/fusion endpoints.
+
+**Decisions:** none new beyond `D-026`; the API follows the existing data and provenance boundaries.
+
+**Open / next:** M2 typed client and remaining endpoints, then M3 page wiring. Do not commit or push until explicitly asked.
+
+**For the owner to understand:** the new app now has a real data service behind it, but the pages still show placeholders. You can open `http://127.0.0.1:8000/docs` to see the API. The next step makes the frontend read these typed responses.
+
+---
+
+## 2026-12-04 - Frontend rebuild M0: Next.js design foundation, Storybook, eight labelled routes
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / frontend rebuild M0
+
+**Done:**
+- Scaffolded `frontend/` with Next.js `15.5.29`, React `19.1.0`, TypeScript, Tailwind CSS v4 and the App Router. Added Radix/shadcn-style primitives, `lucide-react`, `sonner`, Recharts, Cytoscape, TanStack Query/Table, `zod`, `cva`, `clsx` and `tailwind-merge`.
+- Added the design foundation: palette, semantic provenance colours, type scale, spacing, radii, shadows and motion tokens in `frontend/src/app/globals.css`; exported token metadata and a single copy deck for navigation, page copy, boundaries, glossary and empty states.
+- Built reusable UI primitives (button, badge, card, inputs, tabs, alert, skeleton, progress, separator, table, tooltip, dialog, sheet, select, page/section headers, metric card, empty state) and domain wireframe components for charts, tables, filters, provenance legends, evidence networks and stat strips.
+- Added a responsive `AppShell` with sidebar, mobile sheet, breadcrumbs, release badges, palette link and one persistent scientific-boundaries dialog.
+- Added eight routes: `/overview`, `/disease`, `/candidates`, `/router`, `/models`, `/scoring`, `/about`, `/design`; `/` redirects to `/overview`. Every page is a labelled wireframe with no live data wiring. The Models page deliberately shows `—` rather than hard-coded pilot metrics.
+- Built the `/design` gallery covering palette, type, buttons, badges, cards, forms, tabs, alerts, skeletons, empty states, data placeholders, motion and accessibility notes.
+- Built a deterministic router simulator from the seven-policy matrix in `src/network/router.py`; no search is executed. Extracted the matrix and intent weights into `frontend/src/lib/router-policy.ts`, refactored the simulator, and added six Vitest cases.
+- Added Storybook 11 with foundations, primitive, wireframe and router stories. Removed deprecated `@storybook/nextjs` and migrated to `@storybook/nextjs-vite`; Storybook now builds without the framework deprecation warning.
+- Updated `frontend/README.md`, added `docs/plans/frontend_rebuild.md`, recorded ADR `D-026`, and updated `docs/STATUS.md`.
+- Verified: `npm run typecheck` pass; `npm run lint` pass; `npm run test` 6 passed; `npm run build` pass; `npm run build-storybook` pass; route health `/` 307 and all eight pages 200 on port 3100.
+
+**Found:** C: had only about 2.86 GB free, and npm installs failed with `ENOSPC`. Moved the npm cache to `E:\npm-cache` and used `E:\tmp` for npm temporary files. The deprecated `@storybook/nextjs` package also pulled a large dependency tree; `@storybook/nextjs-vite` is smaller and current. A `.mts` Vitest config removes the Vite CommonJS loading warning.
+
+**Changed vs plan:** none. M0 was delivered as the design foundation before API work, with data placeholders rather than mock numbers. No Streamlit, data, model or annotation artifact was changed.
+
+**Decisions:** `D-026` locks the Next.js + FastAPI rebuild direction and keeps Streamlit as the fallback.
+
+**Open / next:** owner visual review of `/design`, the seven page wireframes and Storybook; then M1 FastAPI foundation (`/api/health`, overview, diseases, candidates) and M2 typed client. Human annotation and matched-budget evaluation remain blocked on the two annotators. Do not commit or push until explicitly asked.
+
+**For the owner to understand:** the new app is now a complete clickable design prototype, not a live dashboard. It shows the final navigation, visual language and page structure, and it deliberately avoids inventing chart values. Review the look and wording first; the next stage connects the existing Python data and model to these pages.
+
+---
+
+## 2026-12-04 - Dashboard cleanup: single boundary panel, less developer clutter
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / local prototype
+
+**Done:**
+- Removed the sidebar `Root: …` path and the dataset-release caption from `streamlit_app.py`; moved the data release to the About page as provenance.
+- De-duplicated the **Scientific boundaries** content: the sidebar panel is now the single persistent copy. Removed the main-area boundary strip, the unused `boundary_strip()` helper and its CSS, and the three repeated Overview boundary callouts.
+- Overview: dropped the absolute `path` column from the local artifact-readiness table (Artifact / Status / Rows only) and replaced the duplicate boundary column with a link to About.
+- Model evidence: replaced the raw `Repeat-seed runs: False. External validation: False.` caption with a readable one-run/no-external-validation sentence.
+- Trimmed duplicate "not Fusion / label-blind" wording on the Candidates page and removed stray blank lines in the Router page.
+- Added a regression test asserting `Root:` and `Repeat-seed runs: False` no longer render. Focused suite: 16 passed; full fast suite: `144 passed, 1 deselected`.
+- Updated `docs/STATUS.md` and the final completion plan to reflect the sidebar-only boundary panel and 144 tests.
+
+**Found:** the boundary text was rendered three times (sidebar, main strip, Overview callouts), and the artifact table exposed absolute disk paths. Both were developer-facing and redundant.
+
+**Changed vs plan:** none; executed the agreed cleanup with the owner's chosen tradeoffs (sidebar-only boundary panel, hidden artifact paths, release line moved to About).
+
+**Decisions:** none new; UI-only cleanup.
+
+**Open / next:** owner visual review of the running app; commit/push only when asked. Human annotation and matched-budget evaluation remain blocked on the two annotators.
+
+**For the owner to understand:** the app now keeps the scientific limits in one always-visible sidebar panel instead of repeating them on every page, and no longer shows local file paths or raw `False` flags.
+
+---
+
+## 2026-12-04 - Local Fusion V1 reproduction trained and wired into a live scoring page
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (all changes still uncommitted) - **Stage / project week:** Week 12 / local prototype
+
+**Done:**
+- Confirmed the original Week 12 Fusion V1 checkpoint, scaler and calibration package is genuinely absent from this checkout. With owner approval, retrained a clearly labelled **local reproduction** rather than claiming parity.
+- Added `src/model/train_fusion_v1_reproduction.py`: joins measured Network 1 edges to standardized parent SMILES and UniProt sequences, samples 32,000 row-capped pairs (5,000 train / 1,000 calibration / 2,000 test per split), caches frozen ChemBERTa-77M (384-d) and ESM-2 8M (320-d) embeddings, and trains one 704-d MLP head per split with class-weighted cross-entropy, temperature scaling and marginal + Mondrian split conformal calibration.
+- Added `src/model/fusion_v1.py` for artifact status, lazy encoder/scorer loading, input validation and conformal prediction sets.
+- Added `src/ui/pages/scoring.py` (Fusion V1 scoring) with candidate/custom input modes, split selector, metrics, probabilities, prediction sets and abstention. Updated navigation to seven pages, Overview cards, Model evidence, About, Candidates and the shared boundary text.
+- Added `tests/test_fusion_v1.py`, updated `tests/test_streamlit_app.py`, added `requirements-fusion.txt`, and gitignored `models/fusion_v1_reproduction/` and `outputs/fusion_v1_reproduction/`.
+- Full fast suite: `143 passed, 1 deselected`. `AppTest` rendered all seven pages without exceptions and a candidate scoring click completed successfully.
+- Re-checked the independent annotation handoff with the read-only preflight: both 48-row sheets, the 20-row fallback subset and all 47 distinct works pass with no errors. Both sheets remain PENDING, so no annotation, adjudication or matched-budget result is claimed. Added the exact post-finalization evaluation command to `docs/stages/retrieval_router.md`.
+- Added `docs/plans/final_completion_plan.md`: the current human-annotation, agreement, adjudication, matched-budget evaluation, report-update and owner-review checklist with exact paths, commands and acceptance criteria. Marked the older Week 11 plan as superseded and warned not to run `--phase prepare` against the hashed package.
+
+**Reproduction metrics (test):** random ROC-AUC 0.8799 / AP 0.7770 / Mondrian coverage 92.4%; drug-cold 0.8732 / 0.8019 / 88.3%; target-cold 0.8385 / 0.6796 / 93.7%; temporal 0.6465 / Mondrian coverage 86.0%. The temporal ROC-AUC is below the recorded Week 12 value (0.7084); truncation at 128 compound tokens and different sampling are likely causes. This is evidence of a working reproduction, not equality with the missing original.
+
+**Found:** the earlier dashboard boundary ("no live Fusion V1 scoring") became inaccurate once a local reproduction existed. All copy now says the original Week 12 package is unavailable and the reproduction's scores are separate. The candidate CSV's `conformal_state` still comes from the earlier candidate pipeline, not from this reproduction, and the UI labels it that way.
+
+**Changed vs plan:** instead of leaving prediction as future work, the owner chose local retraining. No annotation artifact was opened, no raw data or model weights were committed, and no clinical or adaptive-retrieval claim was added.
+
+**Decisions:** label the scorer as a local reproduction; keep its metrics separate from recorded Week 12 evidence; do not claim checkpoint parity without the original artifacts.
+
+**Open / next:** owner review and commit/push when asked. Optional follow-up: repeat-seed variance, longer compound token limit, and a documented comparison against the recorded Week 12 metrics.
+
+**For the owner to understand:** the new scoring page runs a model we trained here, not the lost Week 12 model. It can answer "what does this pair look like to our reproduction?" and show a calibrated set. It cannot verify the original report's exact numbers, and nothing here is a clinical result.
+
+---
+
+## 2026-12-02 - Streamlit UI/UX completed: retrieval router page, candidate map, cross-page links
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` (UI files still uncommitted) - **Stage / project week:** Week 12 / local prototype
+
+**Done:**
+- Added a sixth page, `src/ui/pages/router.py` (Retrieval router). It shows the locked seven-policy table, an interactive router playground (prediction set + anchor tier + budget -> policy, rationale, and intent slots for all four strategies), and the combined-strategy plan for the nine Week 10 candidates at the Week 11 budget of 5. Everything is computed by the unit-tested `src.network.router`; no search is run and no retrieved paper or evidence label is shown.
+- Candidates page: added a candidate map (p(ACTIVE) vs anchor score, coloured by conformal state), a per-candidate retrieval-route panel, an "Open disease explorer" button that pre-fills the candidate's disease, and readable search terms.
+- Overview: removed the duplicated page title (the hero now carries it) and added a fourth start card for the router.
+- Theme: flow-strip styles and a responsive layout for narrow screens; removed an empty sidebar divider. Charts: `candidate_map_figure` and `intent_allocation_figure` in `src/ui/charts.py`.
+- Tests: router page added to the page-render test; new tests for policy-matrix coverage, budget totals (including STOP behaviour per strategy) and the candidate -> disease navigation. Full fast suite: `137 passed, 1 deselected`. Headless-browser screenshots checked for Overview, Candidates and Router.
+
+**Found:** a page module whose docstring comes after `from __future__` has it rendered as text by Streamlit magic. Docstrings now go first in page files. Under STOP, Fixed and Disease-only still spend budget because they ignore the prediction set; the page says so explicitly.
+
+**Changed vs plan:** UI only. No data, model, retrieval or annotation artifact was regenerated or opened.
+
+**Decisions:** none new; the router page only visualises existing locked policy (no DECISIONS.md entry needed).
+
+**Open / next:** owner review of the full app; commit/push when the owner asks. Fusion V1 live scoring and the annotation gate are unchanged.
+
+**For the owner to understand:** the new Router page is the clearest picture of the project's main idea: how sure the model is, plus how strong the disease link is, decides whether the agent looks for supporting or counter-evidence. The bars are search plans, not results.
+
+---
+
+## 2026-12-04 - Professional Streamlit UI/UX redesign implemented and previewed
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` - **Stage / project week:** Week 12 / local prototype
+
+**Done:**
+- Replaced the initial single-file prototype presentation with a disease-first clinical research dashboard: shared theme, brand mark, file-based navigation and six dedicated pages.
+- Added `src/ui/theme.py`, `src/ui/components.py`, `src/ui/loaders.py`, `src/ui/charts.py` and page modules under `src/ui/pages/`.
+- Added a layered interactive Plotly disease graph: measured compound links are visually distinct from curated protein-disease associations; predicted evidence is kept for the candidate page only.
+- Added explicit page-level boundaries for the missing Fusion V1 artifacts, the sealed 48-pair/47-publication annotation package, and the absence of clinical claims.
+- Added a persistent **Scientific boundaries** panel to the main area and sidebar so the Fusion, annotation and clinical limits are visible on every page.
+- Updated `streamlit_app.py` to use `st.navigation`/`st.Page`; added `assets/trustdti_mark.svg` and `.streamlit/config.toml`.
+- Added `plotly==7.2.0` to `requirements-app.txt` and added `tests/test_streamlit_app.py` for all six pages.
+- Full fast suite: `137 passed, 1 deselected`. Streamlit `AppTest` reported zero exceptions on every page. Local server health at `http://127.0.0.1:8501/_stcore/health` returned `200 ok`.
+
+**Found:** file-based `st.Page` scripts need their own `render()` call; without it, navigation renders blank pages. AppTest also caught mixed Arrow-incompatible table values, now normalised to strings.
+
+**Changed vs plan:** the visual direction is now a clinical research dashboard with an interactive graph and explicit provenance chips rather than the earlier basic Streamlit layout. No data, annotation, retrieval or model artifacts were regenerated.
+
+**Decisions:** keep the app read-only; show recorded Week 12 Fusion evidence only; do not open sealed annotations; do not add pair-level judgments; preview before committing or pushing.
+
+**Open / next:** owner preview; then commit/push only if requested. Fusion V1 live scoring still needs the missing checkpoints, scalers and calibration artifacts. Human annotation/adjudication remains the gate for evaluation.
+
+**For the owner to understand:** the app now has a consistent visual system and six pages: Overview, Disease explorer, Candidates, Retrieval router, Model evidence, and About. It is still an honest local viewer, not a live model service.
+
+---
+
+## 2026-12-02 · Local read-only Streamlit prototype built and running
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `378d423` · **Stage / project week:** Week 12 / local prototype
+
+**Done:**
+- Confirmed that no Streamlit app source, DuckDB/Cytoscape implementation, Fusion V1 checkpoints, scalers or calibration artifacts exist in the checkout, remotes or improvement zip.
+- Built `streamlit_app.py` and `src/ui/app_data.py` as a read-only local prototype over existing Parquet/CSV/JSON artifacts. It provides disease search, a disease -> curated protein -> measured compound graph, protein/compound tables, the nine Week 10 label-blind candidates, and recorded classical-baseline metrics.
+- Kept measured Network 1 edges separate from curated Open Targets disease associations and labelled the graph edges accordingly.
+- Did not open the blinded 48-pair/47-publication annotation package and did not add any retrieval evidence labels.
+- Did not invent Fusion V1 inference: the app states that checkpoints are absent and shows the Week 12 reported Fusion numbers as recorded evidence only.
+- Added `requirements-app.txt` with `streamlit==1.68.0` and `networkx==3.7`, plus four tests in `tests/test_ui_app_data.py`.
+- Reconfigured local Git remotes: `origin` is now the owner's `ACCHU04/TDI` over `ssh.github.com:443`; Abhishek's repository is retained only as the read-only reference remote `abhishek`. Local `main` tracks `origin/main` at `378d423`.
+- Ran the local server at `http://127.0.0.1:8501`; `/_stcore/health` returned `200 ok`. Streamlit `AppTest` ran Overview, Disease explorer, Candidate explorer, Model evidence and About with zero exceptions.
+- Full fast suite: `132 passed, 1 deselected`.
+
+**Found:** the Week 12 status text describes a more capable DuckDB/Cytoscape app with pair-level Fusion V1 prediction, but that implementation is not recoverable from the current checkout. A smaller artifact-backed app can still demonstrate the disease -> protein -> measured-compound path honestly.
+
+**Changed vs plan:** instead of restoring an unavailable app, built a minimal read-only explorer that uses only local data and does not claim model inference that cannot be reproduced.
+
+**Decisions:** do not present the classical baseline as Fusion V1; do not open sealed annotation sheets; do not add pair-specific evidence labels; keep app server logs under ignored `outputs/streamlit/`.
+
+**Open / next:** decide whether to commit and push the app; improve graph layout/labels; restore Fusion V1 checkpoints and calibration artifacts if pair-level scoring is required; keep the human annotation gate unchanged.
+
+**For the owner to understand:** the app now gives a local visual route from a disease to curated proteins and measured compounds, plus the candidate and baseline tables. It is a real, runnable prototype, but it is deliberately narrower than the Week 12 report because the original app code and Fusion checkpoints are not present on this machine.
+
+---
+
 ## 2026-12-02 · Week 11 independent annotation setup and agreement tooling
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI`; base commit `c226c81` · **Stage / project week:** Week 11 annotation gate

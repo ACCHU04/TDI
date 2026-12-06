@@ -1,5 +1,7 @@
 # Week 11 final completion plan — TrustDTI
 
+> **Superseded for execution:** this plan predates the independent annotation package. Use [`final_completion_plan.md`](final_completion_plan.md) for the current remaining steps. Do **not** run `scripts/week11/run_week11_pipeline.py --phase prepare`; it can invalidate the hashed annotation artifacts.
+
 ## Goal
 
 Complete the defined Network 2 + adaptive literature-retrieval engineering pilot with real local execution evidence, blinded publication annotation and a matched-budget comparison. This is the final planned sprint for the course milestone, not a claim that the broader research programme is scientifically complete.
@@ -62,7 +64,7 @@ Acceptance: evaluator emits all four strategy arms, actual denominators and cave
 
 ## Execution
 
-On the research workstation run `python scripts/week11/run_week11_pipeline.py --phase prepare`. After manually annotating and freezing the worksheet, run `python scripts/week11/run_week11_pipeline.py --phase evaluate`. Inspect local execution status with `python scripts/week11/run_week11_pipeline.py --phase status`.
+Current execution steps are in [`final_completion_plan.md`](final_completion_plan.md). Do **not** run `--phase prepare` against the existing hashed annotation package; the prepared package is already present under `outputs/week11/retrieval_runs/20261202T064516Z/`.
 
 ## Definition of 100%
 

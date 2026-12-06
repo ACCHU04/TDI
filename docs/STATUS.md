@@ -1,10 +1,58 @@
 # STATUS: current TrustDTI project state
 
-*Last updated: 2026-12-02. Detailed history is maintained in `PROJECT_LOG.md`.*
+*Last updated: 2026-12-06. Detailed history is maintained in `PROJECT_LOG.md`.*
 
 ## One-line state
 
-**TrustDTI has a validated measured DTI network, a curated protein–disease association network, a classical baseline, a row-capped ChemBERTa + ESM-2 Fusion V1 pilot, an integrated local fusion inference path, a small human-reviewed literature pilot, and a working disease-first local Streamlit graph prototype.** The retrieval pipeline now returns mechanistic and counter-intent candidates under a documented full-text revision, but the 48 blinded pair rows across 47 publications from the 2 December run are not yet human-annotated, so the main adaptive-retrieval hypothesis is still not established. The application operates on local curated Parquet data and is not a continuously updating knowledge graph.
+**TrustDTI has a validated measured DTI network, a curated protein–disease association network, a classical baseline, a row-capped ChemBERTa + ESM-2 Fusion V1 pilot, a locally retrained Fusion V1 reproduction for live pair scoring, a small human-reviewed literature pilot, and a professional read-only local Next.js + FastAPI research dashboard.** The retrieval pipeline now returns mechanistic and counter-intent candidates under a documented full-text revision, but the 48 blinded pair rows across 47 publications from the 2 December run are not yet human-annotated, so the main adaptive-retrieval hypothesis is still not established. The application operates on local curated Parquet data and is not a continuously updating knowledge graph. The Next.js + FastAPI rebuild has completed its design-foundation, local API-foundation, typed-client, page-wiring and guided-experience milestones, with Overview, the Disease explorer, Candidates,
+Router, Model evidence, Fusion V1 Scoring and About live, plus a non-gating first-visit tour and glossary. It is the sole dashboard; Streamlit was retired on 6 December under `D-028`. M5 accessibility and responsive QA now passes in Chrome and Edge with zero axe violations and no document overflow; mobile Lighthouse performance remains below the 90 target.
+
+## Network 2 coverage transparency (6 December)
+
+- Added `Network2Coverage` to the API and attached it to `DiseaseDetailData`. Counts are derived at read time from `outputs/week10/network2_validation_audit.json` and `outputs/week09_network2/opentargets_target_validation_audit.json`; there are no hardcoded display counts.
+- Current audit coverage: `2,295 / 2,312` proteins mapped, `17` outside the bridge (`9` no Ensembl, `2` no Open Targets target, `6` unresolved one-to-many), `125 / 131` one-to-many resolved, `21,268` diseases and `1,633,220` target-disease associations.
+- The Next.js disease detail page shows a global “Network 2 coverage” card beside the evidence legend; it is hidden if the audits are missing or inconsistent.
+- Open Targets scores use `formatAssociationScore`: `0` renders as `0.000`, positive values below `0.001` render as `<0.001`, and null renders as `—`. Median pChEMBL keeps the three-decimal formatter.
+- No rows are filtered or hidden, no data were rebuilt, no annotation was opened and no new source was added.
+
+## Frontend rebuild – M5 accessibility and responsive QA (6 December)
+
+- Chrome `158.0.8127.108` and Edge `150.0.4078.65` each ran 21 page/viewport scans across the seven research pages at 375, 768 and 1440 px: zero document overflow, zero page exceptions, console errors or error-level log entries, and the expected `<h1>` on every page.
+- axe WCAG 2.0/2.1 A/AA ran on 14 page/viewport combinations per browser: zero violations. Each scan reports one `color-contrast` incomplete group because axe cannot determine the background behind the fixed, blurred sidebar; manual inspection of the intended colours passes and no violation is raised.
+- Keyboard-only navigation reached Overview, Disease, Candidates, Router and Scoring with a visible focus ring; Guide/help opened with `?` and closed with `Escape`. Reduced motion matched with no animation longer than 700 ms; 200% zoom, 200% text, API-unavailable Overview/About and an empty disease search kept the document within the viewport.
+- M5 fixes: explicit Boundaries accessible name; `--color-muted: #5f6e81`; amber badge text `#975f1a`; focusable table scroll wrapper; wrapping disease tabs; `min-w-0` grid children; `BaselineStat` note inside `<dd>`; removed low-opacity scoring/API-state text; footer and help text use the muted token. Chart tick/label colours and the design-token catalogue were aligned to the same muted value.
+- Lighthouse on `/overview`: desktop performance `0.98`, accessibility/best-practices/SEO `1`, LCP `913 ms`, CLS `0.066`, TBT `0 ms`; mobile performance `0.81`, accessibility/best-practices/SEO `1`, LCP `4,005 ms`, CLS `0.108`, TBT `202 ms`. Mobile performance varies (`0.81`-`0.84`) and remains below the plan's `>= 0.90` target; the CLS is attributed to the footer moving after dynamically loaded content settles.
+- Final screenshots: eight desktop images at `1425 px` content width plus overview and disease at `390 px`, ten files totalling `4,021,277` bytes, refreshed after the final build. `.gitignore` now excludes both full Fusion V1 directories and the locally rendered completion-plan PDF.
+- Frontend: `49 passed, 10 files`; typecheck, lint, production build and Storybook build pass. Python is unchanged at `157 passed, 1 deselected`.
+- Next: optional mobile performance work and owner visual review of the refreshed screenshots. Accessibility/responsive QA is complete; annotation remains PENDING.
+
+## Frontend rebuild – M4 complete, guided experience live (5 December)
+
+- New `frontend/` app: Next.js `15.5.29`, React `19.1.0`, TypeScript, Tailwind CSS v4, Radix/shadcn-style primitives, TanStack Query/Table, Recharts, Cytoscape.js and Storybook 11.
+- Locked clinical light theme with semantic provenance colours, type/spacing/motion tokens, accessible primitives and a single scientific-boundaries dialog.
+- Eight labelled routes: `/overview`, `/disease`, `/candidates`, `/router`, `/models`, `/scoring`,
+  `/about`, `/design`; `/` redirects to `/overview`. All seven research pages are now live; `/design` remains
+  the in-app design-system gallery.
+- Storybook covers foundations, primitives, wireframes and the deterministic router simulator; framework migrated to `@storybook/nextjs-vite`.
+- Router policy extracted to `frontend/src/lib/router-policy.ts` with six Vitest cases.
+- M1 API complete: `api/main.py`, `api/schemas.py`, `api/services.py`; typed envelopes and errors; request IDs; localhost CORS; lru-cached disease index, candidates and Week 12 evidence.
+- M1 endpoints: `/api/health`, `/api/overview`, `/api/diseases`, `/api/diseases/{id}` and `/api/candidates`.
+- M2 API complete: `/api/router/policy`, `/api/router/simulate`, `/api/models/evidence`, `/api/models/baseline/{split}`, `/api/fusion/status`, `/api/fusion/metrics/{split}`, `POST /api/fusion/score` and `POST /api/fusion/score-candidate`.
+- Generated OpenAPI types in `frontend/src/lib/api/schema.ts`; typed client, TanStack Query hooks, query provider, loading/error states, error boundary and API-state Storybook stories added.
+- Overview live: `/overview` uses `/api/overview` and `/api/health` for five provenance-labelled metrics, a recorded Week 12 split chart/table, artifact health, retrieval-pilot counts and API notices. Storybook has loaded and artifact-error states; formatting helpers are unit-tested.
+- Overview chart animation uses the 320 ms token and honours `prefers-reduced-motion`. The chart and table are labelled as model outputs, not measurements.
+- Disease explorer live: `/disease` uses `/api/diseases` and `/api/diseases/{id}` for search, bounded protein/compound controls, curated metrics, association table, protein profile, notes and a layered Cytoscape graph. Curated disease-to-protein edges and measured protein-to-compound labels stay separate; tables remain the accessible fallback. It also accepts `/disease?q=<name-or-id>` so candidate links can open the matching disease.
+- Candidates live: `/candidates` uses `/api/candidates` for the nine label-blind pairs, state/tier filters, free-text search, CSV export, a Recharts p(ACTIVE)-versus-anchor map, an accessible table, selected-detail route policy and candidate-to-disease links. The page keeps classical baseline predictions, curated anchors and conformal states explicitly separate.
+- Router live: `/router` uses `/api/router/policy` and `/api/router/simulate` for the four-set by four-tier policy matrix, an API-backed set/tier/budget simulator, a strategy allocation table, a STOP warning and the nine candidate routes with combined-policy intent counts and CSV export. The page states that the router is deterministic and spends document slots without fetching or labelling papers.
+- API smoke check: health, overview, disease search, disease detail, candidates, router, model and fusion metadata all returned `200`; real candidate scoring also returned `200`. API tests: 16 passed; full suite `161 passed, 1 deselected`.
+- Model evidence live: `/models` uses `/api/models/evidence`, `/api/models/baseline/{split}` and `/api/fusion/status` for recorded Week 12 metrics, an accessible ROC-AUC chart/table, four split-question cards, classical-baseline detail tabs, local Fusion V1 replica identity and pilot-status limits. Recorded evidence, baseline comparator and local reproduction stay separate. Storybook has loaded, temporal-baseline, baseline-loading and status-unavailable states; formatting and CSV helpers are unit-tested.
+- Fusion V1 Scoring live: `/scoring` uses `/api/fusion/status`, `/api/fusion/metrics/{split}`, `/api/candidates`, `POST /api/fusion/score` and `POST /api/fusion/score-candidate`, with a `reproduction`/`full` training-set selector passed through the API `variant` parameter. It has a split selector, Week 10-candidate and custom-pair tabs, ready-gated submit, local test metric cards, abstain/both-class alerts, probability and conformal detail, candidate recorded-versus-live comparison and provenance. Scores are labelled as the local model, not the missing original Week 12 checkpoint. Storybook has loaded, candidate-result, both-class, abstain, in-progress, full-dataset, public-precomputed, metrics-unavailable, candidates-unavailable and scorer-unavailable states (10); format/key helpers are unit-tested.
+- About live: `/about` uses `/api/health`, `/api/overview` and `/api/fusion/status` for a live release-status strip, artifact-health table, retrieval-pilot counts and replica identity, alongside the static scientific boundaries, provenance, release notes and glossary. It degrades to static content with an explicit notice when the API is unavailable and never substitutes numbers. The 48-pair/47-publication annotation set stays separate from the eight-pair initial review. Storybook has loaded, loading-status, API-unavailable and degraded-artifact states; format helpers are unit-tested.
+- Guided experience live (M4): `GuidedTour` auto-opens after 900 ms for a new browser, is non-modal and never gates a page, supports Skip, Back, Next/Finish, `Left`/`Right` and `Esc`, persists state in `localStorage` under `trustdti.tour.v1`, resumes unfinished tours and restarts from Guide. `HelpCenter` adds a searchable glossary drawer, keyboard shortcuts and a resume control, opened from the header Guide button or `?`. `HelpTip` explains conformal state, p(ACTIVE) and anchor tier on Candidates; uncertainty and class-conditional sets on Scoring; cold splits and provenance on Models. `RouteAnnouncer` announces page changes through a polite live region, and tour steps do the same.
+- Guided-experience review surfaces: Help centre (closed/open) and guided-tour mid-tour Storybook states; `Sheet` now supports a right-side drawer; pure tour persistence/resume helpers have three Vitest cases. The remaining literal `\n` text node in `app-shell.tsx` was removed.
+- Frontend: 49 Vitest tests passed (10 files); `npm run typecheck`, `npm run lint`, `npm run build` and `npm run build-storybook` pass. Production `/overview`, `/disease`, `/candidates`, `/router`, `/models`, `/scoring`, `/about` and `/design` routes returned `200`. Headless Chrome/CDP verified the M4 flow end to end: auto tour, Guide drawer, glossary search, start-from-drawer with focus on the tour card, Right/Esc keys, dismissed-state reload, `?`, restart, 7/7 Finish, completed persistence and route announcement, with no page exception or console error.
+- Plan: [`docs/plans/frontend_rebuild.md`](plans/frontend_rebuild.md). Decisions: `D-026` (rebuild) and `D-028` (Streamlit retirement).
+- Next: optional mobile performance work and owner visual review of the M5 screenshots. M5 accessibility/responsive QA and the M6 cutover are complete; Streamlit has been removed.
 
 ## Current verified checkpoint — 2 December 2026
 
@@ -12,12 +60,13 @@
 - Full five-script Open Targets 26.09 Network 2 rebuild reproduced 78,733 target-index rows, a 2,295-target bridge, 1,739,224 source-specific rows, 1,633,220 overall-direct rows and 21,268 disease IDs; validation 17/17; Network 2 tests 12/12; regenerated bridge/target CSVs identical after LF normalization.
 - Fusion V1: 14/14 predictor tests passed; real-pair CPU parity smoke test passed within the 0.005 tolerance (absolute probability difference approximately 0.00013).
 - Selected full regression suite: 99 passed, 1 deselected.
-- Retrieval revision (2 December): ChEMBL 37 compound names, approved-drug filter, OR-joined terms and full-text MECHANISTIC/COUNTER/GENERAL queries. The 36-query gate passed (MECHANISTIC 8/9, 145 hits; COUNTER 8/9, 133 hits); four strategies produced 108 records with 0 failures and 48 candidate-publication pairs across 47 publications; the 48-row/47-publication blinded worksheet is PENDING. Fast suite: 128 passed, 1 deselected.
+- Retrieval revision (2 December): ChEMBL 37 compound names, approved-drug filter, OR-joined terms and full-text MECHANISTIC/COUNTER/GENERAL queries. The 36-query gate passed (MECHANISTIC 8/9, 145 hits; COUNTER 8/9, 133 hits); four strategies produced 108 records with 0 failures and 48 candidate-publication pairs across 47 publications; the 48-row/47-publication blinded worksheet is PENDING. Fast suite: 132 passed, 1 deselected.
 - Annotation setup (2 December): two identical blinded 48-pair/47-publication copies, a pre-drawn deterministic 20-pair fallback subset (seed 42, SHA-256 `3a6b7e55…`), setup manifest and sealed strategy-file hashes generated. Agreement/finalization scripts enforce explicit label sets, strict UNKNOWN, full-text access notes and `label_provenance`.
 - Preflight validator (2 December): `scripts/week11/preflight_annotations.py` passes the handoff package read-only (48/48/20 rows, 47 works, hashes intact) and fails closed on hash drift, leaked strategy columns, partial labels, invalid labels, missing provenance or incomplete adjudication.
+- Handoff re-check (4 December): the read-only handoff preflight still passes with 48 annotator rows, 48 owner rows, 20 subset rows and 47 distinct works. Both blinded sheets remain PENDING, so human annotation, adjudication, matched-budget evaluation and final-report results are still blocked on the two human annotators.
 - Human evidence review: 8 unique candidate–publication pairs; 7 SUPPORT, 1 UNKNOWN, 0 CONTRADICT; all reviewed records were DISEASE_CONTEXT.
 - Four-policy pilot: 15 strategy exposures across fixed (3), uncertainty_only (0), disease_only (8) and combined (4); 8 unique candidate–publication pairs. These are exposures, not 15 independent publications.
-- Disease-first prototype: five local datasets detected; disease search, three-layer graph, protein/compound profiles and pair-level Fusion V1 prediction demonstrated locally.
+- Local Fusion V1 reproduction (4 December): 32,000 row-capped pairs (5,000 train / 1,000 calibration / 2,000 test per split), 28,267 unique compounds and 1,809 human proteins. Test ROC-AUC: random 0.8799, drug-cold 0.8732, target-cold 0.8385, temporal 0.6465. Four split-specific heads, scalers and temperature/conformal calibration files were trained. This is not the missing Week 12 checkpoint; its metrics and scores must remain separate.
 - No external/prospective or experimental validation; no adaptive-retrieval benefit claim; no clinical or therapeutic claim.
 
 ## Data foundation
@@ -46,7 +95,9 @@
 - Embeddings: 28,315/28,332 compounds; 17 overlength compound strings excluded from the pilot, not labelled inactive; 1,807 human proteins; 274 long sequences chunked.
 - Raw ROC-AUC, baseline → fusion: random 0.8096 → 0.8663; drug-cold 0.7782 → 0.8698; target-cold 0.8002 → 0.8343; temporal 0.6108 → 0.7084.
 - Fusion empirical conformal coverage: random 89.38%, drug-cold 88.99%, target-cold 93.35%, temporal 80.72%. Temporal classwise coverage is asymmetric: ACTIVE 95.19%, INACTIVE 67.98%.
-- Benchmark is row-capped and single-run. No repeat-seed confidence intervals or external validation. Conformal coverage is empirical; no distribution-free future guarantee is claimed.
+- Local reproduction (4 December): 704-d ChemBERTa + ESM-2 features, compact MLP head, temperature scaling and marginal/Mondrian split conformal sets. Empirical Mondrian coverage: random 92.40%, drug-cold 88.30%, target-cold 93.70%, temporal 86.00%. These are reproduction metrics, not original Week 12 results.
+- Full-dataset Fusion V1 (5 December): trained on all valid Network 1 pairs (`1,006,838` compounds, `2,312` proteins, `6,962,443` split rows; 2 invalid-valence SMILES / 10 rows excluded) into `models/fusion_v1_full/` (`D-027`). Test accuracy / ROC-AUC / Mondrian coverage: random 93.97% / 0.9851 / 90.07%; drug-cold 88.47% / 0.9617 / 89.13%; target-cold 83.25% / 0.8920 / 93.36%; temporal 71.84% / 0.8030 / 70.02%. Exposed via `variant=reproduction|full` in the local API and Next.js `/models` and `/scoring` views.
+- Benchmark is single-run without repeat-seed confidence intervals or external validation. Conformal coverage is empirical; temporal Mondrian coverage (70.02% on the full run) reflects pre-2020 vs. post-2020 distribution shift, and no distribution-free future guarantee is claimed.
 
 ## Evidence retrieval pilot
 
@@ -59,30 +110,46 @@
 - Initial pilot descriptive strategy precision: fixed 0.6667 (3 exposures); disease_only 0.875 (8); combined 0.75 (4); uncertainty_only returned zero records, so precision is undefined.
 - These small, evidence-type-limited results do **not** establish that adaptive retrieval improves evidence precision or counter-evidence recall. UNKNOWN is not CONTRADICT; empty retrieval is not biological counter-evidence.
 
-## Local prototype
+## Dashboard
 
-The local Streamlit application uses DuckDB queries over curated Parquet files and a Cytoscape graph view. It demonstrates disease → protein → measured compound exploration, node profiles and on-demand pair prediction. Measured Network 1 edges are kept distinct from model-predicted overlays. The app is a local prototype, not a live API ingestion service or continuously updating graph database.
+The dashboard is the Next.js app in `frontend/`, backed by the local FastAPI service in `api/`. It provides Overview, Disease explorer, Candidates, Retrieval router, Model evidence, Fusion V1 Scoring, About and the design-system gallery. Measured Network 1 edges, curated Open Targets disease associations and model predictions remain visually and textually distinct, and the scientific boundaries are available from every page. The shared read-only data layer is `src/data_access.py`; it is not a live API ingestion service or continuously updating knowledge graph.
 
-Demonstrated examples:
-- Bilateral breast cancer (EFO_0022984): 5 protein nodes, 25 compound nodes, 22 measured ACTIVE links and 3 measured INACTIVE links.
-- Pheochromocytoma/paraganglioma syndrome 4 (MONDO_0007273): 15 protein nodes, 75 compound nodes, 50 measured ACTIVE links and 25 measured INACTIVE links.
+Run locally with:
 
-These are graph neighbourhood counts under the selected UI filters/limits, not the complete disease network.
+```powershell
+uv pip install --python .\.venv\Scripts\python.exe -r requirements-api.txt
+# Optional, for the local Fusion V1 reproduction scorer:
+uv pip install --python .\.venv\Scripts\python.exe -r requirements-fusion.txt
+.\.venv\Scripts\python.exe -m src.model.train_fusion_v1_reproduction
+# Terminal 1: local API
+.\scripts\dev\start_api.ps1
+# Terminal 2: Next.js dashboard
+.\scripts\dev\start_web.ps1
+```
+
+The app does **not** run the original Week 12 Fusion V1 package because its checkpoints, scalers and calibration artifacts are absent from this checkout. It can run a clearly labelled local reproduction after `train_fusion_v1_reproduction` creates the gitignored artifacts. It does **not** open the blinded annotation sheets and does not include pair-level evidence labels. The Week 12 report records a separate DuckDB/Cytoscape prototype and its example graph counts; that source implementation is not present in this checkout, so those counts are not reproduced here.
 
 ## Next work
+
+Actionable remaining plan: [`docs/plans/final_completion_plan.md`](plans/final_completion_plan.md). The handoff preflight passed on 4 December; both sheets are still PENDING.
 
 1. Hand off the two blinded sheets. Annotators must not discuss any pair or impression until both sheets are frozen; if Abhishek cannot do all 48 pair rows (47 works), use the pre-drawn 20-pair subset. Record full-text access and a rationale for every pair.
 2. Freeze both sheets, compute Cohen's kappa on the 20 or 48, adjudicate disagreements into `retrieval_annotation_final.csv` with `label_provenance`, then run the matched-budget comparison with transparent denominators; report null or negative findings if that is what the data support.
 3. Broaden and balance the human-reviewed evidence set, especially mechanistic and counter-evidence records.
 4. Repeat fusion experiments with multiple seeds and evaluate modality ablations and temporal calibration.
-5. Improve graph labels/layout and verify the complete disease → protein → compound → prediction → evidence journey.
+5. Frontend rebuild: M0 design foundation, M1 local API, M2 typed client/endpoints, M3 page wiring, M4 guided experience,
+   M5 accessibility/responsive QA and M6 cutover are complete; all seven research pages are live from the local API,
+   with a non-gating tour and glossary. Streamlit has been retired under `D-028`. Mobile Lighthouse performance remains
+   below the 90 target and optional performance work is queued. The full disease -> protein -> compound -> prediction
+   → evidence journey now has a local reproduction prediction stage, but still needs the original artifact parity check
+   and an evaluated evidence stage.
 6. Keep LLM synthesis, explainable-AI attribution and live network expansion as future work until implemented and evaluated.
 
 ## Repository backup
 
-- `origin` remains `https://github.com/Itsabhirajurs/Trust_DTI`.
-- `backup` is configured as `https://github.com/ACCHU04/TDI.git`; pushes use the repo-scoped SSH deploy key at `C:\Users\Acchutha KS\.ssh\trustdti_backup_ed25519` over `ssh.github.com:443`.
-- `main` was pushed to `backup` on 2 December 2026; remote `refs/heads/main` was verified at `e352237`. The earlier HTTPS PAT was rejected because it lacked `workflow` scope; no workflow file was removed.
+- `origin` is now the owner's repository `ACCHU04/TDI`, using `ssh://git@ssh.github.com:443/ACCHU04/TDI.git` with the repo-scoped deploy key at `C:\Users\Acchutha KS\.ssh\trustdti_backup_ed25519`.
+- `abhishek` is retained only as a read-only reference to `https://github.com/Itsabhirajurs/Trust_DTI`; do not push there.
+- `origin/main` remains at `378d423`. The Next.js + FastAPI dashboard, Fusion V1 reproduction code and documentation changes are committed locally on `main` and not yet pushed; local model artifacts are gitignored.
 - No raw/interim/processed data or `.venv` is pushed.
 
 ## Research safeguards

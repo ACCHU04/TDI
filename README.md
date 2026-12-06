@@ -60,6 +60,23 @@ pip install -r requirements.txt
 python -m pytest -q
 ```
 
+## Run the dashboard
+
+The dashboard is the Next.js app in `frontend/`, backed by the local FastAPI service in `api/`.
+
+```powershell
+uv pip install --python .\.venv\Scripts\python.exe -r requirements-api.txt
+# Optional, for the local Fusion V1 reproduction scorer:
+uv pip install --python .\.venv\Scripts\python.exe -r requirements-fusion.txt
+.\.venv\Scripts\python.exe -m src.model.train_fusion_v1_reproduction
+
+# Terminal 1: local API on http://127.0.0.1:8000
+.\scripts\dev\start_api.ps1
+
+# Terminal 2: Next.js dashboard on http://127.0.0.1:3000
+.\scripts\dev\start_web.ps1
+```
+
 ## Run the classical baseline
 
 ```bash

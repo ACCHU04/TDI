@@ -89,6 +89,17 @@ An association score is an evidence-ranking/association score. It helps rank tar
 
 The disease anchor is therefore a routing signal with a documented policy, not ground truth about causality. Any anchor thresholding rule must be written down before evaluation and kept fixed across the retrieval-policy experiment.
 
+## User-facing coverage transparency
+
+The disease detail views now expose the global Network 2 bridge rather than only the per-disease slice. The counts come from the audit JSON at read time; they are not hardcoded in the UI:
+
+- `2,312` input proteins.
+- `2,295` mapped proteins: `2,170` one-to-one plus `125` resolved one-to-many.
+- `17` proteins outside the bridge: `9` with no Ensembl mapping, `2` with no Open Targets target and `6` with an unresolved one-to-many mapping.
+- `21,268` diseases and `1,633,220` target-disease associations in the overall-direct product.
+
+The card is hidden if the audits are missing or inconsistent. This is deliberately a coverage disclosure, not a data filter: zero-score and low-score association rows remain visible. On the score display, an exact `0` is rendered as `0.000`, while a positive score below `0.001` is rendered as `<0.001`; neither is a probability or causal claim.
+
 ## Teaching analogy
 
 Think of the ID bridge as a verified address book: Network 1 says “protein P36888”; Open Targets says “target ENSG…”. Cross-references tell us when those two records refer to the same biological target. Then association records say “this target has curated evidence linked to disease EFO… from source X.” The bridge identifies *which protein*; the association table describes *what disease evidence is linked to it*. Those are different jobs.

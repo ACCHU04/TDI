@@ -51,7 +51,7 @@ The resource-capped pre-fusion reference is implemented in `src/model/evaluate_d
 | C Evidence retrieval | Policy-specific search of PubMed/PubTator (ChromaDB, sentence-transformers) |
 | D Structured extraction | Passage → typed record with direction and citation |
 | E Grounded synthesis | LLM writes the report from records only (LangGraph, pinned open-weight LLM) |
-| F Report | Prediction + calibrated confidence + disease anchor + cited evidence (Streamlit) |
+| F Report | Prediction + calibrated confidence + disease anchor + cited evidence (Next.js + FastAPI) |
 
 ## 4. Two networks: never mix them
 | | Network 1: compound–protein | Network 2: compound–protein–disease |
@@ -110,7 +110,7 @@ Everything else may evolve, but changes are recorded in `DECISIONS.md`.
 **People:** two team members. Role A: data, biology, modelling, evaluation, scientific writing. Role B: engineering, environment, tracking, orchestration, interface, deployment. Both: design decisions and reviews.
 
 ## 10. Tools and why
-RDKit (molecule standardisation, scaffolds) · pandas/PyArrow (curation, Parquet) · ChemBERTa and ESM-2, **frozen** (representations) · PyTorch (the one trained model) · scikit-learn/XGBoost (baselines to beat) · MAPIE or custom (conformal) · Open Targets/DISGENET (disease anchor) · PubTator + NCBI E-utilities (literature) · sentence-transformers + ChromaDB (semantic search) · LangGraph (orchestration) · a pinned open-weight LLM, prompted only (D-003) · MLflow (every run logged with its data version) · Streamlit (interface). Nothing outside this list is added without discussion.
+RDKit (molecule standardisation, scaffolds) · pandas/PyArrow (curation, Parquet) · ChemBERTa and ESM-2, **frozen** (representations) · PyTorch (the one trained model) · scikit-learn/XGBoost (baselines to beat) · MAPIE or custom (conformal) · Open Targets/DISGENET (disease anchor) · PubTator + NCBI E-utilities (literature) · sentence-transformers + ChromaDB (semantic search) · LangGraph (orchestration) · a pinned open-weight LLM, prompted only (D-003) · MLflow (every run logged with its data version) · Next.js 15 + FastAPI (interface). Nothing outside this list is added without discussion.
 
 ## 11. Out of scope
 Custom knowledge graph / Neo4j, imaging or transcriptomic fusion, docking, LLM fine-tuning (LoRA/QLoRA), a wet-lab experiment recommender, a second disease-prediction model, and chasing benchmark-leading DTI accuracy. New ideas go in the final report as future work.

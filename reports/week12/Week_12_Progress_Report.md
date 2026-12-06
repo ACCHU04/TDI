@@ -77,7 +77,7 @@ The 15 strategy exposures represent eight unique candidate–publication pairs; 
 
 ### 4.1 Network 1 — measured compound–protein interactions
 
-Network 1 was built from human-target ChEMBL and BindingDB activity records, after standardisation, target mapping, aggregation and explicit label curation. The processed table contains:
+Network 1 v1 was built from human single-protein ChEMBL 37 activity records, after standardisation, target mapping, aggregation and explicit label curation. BindingDB 2026-09 was extracted and profiled for the overlap cross-check, but it was not merged into Network 1 v1. The processed table contains:
 
 - 1,905,586 compound–protein pairs
 - 1,006,840 compounds

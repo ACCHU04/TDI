@@ -42,9 +42,9 @@ A useful DTI system needs more than a probability score. Curated interaction lab
 ## GitHub Repository / Supporting Links
 
 Repository: https://github.com/Itsabhirajurs/Trust_DTI
-Week 12 documentation branch: https://github.com/Itsabhirajurs/Trust_DTI/tree/reports/week12-progress-update
-Week 12 report folder: https://github.com/Itsabhirajurs/Trust_DTI/tree/reports/week12-progress-update/reports/week12
-Project status: https://github.com/Itsabhirajurs/Trust_DTI/blob/reports/week12-progress-update/docs/STATUS.md
+Week 12 documentation (main): https://github.com/Itsabhirajurs/Trust_DTI/tree/main
+Week 12 report folder: https://github.com/Itsabhirajurs/Trust_DTI/tree/main/reports/week12
+Project status: https://github.com/Itsabhirajurs/Trust_DTI/blob/main/docs/STATUS.md
 
 ## Supporting Documents
 

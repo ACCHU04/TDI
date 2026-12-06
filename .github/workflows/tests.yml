@@ -7,6 +7,7 @@ on:
       - "src/model/**"
       - "src/network/**"
       - "src/retrieval/**"
+      - "src/data_access.py"
       - "scripts/week10/**"
       - "scripts/week11/**"
       - "tests/**"

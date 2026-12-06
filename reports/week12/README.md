@@ -14,12 +14,13 @@ This folder records the Week 12 state of TrustDTI. It distinguishes completed da
 - [Activity log](Week_12_Activity_Log.md)
 - [Execution evidence (JSON)](WEEK12_EXECUTION_EVIDENCE.json)
 - [Editable infographic (SVG)](WEEK12_INFOGRAPHIC.svg)
+- [Next.js dashboard screenshots](screenshots/)
 
-The editable DOCX report, rendered PDF, PNG infographic, generated charts and local prototype screenshots are included in the downloadable Week 12 report pack supplied to the team. Large report binaries and local screenshots are kept out of the source repository in this update.
+The screenshots capture every research page at desktop width plus overview and disease at mobile width. The set was refreshed on 6 December after the M5 accessibility and responsive QA pass: Chrome and Edge reported zero axe violations and zero document overflow, with ten final PNGs totalling 4,021,277 bytes. The editable DOCX report, rendered PDF and generated charts are included in the downloadable Week 12 report pack supplied to the team. Large report binaries remain outside the source repository.
 
 ## Key checkpoint
 
-- Network 1: 1,905,586 measured compound–protein pairs.
+- Network 1: 1,905,586 measured compound–protein pairs, built from ChEMBL 37 only; BindingDB 2026-09 was extracted and profiled as an overlap cross-check, not merged.
 - Network 2: 1,633,220 overall-direct and 1,739,224 source-specific association rows; local validation 17/17 passed.
 - Fusion V1: 14/14 predictor tests passed; real-pair CPU smoke test passed; selected regression suite 99 passed, 1 deselected.
 - Human-reviewed evidence: 8 unique candidate–publication pairs (7 SUPPORT, 1 UNKNOWN, 0 CONTRADICT), all disease-context.
