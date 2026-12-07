@@ -11,7 +11,7 @@
 - Added a second backend deployment path alongside Vercel + HF Spaces: GitHub Actions stages the allowlisted runtime bundle, bakes it into `ghcr.io/acchu04/trustdti-api`, and publishes SHA-tagged images. `docs/DEPLOY_AZURE.md` covers the Azure Container Apps commands, probes, Vercel wiring and smoke tests.
 - The ACA design is `2.0 vCPU / 4 GiB`, `min-replicas 0`, `max-replicas 1`, external ingress on `7860`. Azure needs no runtime HF token because the runtime data is baked into the image. GHCR is public, so the derived data in the image is public; the staging allowlist still excludes raw data, sealed cases, embeddings and blinded outputs.
 - Cost is explicit: the monthly free grant covers about 25 active hours at this size, not 24/7. Probes target `/` rather than `/api/health` because health reads Parquet row counts. Cold start must be measured after idle; fallback is `min-replicas 1`, a smaller image, or HF Spaces.
-- Implementation is present and locally verifiable, but no Azure resources, GHCR package, Vercel environment or live image build exist yet. Owner approval was given for commit/push; live deployment remains to be executed.
+- Implementation is committed and pushed as `482f996`, but no Azure resources, GHCR package, Vercel environment or live image build exist yet. Live deployment remains to be executed.
 
 ## Result app hierarchy and deduplication (7 December)
 
@@ -213,7 +213,7 @@ Actionable remaining plan: [`docs/plans/final_completion_plan.md`](plans/final_c
 
 - `origin` is now the owner's repository `ACCHU04/TDI`, using `ssh://git@ssh.github.com:443/ACCHU04/TDI.git` with the repo-scoped deploy key at `C:\Users\Acchutha KS\.ssh\trustdti_backup_ed25519`.
 - `abhishek` is retained only as a read-only reference to `https://github.com/Itsabhirajurs/Trust_DTI`; do not push there.
-- `origin/main` remains at `378d423`. The Next.js + FastAPI dashboard, Fusion V1 reproduction code and documentation changes are committed locally on `main` and not yet pushed; local model artifacts are gitignored.
+- `origin/main` is now at `482f996`. The Next.js + FastAPI dashboard, showcase, result-app polish, Azure deployment path and documentation are pushed; local model artifacts are gitignored.
 - No raw/interim/processed data or `.venv` is pushed.
 
 ## Research safeguards

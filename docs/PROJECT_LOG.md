@@ -1,6 +1,6 @@
 ## 2026-12-07 - Azure Container Apps deployment path
 
-**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; no push yet - **Stage / project week:** Week 12 / deployment
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; pushed to `origin/main` - **Stage / project week:** Week 12 / deployment
 
 **Done:**
 - Added `deploy/aca/Dockerfile` for a baked-image backend: frozen ChemBERTa/ESM-2 encoders are cached during build, runtime uses offline Hugging Face mode, and the allowlisted `data/`, `models/`, `outputs/` and `reports/` bundle is copied with `--chown` instead of a costly recursive `chown`.
@@ -15,11 +15,11 @@
 
 **Decisions:** `D-032` (ACA + baked data + public GHCR).
 
-**Commits:** none yet; owner approved commit/push.
+**Commits:** `482f996` (`feat: add Azure ACA deployment and finish result-app polish`), pushed to `origin/main`.
 
 **Verification:** `python -m scripts.deploy.hf_bundle verify` reports `51 files, 513.49 MB`. Local `stage-image` produced 92 files / 513.80 MB in `.aca-context`, with no token, `.env*` or forbidden paths found. Full `pytest -q` passes `167 passed, 1 deselected`; `npm run verify` passes `54 passed` and public-text on eight routes; `npm run build` passes. Local Docker build is unavailable because the Docker daemon is down.
 
-**Open / next:** Rotate the exposed HF token, add GitHub secret `HF_TOKEN`, push and run the image workflow, make the GHCR package public, deploy ACA and Vercel, then smoke-test and measure cold start. Owner visual review of the result app remains pending.
+**Open / next:** Rotate the exposed HF token, add GitHub secret `HF_TOKEN`, run the image workflow, make the GHCR package public, deploy ACA and Vercel, then smoke-test and measure cold start. Owner visual review of the result app remains pending.
 
 **For the owner to understand:** this adds a second backend route, not a replacement. Azure gives control and a public URL, but the free grant covers only about 25 active hours per month at 2 vCPU / 4 GiB, and the first request after idle may be slow. HF Spaces remains the simplest zero-cost fallback.
 
