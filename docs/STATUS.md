@@ -11,7 +11,7 @@
 - Added a second backend deployment path alongside Vercel + HF Spaces: GitHub Actions stages the allowlisted runtime bundle, bakes it into `ghcr.io/acchu04/trustdti-api`, and publishes SHA-tagged images. `docs/DEPLOY_AZURE.md` covers the Azure Container Apps commands, probes, Vercel wiring and smoke tests.
 - The ACA design is `2.0 vCPU / 4 GiB`, `min-replicas 0`, `max-replicas 1`, external ingress on `7860`. Azure needs no runtime HF token because the runtime data is baked into the image. GHCR is public, so the derived data in the image is public; the staging allowlist still excludes raw data, sealed cases, embeddings and blinded outputs.
 - Cost is explicit: the monthly free grant covers about 25 active hours at this size, not 24/7. Probes target `/` rather than `/api/health` because health reads Parquet row counts. Cold start must be measured after idle; fallback is `min-replicas 1`, a smaller image, or HF Spaces.
-- Implementation is committed and pushed as `482f996`, but no Azure resources, GHCR package, Vercel environment or live image build exist yet. Live deployment remains to be executed.
+- The model-cache step was fixed on 7 December (the inline Python used an illegal `for` after `;`). Commit `09adfb5` builds successfully in run `47746815914`, and the public `ghcr.io/acchu04/trustdti-api` image is available as `latest` and `sha-09adfb5`. No Azure resources or Vercel environment exist yet; live deployment remains to be executed.
 
 ## Result app hierarchy and deduplication (7 December)
 

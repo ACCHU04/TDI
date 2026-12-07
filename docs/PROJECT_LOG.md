@@ -1,3 +1,28 @@
+## 2026-12-07 - ACA image build fixed and published
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; pushed to `origin/main` - **Stage / project week:** Week 12 / deployment
+
+**Done:**
+- Reproduced GitHub run `47745387687` locally with Docker. The model-cache step used a one-line `python -c` containing `from ...; for ...`, which Python rejects with `SyntaxError: invalid syntax`; replaced the loop with a list-comprehension expression.
+- The corrected local Docker build passed the model-cache step and copied the API, scientific modules and `data/`; it later stopped at `COPY models` on a host `C:` disk-full/read-only Docker error, not an image error.
+- Committed `09adfb5` (`fix: correct ACA model cache command`) and pushed. GitHub Actions run `47746815914` completed successfully. GHCR tags `latest` and `sha-09adfb5` are anonymously pullable.
+
+**Found:** The original multiline `RUN` looked valid in the Dockerfile, but Docker joins the backslash-continued lines into one shell string. Python cannot start a compound `for` statement after a semicolon, so the build failed before downloading any model weights.
+
+**Changed vs plan:** Kept the cache inline instead of adding a separate helper script; the list comprehension is valid in a single `python -c` invocation and preserves the same model downloads.
+
+**Decisions:** none.
+
+**Commits:** `09adfb5` (`fix: correct ACA model cache command`), pushed to `origin/main`.
+
+**Verification:** `pytest -q`: `167 passed, 1 deselected`. GitHub Actions `Build TrustDTI ACA image` run `47746815914`: `success`. `docker manifest inspect ghcr.io/acchu04/trustdti-api:sha-09adfb5`: anonymous pull OK; tags are `latest` and `sha-09adfb5`.
+
+**Open / next:** Deploy the public image to Azure Container Apps, then deploy the Vercel frontend, configure CORS, run the smoke tests and measure cold start. Owner visual review of the result app and human annotation remain pending.
+
+**For the owner to understand:** the build failed because the Python loop was written in a form Docker could not pass to Python. The fix is small; the image now builds and is published, so the next step is creating the Azure app.
+
+---
+
 ## 2026-12-07 - Azure Container Apps deployment path
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI`; pushed to `origin/main` - **Stage / project week:** Week 12 / deployment
