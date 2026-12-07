@@ -29,9 +29,8 @@ RUN mkdir -p /app/.cache/huggingface && chown -R user:user /app/.cache
 USER user
 RUN python -c "\
 from transformers import AutoModel, AutoTokenizer; \
-for m in ('DeepChem/ChemBERTa-77M-MLM', 'facebook/esm2_t6_8M_UR50D'): \
-    AutoTokenizer.from_pretrained(m); \
-    AutoModel.from_pretrained(m); \
+models = ('DeepChem/ChemBERTa-77M-MLM', 'facebook/esm2_t6_8M_UR50D'); \
+[(AutoTokenizer.from_pretrained(m), AutoModel.from_pretrained(m)) for m in models]; \
 print('Cached ChemBERTa and ESM-2 weights cleanly.')"
 
 # The runtime must use the baked cache only; no Hugging Face network or token is needed.
