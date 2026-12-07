@@ -1,0 +1,162 @@
+{
+  "ACVRL1": {
+    "accession": "P37023",
+    "entry_name": null,
+    "gene_names": [
+      "ACVRL1",
+      "ACVRLK1",
+      "ALK1"
+    ],
+    "protein_name": "Activin receptor type-1-like",
+    "alt_protein_names": [
+      "Activin receptor-like kinase 1",
+      "Serine/threonine-protein kinase receptor R3",
+      "TGF-B superfamily receptor type I"
+    ],
+    "manual_common_aliases": [
+      "ALK-1"
+    ]
+  },
+  "ADRA1A": {
+    "accession": "P35348",
+    "entry_name": null,
+    "gene_names": [
+      "ADRA1A",
+      "ADRA1C"
+    ],
+    "protein_name": "Alpha-1A adrenergic receptor",
+    "alt_protein_names": [
+      "Alpha-1A adrenoreceptor",
+      "Alpha-1C adrenergic receptor",
+      "Alpha-adrenergic receptor 1c"
+    ],
+    "manual_common_aliases": [
+      "alpha-1A adrenergic receptor",
+      "alpha1A-adrenergic receptor"
+    ]
+  },
+  "AGTR1": {
+    "accession": "P30556",
+    "entry_name": null,
+    "gene_names": [
+      "AGTR1",
+      "AGTR1A",
+      "AGTR1B",
+      "AT2R1",
+      "AT2R1B"
+    ],
+    "protein_name": "Type-1 angiotensin II receptor",
+    "alt_protein_names": [
+      "AT1AR",
+      "AT1BR",
+      "Angiotensin II type-1 receptor"
+    ],
+    "manual_common_aliases": [
+      "AT1",
+      "AT1R",
+      "AT1 receptor",
+      "angiotensin II type 1 receptor"
+    ]
+  },
+  "HTR2A": {
+    "accession": "P28223",
+    "entry_name": null,
+    "gene_names": [
+      "HTR2",
+      "HTR2A"
+    ],
+    "protein_name": "5-hydroxytryptamine receptor 2A",
+    "alt_protein_names": [
+      "Serotonin receptor 2A"
+    ],
+    "manual_common_aliases": [
+      "5-HT2A",
+      "5HT2A",
+      "5-HT2A receptor",
+      "serotonin 2A receptor"
+    ]
+  },
+  "HTR2B": {
+    "accession": "P41595",
+    "entry_name": null,
+    "gene_names": [
+      "HTR2B"
+    ],
+    "protein_name": "5-hydroxytryptamine receptor 2B",
+    "alt_protein_names": [
+      "Serotonin receptor 2B"
+    ],
+    "manual_common_aliases": [
+      "5-HT2B",
+      "5HT2B",
+      "5-HT2B receptor",
+      "serotonin 2B receptor"
+    ]
+  },
+  "KCNH2": {
+    "accession": "Q12809",
+    "entry_name": null,
+    "gene_names": [
+      "ERG",
+      "ERG1",
+      "HERG",
+      "KCNH2"
+    ],
+    "protein_name": "Voltage-gated inwardly rectifying potassium channel KCNH2",
+    "alt_protein_names": [
+      "Eag homolog",
+      "Ether-a-go-go-related gene potassium channel 1",
+      "Potassium voltage-gated channel subfamily H member 2",
+      "Voltage-gated potassium channel subunit Kv11.1"
+    ],
+    "manual_common_aliases": [
+      "hERG",
+      "hERG1",
+      "Kv11.1"
+    ]
+  },
+  "MC3R": {
+    "accession": "P41968",
+    "entry_name": null,
+    "gene_names": [
+      "MC3R"
+    ],
+    "protein_name": "Melanocortin receptor 3",
+    "alt_protein_names": [],
+    "manual_common_aliases": [
+      "MC3 receptor"
+    ]
+  },
+  "NPY1R": {
+    "accession": "P25929",
+    "entry_name": null,
+    "gene_names": [
+      "NPY1R",
+      "NPYR",
+      "NPYY1"
+    ],
+    "protein_name": "Neuropeptide Y receptor type 1",
+    "alt_protein_names": [],
+    "manual_common_aliases": [
+      "Y1 receptor",
+      "NPY Y1 receptor"
+    ]
+  },
+  "OPRK1": {
+    "accession": "P41145",
+    "entry_name": null,
+    "gene_names": [
+      "OPRK",
+      "OPRK1"
+    ],
+    "protein_name": "Kappa-type opioid receptor",
+    "alt_protein_names": [],
+    "manual_common_aliases": [
+      "KOR",
+      "KOR-1",
+      "kappa opioid receptor",
+      "κ-opioid receptor",
+      "kappa-opioid receptor"
+    ]
+  }
+}

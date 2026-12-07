@@ -1,3 +1,41 @@
+## 2026-12-07 - Mechanical Week 11 term-location index and annotation tool ready
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; local build, no network writes - **Stage / project week:** Week 11 / annotation support
+
+**Done:**
+- Built `scripts/week11/build_term_location_index.py` against the blinded `retrieval_annotation_sheet.csv`. It resolves metadata by PMID/PMCID/DOI, fetches full-text JATS XML through the PMCID endpoint, retries transient failures, parses the Week 10 candidate JSON `search_terms`, and reports section hits, matched terms, same-section co-occurrence sections and section-parse confidence without producing labels or verdicts.
+- Added `reports/week11/term_location_uniprot_aliases.json`: drug terms come from the blinded drug name plus candidate search terms; gene terms come from UniProt gene names/synonyms, UniProt protein names and a small transparent manual alias list (`5-HT2B`, `5HT2B`, `hERG`, `KOR`, etc.).
+- Built the 48-row index: `reports/week11/term_location_index.csv`, `.json` and `_manifest.json`. Coverage is 32 `full_text_xml`, 15 `abstract_json_only` and 1 `sheet_title_abstract_only`; manifest counts and parse confidences match.
+- Content hashes: CSV `77514d60c81e805d9c85832d344a4e46b623379ac91e1855fa25a3ca62e7c178`; JSON `693f9a450151db362e13d843d733666ea71af7241d7ca5984549940a22346167`; manifest `75ca2256844d0751976f4bb78bd15ae177a0f925d614f8d12eba7df63a4a28a3`.
+- Built `scripts/week11/annotate_week11.py`: a local one-row-at-a-time UI that highlights drug/gene terms, shows mechanical locations and section confidence, supports direction/category/full-text labels plus rationale, saves to a new annotator-specific CSV without prefill, and never edits the frozen owner/Abhishek sheets.
+- Added `D-033` and documented the tool in `scripts/week11/README.md`; updated `docs/STATUS.md` and this log in the same change.
+- Removed local test labels and the old empty `reports/week11/term_index_cache/`; caches remain under `outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/`.
+
+**Found:**
+- Europe PMC full text is not reliably available through `/MED/{pmid}/fullTextXML`; use the PMCID `/PMC{pmcid}/fullTextXML` route. Missing PMCID, HTTP `500` and timeouts leave 15 rows abstract-only and 1 row sheet-only.
+- Gene-symbol-only search misses common receptor aliases; the index records which alias matched.
+- `search_terms` in `data/processed/week10_candidates.csv` is a JSON array, not a semicolon-separated field.
+- The user-requested rows 12/16 same-work instruction conflicts with inspected data: data row 12 is `PMID:36764577` / `DAUNORUBICIN` / `OPRK1`, data row 16 is `PMID:42624953` / `PONATINIB` / `ACVRL1`; no duplicate `record_id` or title. The index flags both but preserves the factual IDs.
+- The annotation tool needed no prefill; existing label files can be resumed, and the frozen sheets remain untouched.
+
+**Changed vs plan:** Full-text prefetch is partial rather than complete because unavailable XML was not bypassed. The index records `abstract_json_only` or `sheet_title_abstract_only` and a confidence label instead of pretending a section parse exists. The annotation tool writes only a new label file.
+
+**Decisions:** `D-033` (shared mechanical index; label-free location aid; identical artifact for both annotators; commit content hashes).
+
+**Commits:** this change (`feat: add mechanical Week 11 term-location index and annotation tool`).
+
+**Verification:**
+- Targeted pytest: `29 passed` for `tests/test_week11_pipeline.py`, `tests/test_annotation_agreement.py`, `tests/test_annotation_preflight.py` and `tests/test_retrieval_pipeline.py`.
+- Annotation tool endpoints checked: `GET /` returned `200` (`16,430` bytes), `/api/meta` and `/api/row` returned rows 0/11/15, and `POST /api/save` wrote a test label. No test label file remains.
+- Index coverage and hashes rechecked after the final rebuild; `abstractText` is not present in the JSON.
+- No strategy file was read while building or testing the index/tool.
+
+**Open / next:** Run `python scripts/week11/annotate_week11.py --annotator OWNER` and `--annotator ABHISHEK`, then freeze both label files and compute agreement. Retrying the 15 abstract-only and 1 sheet-only full texts is optional and must not bypass paywalls. Human annotation remains PENDING.
+
+**For the owner to understand:** the new index answers "where do the drug and gene terms appear?" mechanically; it does not answer "does this support or contradict the pair?" Both annotators can use the same index, but their labels are still independent. The tool highlights the terms and records your choice; it does not suggest one.
+
+---
+
 ## 2026-12-07 - Public ACA + Vercel deployment live
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI`; local Azure CLI and Vercel CLI - **Stage / project week:** Week 12 / deployment
