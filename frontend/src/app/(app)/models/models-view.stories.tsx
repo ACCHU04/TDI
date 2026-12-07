@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import {
   baselineRandomFixture,
   baselineTemporalFixture,
+  fullFusionStatusFixture,
   fusionStatusFixture,
   modelEvidenceFixture,
   modelMetaFixture,
@@ -21,6 +22,9 @@ const meta = {
     fusionStatus: fusionStatusFixture,
     fusionStatusPending: false,
     onRetryFusionStatus: () => undefined,
+    fullFusionStatus: fullFusionStatusFixture,
+    fullFusionStatusPending: false,
+    onRetryFullFusionStatus: () => undefined,
     selectedSplit: "random",
     onSelectedSplitChange: () => undefined,
     baseline: baselineRandomFixture,
@@ -61,5 +65,7 @@ export const StatusUnavailable: Story = {
   args: {
     fusionStatus: undefined,
     fusionStatusPending: false,
+    fullFusionStatus: undefined,
+    fullFusionStatusPending: false,
   },
 };

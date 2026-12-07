@@ -2,6 +2,7 @@ import type {
   CandidateListData,
   FusionMetricsData,
   FusionScoreData,
+  FusionStatusData,
   FusionVariant,
 } from "@/lib/api/client";
 
@@ -9,9 +10,11 @@ export type Candidate = CandidateListData["items"][number];
 
 export type ScoringMode = "candidate" | "custom";
 
+export const DEFAULT_SCORING_VARIANT: FusionVariant = "full";
+
 export const scoringVariants = [
+  { key: DEFAULT_SCORING_VARIANT, label: "Full dataset (~1.9M pairs)" },
   { key: "reproduction", label: "5k pilot (row-capped)" },
-  { key: "full", label: "Full dataset (~1.9M pairs)" },
 ] as const;
 
 export function isFusionVariant(value: string): value is FusionVariant {
@@ -82,7 +85,7 @@ export function scoringSplitLabel(split: string): string {
 
 export function scoringKey(input: ScoringInput): string {
   const split = input.split.trim();
-  const variant = input.variant ?? "reproduction";
+  const variant = input.variant ?? DEFAULT_SCORING_VARIANT;
   if (input.mode === "candidate") {
     return JSON.stringify(["candidate", variant, split, input.candidateId ?? ""]);
   }
@@ -311,6 +314,28 @@ export function fusionTestSummary(
     meanSetSize:
       numberValue(mondrian, "mean_prediction_set_size") ??
       numberValue(marginal, "mean_prediction_set_size"),
+  };
+}
+
+export type ScoringProvenance = {
+  modelId: string | null;
+  metricsModelId: string | null;
+  statusModelId: string | null;
+  agrees: boolean;
+};
+
+export function scoringModelAgreement(
+  metrics: FusionMetricsData | undefined,
+  status: FusionStatusData | undefined,
+): ScoringProvenance {
+  const metricsModelId = fusionTestSummary(metrics).modelId;
+  const statusModelId = status?.model_id ?? null;
+  return {
+    modelId: metricsModelId ?? statusModelId,
+    metricsModelId,
+    statusModelId,
+    agrees:
+      !metricsModelId || !statusModelId || metricsModelId === statusModelId,
   };
 }
 

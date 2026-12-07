@@ -4,11 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
   ChevronRight,
   Dna,
   FlaskConical,
-  LayoutDashboard,
   LineChart,
   Menu,
   Network,
@@ -23,32 +21,21 @@ import { RouteAnnouncer } from "@/components/route-announcer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { appCopy, boundaries, commonCopy, navItems } from "@/content/copy";
+import { appCopy, commonCopy, navItems } from "@/content/copy";
 import { cn } from "@/lib/utils";
 
 const navIconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  "/overview": LayoutDashboard,
   "/disease": Network,
   "/candidates": FlaskConical,
   "/router": Route,
   "/models": LineChart,
   "/scoring": Dna,
-  "/about": BookOpen,
 };
 
 function navLabelForPath(pathname: string | null) {
@@ -67,7 +54,7 @@ function NavLinks({
   return (
     <nav aria-label="Primary" className="space-y-1">
       {navItems.map((item) => {
-        const Icon = navIconMap[item.href] ?? LayoutDashboard;
+        const Icon = navIconMap[item.href] ?? FlaskConical;
         const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
         return (
           <Link
@@ -105,53 +92,6 @@ function NavLinks({
   );
 }
 
-function BoundaryDialog({ children }: { children: React.ReactNode }) {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Scientific boundaries</DialogTitle>
-          <DialogDescription>
-            These rules apply to every page. They are shown here once, not
-            repeated as banners on each view.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3">
-          {boundaries.map((boundary) => (
-            <div
-              key={boundary.title}
-              className="rounded-md border border-border bg-[#fbfdfe] p-4"
-            >
-              <div className="flex items-start gap-3">
-                <Badge tone={boundary.tone} dot className="mt-0.5">
-                  Boundary
-                </Badge>
-                <div>
-                  <p className="text-sm font-semibold text-ink">
-                    {boundary.title}
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-muted">
-                    {boundary.body}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="rounded-md bg-[#f7fafc] p-3 text-xs leading-5 text-muted">
-          {commonCopy.footerNote}
-        </p>
-        <DialogFooter>
-          <Button variant="secondary" asChild>
-            <Link href="/about">Read full provenance</Link>
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function SidebarContent({
   pathname,
   onNavigate,
@@ -163,7 +103,7 @@ function SidebarContent({
     <>
       <div className="flex items-center justify-between px-5 py-5">
         <Link
-          href="/overview"
+          href="/candidates"
           className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue"
           onClick={onNavigate}
         >
@@ -173,18 +113,6 @@ function SidebarContent({
 
       <div className="flex-1 overflow-y-auto px-3 pb-4">
         <NavLinks pathname={pathname} onNavigate={onNavigate} />
-
-        <div className="mt-6 space-y-1">
-          <BoundaryDialog>
-            <button
-              type="button"
-              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-muted transition-colors hover:bg-[#f0f5fa] hover:text-ink"
-            >
-              <ShieldCheck className="size-4" aria-hidden />
-              {commonCopy.boundaryPanel}
-            </button>
-          </BoundaryDialog>
-        </div>
       </div>
 
     </>
@@ -207,7 +135,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <RouteAnnouncer />
 
       <div className="min-h-screen lg:pl-[272px]">
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] flex-col border-r border-border bg-surface/95 backdrop-blur lg:flex">
+        <aside
+          aria-label="App sidebar"
+          className="fixed inset-y-0 left-0 z-40 hidden w-[272px] flex-col border-r border-border bg-surface/95 backdrop-blur lg:flex"
+        >
           <SidebarContent pathname={pathname} />
         </aside>
 
@@ -255,16 +186,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {appCopy.release}
                 </Badge>
                 <HelpCenter />
-                <BoundaryDialog>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-label="Scientific boundaries"
-                  >
-                    <ShieldCheck aria-hidden />
-                    <span className="hidden sm:inline">Boundaries</span>
-                  </Button>
-                </BoundaryDialog>
               </div>
             </div>
           </header>
@@ -279,7 +200,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <footer className="border-t border-border bg-surface/60">
             <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2 px-4 py-5 text-xs leading-5 text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
               <p>{appCopy.tagline}</p>
-              <p className="text-muted">{commonCopy.footerNote}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p className="text-muted">{commonCopy.footerNote}</p>
+                <a
+                  className="inline-flex items-center gap-1.5 font-semibold text-blue underline-offset-4 hover:underline"
+                  href="/#about"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ShieldCheck className="size-3.5" aria-hidden />
+                  About &amp; scientific boundaries
+                </a>
+              </div>
             </div>
           </footer>
         </div>

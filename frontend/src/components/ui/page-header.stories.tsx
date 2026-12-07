@@ -11,10 +11,9 @@ const meta = {
     layout: "padded",
   },
   args: {
-    eyebrow: "Candidate triage",
-    title: "Compare candidates without ranking truth",
+    title: "Candidate triage",
     description:
-      "Nine label-blind candidate pairs are shown with uncertainty and provenance. The dashboard never labels a pair as a confirmed interaction.",
+      "Compare nine label-blind candidate pairs with conformal uncertainty and curated anchor context.",
     chips: ["9 candidates", "Label-blind", "Uncertainty visible"],
   },
 } satisfies Meta<typeof PageHeader>;

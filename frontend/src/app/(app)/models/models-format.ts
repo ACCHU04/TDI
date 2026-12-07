@@ -1,4 +1,8 @@
-import type { BaselineMetricsData, ModelEvidenceData } from "@/lib/api/client";
+import type {
+  BaselineMetricsData,
+  FusionStatusData,
+  ModelEvidenceData,
+} from "@/lib/api/client";
 
 export type ModelSplit = ModelEvidenceData["splits"][number];
 
@@ -222,6 +226,44 @@ export function modelSplitsToCsv(
       counts.train ?? "",
       counts.calibration ?? "",
       counts.test ?? "",
+    ]
+      .map(csvValue)
+      .join(",");
+  });
+  return [header.join(","), ...body].join("\n");
+}
+
+export function fullSplitSummaryToCsv(status: FusionStatusData): string {
+  const summary = asRecord(status.splits_summary);
+  const order = ["random", "drugcold", "targetcold", "temporal"].filter(
+    (key) => key in summary,
+  );
+  const header = [
+    "split",
+    "label",
+    "test_rows",
+    "accuracy",
+    "balanced_accuracy",
+    "roc_auc",
+    "average_precision",
+    "brier_score",
+    "mondrian_coverage_percent",
+    "empty_set_count",
+  ];
+  const body = order.map((key) => {
+    const row = asRecord(summary[key]);
+    const counts = asRecord(row.sample_counts);
+    return [
+      key,
+      splitLabel(key),
+      numberValue(counts, "test") ?? "",
+      numberValue(row, "accuracy") ?? "",
+      numberValue(row, "balanced_accuracy") ?? "",
+      numberValue(row, "roc_auc") ?? "",
+      numberValue(row, "average_precision") ?? "",
+      numberValue(row, "brier_score") ?? "",
+      numberValue(row, "mondrian_coverage_percent") ?? "",
+      numberValue(row, "empty_set_count") ?? "",
     ]
       .map(csvValue)
       .join(",");

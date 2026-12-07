@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
-  BookOpen,
   Dna,
   Gauge,
   Info,
@@ -56,6 +55,7 @@ import type {
 import { candidateStateLabel, candidateStateTone } from "../candidates/candidates-format";
 
 import {
+  DEFAULT_SCORING_VARIANT,
   candidateDisplayLabel,
   candidateLongLabel,
   conformalOutcome,
@@ -67,6 +67,7 @@ import {
   recordedCandidateAgrees,
   scoreResultLabel,
   scoringInputReady,
+  scoringModelAgreement,
   scoringSplitLabel,
   scoringVariants,
   type Candidate,
@@ -89,32 +90,17 @@ export function ScoringHeader({ available, liveEnabled = true }: { available?: b
 
   return (
     <PageHeader
-      eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       chips={[...copy.chips]}
       actions={
-        <>
-          <Badge tone={available === false ? "red" : "teal"} dot>
-            {available === false
-              ? "Unavailable"
-              : liveEnabled
-                ? "Local scorer"
-                : "Precomputed"}
-          </Badge>
-          <Button variant="secondary" asChild>
-            <Link href="/models">
-              <ShieldCheck aria-hidden />
-              Model evidence
-            </Link>
-          </Button>
-          <Button variant="ghost" asChild>
-            <Link href="/about">
-              <BookOpen aria-hidden />
-              Boundaries
-            </Link>
-          </Button>
-        </>
+        <Badge tone={available === false ? "red" : "teal"} dot>
+          {available === false
+            ? "Unavailable"
+            : liveEnabled
+              ? "Local scorer"
+              : "Precomputed"}
+        </Badge>
       }
     />
   );
@@ -128,7 +114,7 @@ export function ScoringView({
   onRetryMetrics,
   split,
   onSplitChange,
-  variant = "reproduction",
+  variant = DEFAULT_SCORING_VARIANT,
   onVariantChange,
   mode,
   onModeChange,
@@ -184,6 +170,7 @@ export function ScoringView({
   }
 
   const summary = fusionTestSummary(metrics);
+  const provenance = scoringModelAgreement(metrics, status);
   const metricsUnavailable = Boolean(metricsError);
   const ready = scoringInputReady({
     mode,
@@ -201,27 +188,33 @@ export function ScoringView({
         tone="warning"
         title={
           liveEnabled
-            ? "Locally retrained model, not the original research checkpoint"
+            ? variant === "full"
+              ? "Full-dataset local model, not the original research checkpoint"
+              : "5k pilot local model, not the original research checkpoint"
             : "Precomputed review set"
         }
         icon={ShieldAlert}
-        action={
-          <Badge tone="amber" dot>
-            {liveEnabled ? "Live scoring" : "Precomputed"}
-          </Badge>
-        }
       >
         {liveEnabled ? (
           <>
             <p>
-              Scores come from the locally retrained Fusion V1 model identified
-              as <span className="font-mono text-xs">{status.model_id ?? "unknown"}</span>.
-              The original research checkpoints are not in this checkout.
+              Scores, recorded metrics, and this banner use the locally trained
+              Fusion V1 model identified as{" "}
+              <span className="font-mono text-xs">
+                {provenance.modelId ?? "unknown"}
+              </span>
+              . The original research checkpoints are not in this checkout.
+              Treat the output as triage evidence, not a verdict. Check the split
+              and model ID before comparing scores, and treat a wide or empty
+              conformal set as a stop signal for confident claims.
             </p>
-            <p className="mt-1 text-xs">
-              Treat the output as triage evidence, not a verdict, a label, or a
-              clinical recommendation.
-            </p>
+            {!provenance.agrees ? (
+              <p className="mt-1 text-xs font-semibold text-amber">
+                Provenance mismatch: metrics report{" "}
+                {provenance.metricsModelId ?? "unknown"} while the scorer reports{" "}
+                {provenance.statusModelId ?? "unknown"}. Do not compare the two.
+              </p>
+            ) : null}
           </>
         ) : (
           <p>
@@ -331,9 +324,12 @@ export function ScoringView({
         <p className="text-xs leading-5 text-muted">
           Model:{" "}
           <span className="font-mono">
-            {summary.modelId ?? status.model_id ?? "not reported"}
+            {provenance.modelId ?? "not reported"}
           </span>
-          . Coverage is empirical on the pilot sample, not a formal guarantee.
+          .{" "}
+          {variant === "full"
+            ? "Coverage is empirical on the full test split, not a formal guarantee."
+            : "Coverage is empirical on the pilot sample, not a formal guarantee."}
         </p>
       </section>
 
@@ -370,6 +366,7 @@ export function ScoringView({
             onRetry={onScore}
             selectedCandidate={selectedCandidate}
             alpha={status.alpha ?? null}
+            variant={variant}
           />
         </div>
       ) : (
@@ -380,8 +377,6 @@ export function ScoringView({
           onRetryCandidates={onRetryCandidates}
         />
       )}
-
-      <HowToRead />
     </div>
   );
 }
@@ -510,14 +505,12 @@ function ScoringUnavailable({ status }: { status: FusionStatusData }) {
                 </Link>
               </Button>
               <Button variant="ghost" asChild>
-                <Link href="/overview">Back to overview</Link>
+                <Link href="/candidates">Open candidate triage</Link>
               </Button>
             </div>
           </div>
         </div>
       </Card>
-
-      <HowToRead />
     </div>
   );
 }
@@ -525,7 +518,7 @@ function ScoringUnavailable({ status }: { status: FusionStatusData }) {
 function PairFormCard({
   split,
   onSplitChange,
-  variant = "reproduction",
+  variant = DEFAULT_SCORING_VARIANT,
   onVariantChange,
   mode,
   onModeChange,
@@ -812,6 +805,7 @@ function ResultCard({
   onRetry,
   selectedCandidate,
   alpha,
+  variant,
 }: {
   result?: ScoringResult;
   resultLabel?: string;
@@ -820,7 +814,13 @@ function ResultCard({
   onRetry: () => void;
   selectedCandidate?: Candidate;
   alpha: number | null;
+  variant: string;
 }) {
+  const resultVariant = result?.envelope.data.variant ?? variant;
+  const modelDescription =
+    resultVariant === "full"
+      ? "full-dataset locally trained model"
+      : "5k pilot locally retrained model";
   return (
     <Card className="flex min-h-[560px] min-w-0 flex-col overflow-hidden xl:col-span-7">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 px-5 py-4">
@@ -871,8 +871,8 @@ function ResultCard({
         <div className="flex items-start gap-2">
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden />
           <p className="text-[11px] leading-5 text-muted">
-            This is a locally retrained score; the original research
-            12 checkpoint. It is a prioritisation signal, not evidence of
+            This score comes from the {modelDescription}, not the original
+            research checkpoint. It is a prioritisation signal, not evidence of
             activity, efficacy, safety, or causality.{" "}
             <Link
               href="/models"
@@ -1195,50 +1195,6 @@ function DetailRow({
         {value}
       </dd>
     </div>
-  );
-}
-
-function HowToRead() {
-  return (
-    <section className="space-y-3">
-      <SectionHeader
-        title="How to read a score"
-        description="Three checks before a score means anything."
-        icon={<Dna />}
-      />
-      <div className="grid gap-3 md:grid-cols-3">
-        {[
-          {
-            title: "Start with provenance",
-            body: "The score belongs to one split-specific retrained model. Check the split and model ID before comparing it with anything else.",
-            icon: ShieldCheck,
-          },
-          {
-            title: "Then check uncertainty",
-            body: "A conformal set can contain both classes or be empty. Treat a wide or empty set as a stop signal for confident claims.",
-            icon: Info,
-          },
-          {
-            title: "Stop before a decision",
-            body: "The dashboard is triage support. It does not label pairs, adjudicate evidence, or recommend treatment.",
-            icon: ShieldAlert,
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card key={item.title} className="hover-lift p-5">
-              <span className="flex size-9 items-center justify-center rounded-md bg-blue-soft text-blue">
-                <Icon className="size-4" aria-hidden />
-              </span>
-              <h3 className="mt-3 text-base font-semibold">{item.title}</h3>
-              <p className="mt-1.5 text-sm leading-6 text-muted">
-                {item.body}
-              </p>
-            </Card>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 

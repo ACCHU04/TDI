@@ -13,7 +13,12 @@ import pandas as pd
 from pyarrow import parquet as pq
 
 from src import config
-from src.retrieval.chembl_drug_names import load_drug_identity
+from src.retrieval.chembl_drug_names import (
+    USEFUL_SYNONYM_TYPES,
+    load_drug_identity,
+)
+
+DISPLAY_SYNONYM_TYPES = (*USEFUL_SYNONYM_TYPES, "PND")
 
 NETWORK1 = config.PROCESSED / "network1_v1.parquet"
 NETWORK2 = config.PROCESSED / "network2_overall_direct.parquet"
@@ -258,24 +263,61 @@ def aggregate_compounds(edges: pd.DataFrame) -> pd.DataFrame:
     return grouped[columns]
 
 
-def attach_compound_names(frame: pd.DataFrame, max_terms: int = 40) -> pd.DataFrame:
-    """Add ChEMBL preferred names when the local ChEMBL database is available."""
+def attach_compound_names(
+    frame: pd.DataFrame, max_compounds: int = 500
+) -> pd.DataFrame:
+    """Add a readable ChEMBL name to each compound.
+
+    Preference order: preferred name, useful synonym, ChEMBL identifier, then a
+    stable anonymous label containing only the connectivity block. The full
+    InChIKey stays in the ``pik`` column for detail views and citations.
+    """
     if frame.empty:
-        return frame.assign(compound_name=[])
+        return frame.assign(
+            compound_name=[],
+            compound_chembl_id=[],
+            display_name=[],
+        )
     working = frame.copy()
-    piks = working["pik"].astype(str).drop_duplicates().head(max_terms).tolist()
-    names: dict[str, str] = {}
+    piks = (
+        working["pik"]
+        .astype(str)
+        .drop_duplicates()
+        .head(max_compounds)
+        .tolist()
+    )
+    identity_by_pik: dict[str, tuple[str, str]] = {}
     try:
-        identity = load_drug_identity(config.CHEMBL_DB, piks)
-        names = {
-            str(row.pik): str(row.pref_name or "").strip()
-            for row in identity.itertuples(index=False)
-        }
+        identity = load_drug_identity(
+            config.CHEMBL_DB,
+            piks,
+            synonym_types=DISPLAY_SYNONYM_TYPES,
+        )
+        for row in identity.itertuples(index=False):
+            terms = row.search_terms if isinstance(row.search_terms, list) else []
+            name = next(
+                (str(term).strip() for term in terms if str(term).strip()),
+                "",
+            )
+            identity_by_pik[str(row.pik)] = (
+                name,
+                str(row.chembl_id or "").strip(),
+            )
     except Exception:
-        names = {}
-    working["compound_name"] = working["pik"].map(names).fillna("")
+        identity_by_pik = {}
+
+    working["compound_name"] = working["pik"].map(
+        lambda pik: identity_by_pik.get(str(pik), ("", ""))[0]
+    )
+    working["compound_chembl_id"] = working["pik"].map(
+        lambda pik: identity_by_pik.get(str(pik), ("", ""))[1]
+    )
     working["display_name"] = working.apply(
-        lambda row: row["compound_name"] or f"{str(row['pik'])[:14]}...",
+        lambda row: (
+            row["compound_name"]
+            or row["compound_chembl_id"]
+            or f"Compound {str(row['pik']).split('-')[0]}"
+        ),
         axis=1,
     )
     return working

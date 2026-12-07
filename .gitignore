@@ -3,6 +3,10 @@
 __pycache__/
 *.pyc
 
+# local Azure Container Apps image staging
+.aca-context/
+app-with-probes.json
+
 # data — never commit raw pulls, they're multi-GB and not yours to redistribute
 data/raw/*
 data/interim/*
@@ -50,6 +54,10 @@ outputs/fusion_v1_reproduction/
 # Local full-dataset Fusion V1 artifacts and embedding cache
 models/fusion_v1_full/
 outputs/fusion_v1_full/
+models/fusion_v1_full_seeds/
+outputs/fusion_v1_full_seeds/
+models/fusion_v1_pilot_seeds/
+outputs/fusion_v1_pilot_seeds/
 
 # Locally rendered completion-plan PDF supplied outside the source tree
 docs/plans/final_completion_plan.pdf

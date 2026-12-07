@@ -111,41 +111,56 @@ def _validate_unique_sequences(sequences: pd.DataFrame) -> tuple[dict[str, str],
 def load_pairs(
     seed: int,
     caps: dict[str, int] | None = None,
+    prevalidated_piks: set[str] | None = None,
+    prevalidated_accs: set[str] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, str], dict[str, str]]:
     """Join measured pairs to SMILES/sequences and sample or keep full partitions."""
     active_caps = caps if caps is not None else SAMPLE_CAPS
     required = ["pik", "accession", "label", *SPLIT_COLUMNS.values()]
     network = pd.read_parquet(NETWORK1, columns=required)
 
-    compounds = pd.read_parquet(
-        COMPOUNDS, columns=["parent_inchikey", "parent_smiles"]
-    ).drop_duplicates("parent_inchikey")
-    compounds = compounds.loc[
-        compounds["parent_inchikey"].isin(network["pik"]) & compounds["parent_smiles"].notna()
-    ]
-    smiles_by_key, bad_compounds = _canonicalize_unique(compounds)
-    if bad_compounds:
-        print(f"Excluded {len(bad_compounds):,} compounds with invalid SMILES.")
+    if prevalidated_piks is not None and prevalidated_accs is not None:
+        smiles_by_key = {}
+        sequence_by_key = {}
+        before = len(network)
+        valid_mask = (
+            network["pik"].astype(str).isin(prevalidated_piks)
+            & network["accession"].astype(str).isin(prevalidated_accs)
+        )
+        network = network.loc[valid_mask].copy()
+        dropped = before - len(network)
+        if dropped:
+            print(f"Dropped {dropped:,} rows not present in prevalidated embedding cache.")
+    else:
+        compounds = pd.read_parquet(
+            COMPOUNDS, columns=["parent_inchikey", "parent_smiles"]
+        ).drop_duplicates("parent_inchikey")
+        compounds = compounds.loc[
+            compounds["parent_inchikey"].isin(network["pik"]) & compounds["parent_smiles"].notna()
+        ]
+        smiles_by_key, bad_compounds = _canonicalize_unique(compounds)
+        if bad_compounds:
+            print(f"Excluded {len(bad_compounds):,} compounds with invalid SMILES.")
 
-    sequences = pd.read_parquet(SEQUENCES, columns=["accession", "sequence"]).drop_duplicates(
-        "accession"
-    )
-    sequences = sequences.loc[
-        sequences["accession"].isin(network["accession"]) & sequences["sequence"].notna()
-    ]
-    sequence_by_key, bad_proteins = _validate_unique_sequences(sequences)
-    if bad_proteins:
-        print(f"Excluded {len(bad_proteins):,} proteins with invalid sequences.")
+        sequences = pd.read_parquet(SEQUENCES, columns=["accession", "sequence"]).drop_duplicates(
+            "accession"
+        )
+        sequences = sequences.loc[
+            sequences["accession"].isin(network["accession"]) & sequences["sequence"].notna()
+        ]
+        sequence_by_key, bad_proteins = _validate_unique_sequences(sequences)
+        if bad_proteins:
+            print(f"Excluded {len(bad_proteins):,} proteins with invalid sequences.")
 
-    before = len(network)
-    valid_mask = (
-        network["pik"].astype(str).isin(smiles_by_key)
-        & network["accession"].astype(str).isin(sequence_by_key)
-    )
-    network = network.loc[valid_mask].copy()
-    dropped = before - len(network)
-    if dropped:
-        print(f"Dropped {dropped:,} rows without valid SMILES or sequence.")
+        before = len(network)
+        valid_mask = (
+            network["pik"].astype(str).isin(smiles_by_key)
+            & network["accession"].astype(str).isin(sequence_by_key)
+        )
+        network = network.loc[valid_mask].copy()
+        dropped = before - len(network)
+        if dropped:
+            print(f"Dropped {dropped:,} rows without valid SMILES or sequence.")
 
     frames = []
     for split, column in SPLIT_COLUMNS.items():
@@ -163,10 +178,12 @@ def load_pairs(
 
     pairs = pd.concat(frames, ignore_index=True)
     pairs["label_int"] = pairs["label"].map(LABEL_TO_INT).astype(np.int8)
-    used_piks = set(pairs["pik"].astype(str).unique())
-    used_accs = set(pairs["accession"].astype(str).unique())
-    smiles_by_key = {k: v for k, v in smiles_by_key.items() if k in used_piks}
-    sequence_by_key = {k: v for k, v in sequence_by_key.items() if k in used_accs}
+    if smiles_by_key:
+        used_piks = set(pairs["pik"].astype(str).unique())
+        smiles_by_key = {k: v for k, v in smiles_by_key.items() if k in used_piks}
+    if sequence_by_key:
+        used_accs = set(pairs["accession"].astype(str).unique())
+        sequence_by_key = {k: v for k, v in sequence_by_key.items() if k in used_accs}
     return pairs, smiles_by_key, sequence_by_key
 
 
@@ -669,8 +686,14 @@ def run(args: argparse.Namespace) -> dict:
         "test": args.test_cap,
     }
     pairs_path = args.cache_dir / "sampled_pairs.parquet"
-    compound_cache = args.cache_dir / "compound_embeddings.npz"
-    protein_cache = args.cache_dir / "protein_embeddings.npz"
+    emb_dir = args.embedding_dir or args.cache_dir
+    compound_cache = emb_dir / "compound_embeddings.npz"
+    protein_cache = emb_dir / "protein_embeddings.npz"
+
+    compound_index: dict[str, int] | None = None
+    compound_vectors: np.ndarray | None = None
+    protein_index: dict[str, int] | None = None
+    protein_vectors: np.ndarray | None = None
 
     if (
         args.reuse_pairs
@@ -681,6 +704,25 @@ def run(args: argparse.Namespace) -> dict:
     ):
         print(f"Reusing cached pairs from {pairs_path}")
         pairs = pd.read_parquet(pairs_path)
+        encoder = fv.FusionV1Encoder()
+        print(f"Encoder device: {encoder.device}")
+    elif (
+        args.embedding_dir is not None
+        and compound_cache.exists()
+        and protein_cache.exists()
+        and not args.force_embeddings
+    ):
+        print(f"Loading precomputed embedding index from {emb_dir}")
+        compound_index, compound_vectors = _load_npz_arrays(compound_cache)
+        protein_index, protein_vectors = _load_npz_arrays(protein_cache)
+        pairs, _, _ = load_pairs(
+            args.seed,
+            caps=caps,
+            prevalidated_piks=set(compound_index.keys()),
+            prevalidated_accs=set(protein_index.keys()),
+        )
+        pairs.to_parquet(pairs_path, index=False)
+        print(f"Saved pairs table: {pairs_path} ({len(pairs):,} rows)")
         encoder = fv.FusionV1Encoder()
         print(f"Encoder device: {encoder.device}")
     else:
@@ -694,7 +736,7 @@ def run(args: argparse.Namespace) -> dict:
             protein_keys=protein_keys,
             smiles_by_key=smiles_by_key,
             sequence_by_key=sequence_by_key,
-            cache_dir=args.cache_dir,
+            cache_dir=emb_dir,
             force=args.force_embeddings,
             seed_cache_dir=args.seed_cache_dir,
             compound_batch_size=args.compound_batch_size,
@@ -703,8 +745,10 @@ def run(args: argparse.Namespace) -> dict:
         del compound_map, protein_map
         gc.collect()
 
-    compound_index, compound_vectors = _load_npz_arrays(compound_cache)
-    protein_index, protein_vectors = _load_npz_arrays(protein_cache)
+    if compound_index is None or compound_vectors is None:
+        compound_index, compound_vectors = _load_npz_arrays(compound_cache)
+    if protein_index is None or protein_vectors is None:
+        protein_index, protein_vectors = _load_npz_arrays(protein_cache)
     torch = fv._require_torch()
     device = encoder.device
     compound_tensor = torch.from_numpy(compound_vectors).to(device)
@@ -714,7 +758,11 @@ def run(args: argparse.Namespace) -> dict:
     artifact_dir.mkdir(parents=True, exist_ok=True)
     is_full = all(v <= 0 for v in caps.values())
     model_prefix = "fusion-v1-full" if is_full else "fusion-v1-reproduction"
-    model_id = f"{model_prefix}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+    model_id = (
+        args.model_id.strip()
+        if getattr(args, "model_id", None)
+        else f"{model_prefix}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+    )
     summary: dict[str, dict] = {}
 
     for split in fv.SPLITS:
@@ -884,9 +932,10 @@ def run(args: argparse.Namespace) -> dict:
     (artifact_dir / "manifest.json").write_text(
         json.dumps(_jsonable(manifest), indent=2), encoding="utf-8"
     )
-    (args.cache_dir / "training_summary.json").write_text(
-        json.dumps(_jsonable(manifest), indent=2), encoding="utf-8"
-    )
+    if not getattr(args, "skip_cache_summary", False):
+        (args.cache_dir / "training_summary.json").write_text(
+            json.dumps(_jsonable(manifest), indent=2), encoding="utf-8"
+        )
     print(f"\nArtifacts: {artifact_dir}")
     print(f"Manifest: {artifact_dir / 'manifest.json'}")
     return manifest
@@ -896,7 +945,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact-dir", type=Path, default=fv.ARTIFACT_DIR)
     parser.add_argument("--cache-dir", type=Path, default=fv.CACHE_DIR)
+    parser.add_argument("--embedding-dir", type=Path, default=None)
     parser.add_argument("--seed-cache-dir", type=Path, default=None)
+    parser.add_argument("--model-id", type=str, default=None)
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--train-cap", type=int, default=SAMPLE_CAPS["train"])
     parser.add_argument("--calib-cap", type=int, default=SAMPLE_CAPS["calib"])
@@ -905,6 +956,7 @@ def main() -> None:
     parser.add_argument("--protein-batch-size", type=int, default=8)
     parser.add_argument("--train-batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument("--reuse-pairs", action="store_true")
+    parser.add_argument("--skip-cache-summary", action="store_true")
     parser.add_argument("--force-embeddings", action="store_true")
     args = parser.parse_args()
     run(args)

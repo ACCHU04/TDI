@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
   Download,
   FlaskConical,
   GitBranch,
@@ -42,6 +41,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { contextHelp, emptyStates, pageCopy } from "@/content/copy";
+import { publicText } from "@/content/public-labels";
 import type { ApiMeta, CandidateListData } from "@/lib/api/client";
 import { setLabels } from "@/lib/router-policy";
 
@@ -73,26 +73,9 @@ export function CandidatesHeader() {
 
   return (
     <PageHeader
-      eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       chips={[...copy.chips]}
-      actions={
-        <>
-          <Button variant="secondary" asChild>
-            <Link href="/router">
-              Routing policy
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-          <Button variant="ghost" asChild>
-            <Link href="/about">
-              <BookOpen aria-hidden />
-              Glossary
-            </Link>
-          </Button>
-        </>
-      }
     />
   );
 }
@@ -177,9 +160,8 @@ export function CandidatesView({
       <CandidatesHeader />
 
       <p className="rounded-md border border-border bg-surface px-4 py-3 text-sm leading-6 text-muted">
-        This is a label-blind review set: the observed DTI label and retrieved
-        text are not shown. Candidate pairs are presented with uncertainty and
-        provenance for human triage.
+        Label-blind review set: observed DTI labels and retrieved text are
+        hidden. Uncertainty and provenance remain visible for human triage.
       </p>
 
       <section aria-labelledby="candidate-metrics-title" className="space-y-3">
@@ -229,7 +211,6 @@ export function CandidatesView({
               </p>
               <p className="mt-0.5 text-xs leading-5 text-muted">
                 Filters change the map, table, and selected detail together.
-                They do not change the candidate artifact or its state counts.
               </p>
             </div>
             <Badge tone={hasFilters ? "amber" : "neutral"} size="sm" dot>
@@ -377,45 +358,6 @@ export function CandidatesView({
       </div>
 
       <CandidateNotes notes={data.notes ?? []} />
-
-      <section className="space-y-3">
-        <SectionHeader
-          title="How to read this page"
-          description="These are review aids. The page does not label an interaction, rank truth, or recommend a clinical action."
-        />
-        <div className="grid gap-3 md:grid-cols-3">
-          {[
-            {
-              icon: ShieldCheck,
-              title: "Uncertainty first",
-              body: "The conformal state says how confident the calibration is. ACTIVE only, uncertain, and INACTIVE only are distinct review situations.",
-            },
-            {
-              icon: BookOpen,
-              title: "Anchor is curated",
-              body: "The anchor score comes from the curated protein-disease link. It is not a predicted disease association and it is not evidence that the drug treats the disease.",
-            },
-            {
-              icon: GitBranch,
-              title: "Policy is deterministic",
-              body: "The router maps the conformal set and anchor tier to a reproducible evidence path. There is no learned policy and no LLM decision.",
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card key={item.title} className="hover-lift p-5">
-                <span className="flex size-9 items-center justify-center rounded-md bg-blue-soft text-blue">
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <h3 className="mt-3 text-base font-semibold">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-muted">
-                  {item.body}
-                </p>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 }
@@ -843,7 +785,7 @@ function CandidateNotes({ notes }: { notes: string[] }) {
     <Card className="overflow-hidden">
       <div className="flex items-center gap-2 border-b border-border/80 px-5 py-4">
         <ShieldCheck className="size-4 text-purple" aria-hidden />
-        <h2 className="text-base font-semibold">Boundaries and notes</h2>
+        <h2 className="text-base font-semibold">Evidence notes</h2>
       </div>
       <ul className="grid gap-3 p-5 text-sm leading-6 text-muted md:grid-cols-2">
         {notes.map((note) => (
@@ -852,7 +794,7 @@ function CandidateNotes({ notes }: { notes: string[] }) {
               aria-hidden
               className="mt-2 size-1.5 shrink-0 rounded-full bg-purple"
             />
-            <span>{note}</span>
+            <span>{publicText(note)}</span>
           </li>
         ))}
       </ul>

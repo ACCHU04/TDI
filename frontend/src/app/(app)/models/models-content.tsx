@@ -61,6 +61,9 @@ export function ModelsContent() {
       fusionStatusPending={statusQuery.isPending}
       fusionStatusError={statusQuery.error}
       onRetryFusionStatus={() => statusQuery.refetch()}
+      fullFusionStatusPending={fullStatusQuery.isPending}
+      fullFusionStatusError={fullStatusQuery.error}
+      onRetryFullFusionStatus={() => fullStatusQuery.refetch()}
       selectedSplit={selectedSplit}
       onSelectedSplitChange={setSelectedSplit}
       baseline={baselineQuery.data?.data}

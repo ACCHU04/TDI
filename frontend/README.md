@@ -5,12 +5,14 @@ research dashboard.
 
 This folder contains **Milestone 0: design foundation**, the **Milestone 1
 local API foundation**, the **Milestone 2 typed client**, the complete
-**Milestone 3 page wiring** and the **Milestone 4 guided experience** in the repo
-root (`api/`). The design tokens, copy deck, component primitives, Storybook
-gallery, generated OpenAPI types, TanStack Query client and all seven live
-research pages are in place: Overview, Disease explorer, Candidates, Router,
-Model evidence, Fusion V1 Scoring and About. A non-gating first-visit tour,
-searchable glossary drawer and contextual help sit over the same pages.
+**Milestone 3 page wiring**, the **Milestone 4 guided experience** and the
+post-M6 website split (`D-029`) in the repo root (`api/`). The design tokens,
+copy deck, component primitives, Storybook gallery, generated OpenAPI types and
+TanStack Query client are in place. The showcase is the front door at `/`; the
+working prototype is the five result views: Disease explorer, Candidates,
+Router, Model evidence and Fusion V1 Scoring. A non-gating first-visit tour,
+searchable glossary drawer and contextual help sit over the result views. The
+website owns Overview, About, System, Evidence, Prototype and Boundaries.
 
 ## Commands
 
@@ -24,6 +26,8 @@ npm run typecheck
 npm run lint
 npm run test
 npm run types:api       # regenerate with the local API running
+npm run check:public-text  # rendered-text leakage check; needs API + production build
+npm run verify          # typecheck + lint + tests + public-text check
 ```
 
 ## Local API
@@ -39,57 +43,63 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements-api.txt
 Or use `scripts\dev\start_api.ps1`. API docs: `http://127.0.0.1:8000/docs`.
 The typed client defaults to `http://127.0.0.1:8000`; override it with
 `NEXT_PUBLIC_API_BASE_URL`. Regenerate `src/lib/api/schema.ts` with
-`npm run types:api` while the API is running. Overview, the Disease explorer,
-Candidates, Router, Model evidence, Fusion V1 Scoring and About are live.
+`npm run types:api` while the API is running. The five result views are live:
+the Disease explorer, Candidates, Router, Model evidence and Fusion V1 Scoring.
+Overview is available from the API for compatibility but is no longer an app page.
 
 ## Routes
 
 | Route        | Purpose                                      |
 | ------------ | -------------------------------------------- |
-| `/overview`  | Live release overview, split metrics and review path |
-| `/disease`   | Live single-disease evidence explorer       |
-| `/candidates`| Live label-blind candidate triage          |
-| `/router`    | Live deterministic evidence router          |
-| `/models`    | Live pilot model evidence by split           |
-| `/scoring`   | Live local Fusion V1 pair scoring (5k pilot or full dataset) |
-| `/about`     | Live provenance, boundaries, glossary        |
-| `/design`    | In-app design system and wireframe gallery   |
-
-`/` redirects to `/overview`.
+| `/`          | Showcase website: Overview, About, System, Evidence, Prototype and Boundaries |
+| `/showcase`  | Alias for the same showcase                  |
+| `/disease`   | Live single-disease evidence explorer        |
+| `/candidates`| Live label-blind candidate triage (default entry) |
+| `/router`    | Live deterministic evidence router           |
+| `/models`    | Live full-dataset model evidence, with pilot and original checkpoint context |
+| `/scoring`   | Live local Fusion V1 pair scoring (full dataset default, pilot optional) |
+| `/overview`  | Redirects to `/#overview` on the website     |
+| `/about`     | Redirects to `/#about` on the website        |
+| `/design`    | Removed; returns `404`. Component coverage is in Storybook. |
 
 ## Structure
 
 ```text
+public/
+  showcase/             # Static website served at / and /showcase
+    index.html          # Overview, About, System, Evidence, Prototype, Boundaries
+    styles.css
+    scene.js
 src/
   app/
     (app)/              # Shared AppShell routes
-      overview/         # Live overview, chart, tables, fixtures, stories
-      disease/          # Live search/detail, graph, tables, fixtures, stories
-      candidates/       # Live candidate map, table, detail, fixtures, stories
-      router/           # Live policy matrix, simulator, routes, fixtures, stories
-      models/           # Live evidence, baseline tabs, replica status, stories
-      scoring/          # Live local Fusion V1 pair scoring, result, stories
-      about/            # Live release status, provenance, boundaries, glossary
-    globals.css         # Tailwind theme + design tokens
-    layout.tsx          # Inter font, metadata, toaster
+      disease/           # Live search/detail, graph, tables, fixtures, stories
+      candidates/        # Live candidate map, table, detail, fixtures, stories
+      router/            # Live policy matrix, simulator, routes, fixtures, stories
+      models/            # Live evidence, baseline tabs, replica status, stories
+      scoring/           # Live local Fusion V1 pair scoring, result, stories
+      overview/          # Legacy redirect to /#overview
+      about/             # Legacy redirect to /#about
+    globals.css          # Tailwind theme + design tokens
+    layout.tsx           # Inter font, metadata, toaster
   components/
-    ui/                 # Button, card, badge, inputs, tabs, alerts, etc.
-    api-states.tsx      # Shared loading, error and boundary states
-    app-shell.tsx       # Sidebar, topbar, guide, mobile sheet, boundaries
-    guided-tour.tsx     # Non-modal first-visit tour and local persistence
+    ui/                  # Button, card, badge, inputs, tabs, alerts, etc.
+    api-states.tsx       # Shared loading, error and boundary states
+    app-shell.tsx        # Five-view sidebar, topbar, guide, mobile sheet, footer link
+    guided-tour.tsx      # Non-modal first-visit tour and local persistence
     guided-tour-state.ts # Pure tour state/read/resume helpers
-    help-center.tsx     # Guide drawer, glossary search and shortcuts
-    help-tip.tsx        # Inline contextual glossary tooltip
-    route-announcer.tsx # Polite route-change announcements
-    wireframe.tsx       # Labelled chart/table/graph placeholders
+    help-center.tsx      # Guide drawer, glossary search and shortcuts
+    help-tip.tsx         # Inline contextual glossary tooltip
+    route-announcer.tsx  # Polite route-change announcements
+    wireframe.tsx        # Labelled chart/table/graph placeholders
     router-simulator.tsx
-  content/copy.ts       # Copy deck, glossary, boundaries, page copy
+  content/copy.ts        # Copy deck, five-view navigation, glossary, page copy
   lib/
-    api/                # Generated OpenAPI types, client, query hooks
-    design-tokens.ts    # Palette, type scale, motion tokens
-    router-policy.ts    # Pure deterministic router policy
+    api/                 # Generated OpenAPI types, client, query hooks
+    design-tokens.ts     # Palette, type scale, motion tokens
+    router-policy.ts     # Pure deterministic router policy
     use-prefers-reduced-motion.ts
-  stories/              # Foundations stories
+  stories/               # Foundations stories
 ```
 
 ## Design rules
@@ -106,9 +116,11 @@ src/
 
 ## Scientific boundaries
 
-The UI never labels or adjudicates a pair, never turns a prediction into a
-measurement, and never opens sealed cases. Pilot results are not clinical
-validation. Human annotation remains pending.
+The website owns the detailed scientific rules at `/#boundaries`. The result
+views keep their own evidence notes, and the app footer links back to the website
+with one research-use disclaimer. The UI never labels or adjudicates a pair,
+never turns a prediction into a measurement, and never opens sealed cases. Pilot
+results are not clinical validation. Human annotation remains pending.
 
 ## Next milestones
 
@@ -116,8 +128,8 @@ validation. Human annotation remains pending.
    candidates.
 2. M2 typed API client and TanStack Query wiring: done, including router, model
    evidence, baseline, fusion metrics and fusion scoring endpoints.
-3. M3 page wiring: complete. Overview, the Disease explorer, Candidates, Router,
-   Model evidence, Fusion V1 Scoring and About are live.
+3. M3 page wiring: complete for the five result views: Disease explorer,
+   Candidates, Router, Model evidence and Fusion V1 Scoring.
 4. M4 guided experience: complete. First-visit tour with skip/resume and keyboard
    controls, searchable glossary drawer, contextual help and route announcements.
 5. Visual regression, axe, Lighthouse, keyboard-only journey review and final QA
@@ -126,3 +138,14 @@ validation. Human annotation remains pending.
    all accessibility/best-practices/SEO scores are `1`. Mobile performance is
    `0.81` and remains below the `0.90` target. The M6 cutover is complete;
    Streamlit has been removed.
+6. Post-M6 split (`D-029`): complete. The showcase is the front door at `/`; the
+   prototype is the five result views. Overview, About and the global boundaries
+   dialog are no longer part of the prototype. Week 12 screenshots were refreshed
+   for the split, with the old seven-page Overview/About images archived.
+7. Public reporting hardening (`D-030`, `D-031`): complete. The full-dataset
+   Fusion V1 model is the default on `/models` and `/scoring`; the pilot and
+   original research checkpoint remain as context. Compound labels are readable,
+   chart marks are deterministic in headless rendering, `/design` returns `404`,
+   and `npm run check:public-text` fails on visible internal week or milestone
+   labels. AI-assisted dashboard code is disclosed in `D-031` and the entrypoint
+   headers.

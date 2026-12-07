@@ -86,7 +86,6 @@ export function OverviewHeader() {
 
   return (
     <PageHeader
-      eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       chips={[...copy.chips]}

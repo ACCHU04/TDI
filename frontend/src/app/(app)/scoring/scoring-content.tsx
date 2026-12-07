@@ -17,6 +17,7 @@ import type {
 } from "@/lib/api/client";
 
 import {
+  DEFAULT_SCORING_VARIANT,
   isFusionSplit,
   isFusionVariant,
   scoringKey,
@@ -37,7 +38,8 @@ type ResultRecord = {
 };
 
 export function ScoringContent() {
-  const [variant, setVariant] = useState<FusionVariant>("reproduction");
+  const [variant, setVariant] =
+    useState<FusionVariant>(DEFAULT_SCORING_VARIANT);
   const [selectedSplit, setSelectedSplit] = useState<FusionSplit>(DEFAULT_SPLIT);
   const [mode, setMode] = useState<ScoringMode>("candidate");
   const [candidateId, setCandidateId] = useState<string | undefined>();

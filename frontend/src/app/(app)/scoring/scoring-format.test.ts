@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  fullScoringMetricsFixture,
+  fullScoringStatusFixture,
   scoringMetricsFixture,
   candidateListFixture,
   scoringStatusFixture,
 } from "./scoring-fixtures";
 import {
+  DEFAULT_SCORING_VARIANT,
   candidateConformalSet,
   candidateLongLabel,
   conformalOutcome,
@@ -17,6 +20,7 @@ import {
   recordedCandidateAgrees,
   scoringInputReady,
   scoringKey,
+  scoringModelAgreement,
   scoringSplitLabel,
 } from "./scoring-format";
 
@@ -44,6 +48,12 @@ describe("fusion scoring formatting", () => {
       candidateId: "candidate-1",
       variant: "full",
     });
+    const pilotVariant = scoringKey({
+      mode: "candidate",
+      split: "random",
+      candidateId: "candidate-1",
+      variant: "reproduction",
+    });
     const custom = scoringKey({
       mode: "custom",
       split: "random",
@@ -59,7 +69,8 @@ describe("fusion scoring formatting", () => {
 
     expect(candidate).toBe(sameCandidate);
     expect(candidate).not.toBe(otherSplit);
-    expect(candidate).not.toBe(fullVariant);
+    expect(candidate).toBe(fullVariant);
+    expect(candidate).not.toBe(pilotVariant);
     expect(candidate).not.toBe(custom);
     expect(custom).toBe(sameCustom);
   });
@@ -136,6 +147,24 @@ describe("fusion scoring formatting", () => {
     expect(recordedCandidateAgrees("ACTIVE_ONLY", "INACTIVE")).toBe(false);
     expect(recordedCandidateAgrees("UNCERTAIN", "INACTIVE|ACTIVE")).toBe(true);
     expect(recordedCandidateAgrees("UNCERTAIN", "ACTIVE")).toBe(false);
+  });
+
+  it("defaults to the full dataset and keeps scorer and metrics provenance aligned", () => {
+    expect(DEFAULT_SCORING_VARIANT).toBe("full");
+
+    const provenance = scoringModelAgreement(
+      fullScoringMetricsFixture,
+      fullScoringStatusFixture,
+    );
+    expect(provenance.modelId).toBe("fusion-v1-full-20261204T184537Z");
+    expect(provenance.metricsModelId).toBe(provenance.statusModelId);
+    expect(provenance.agrees).toBe(true);
+
+    const mismatched = scoringModelAgreement(fullScoringMetricsFixture, {
+      ...fullScoringStatusFixture,
+      model_id: "fusion-v1-reproduction-20261204T083233Z",
+    });
+    expect(mismatched.agrees).toBe(false);
   });
 
   it("reads local test metrics and conformal diagnostics", () => {

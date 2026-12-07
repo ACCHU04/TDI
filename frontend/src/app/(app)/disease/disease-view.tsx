@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
 import {
-  ArrowRight,
-  BookOpen,
+  Check,
   Database,
+  Dna,
   FileText,
   FlaskConical,
+  History,
   Network,
   Search,
   ShieldCheck,
@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pageCopy } from "@/content/copy";
+import { publicText } from "@/content/public-labels";
 import type {
   ApiMeta,
   DiseaseDetailData,
@@ -61,12 +62,6 @@ import {
   formatScore,
 } from "./disease-format";
 
-const exampleSearches = [
-  "bilateral breast cancer",
-  "EFO_0022984",
-  "pheochromocytoma/paraganglioma syndrome 4",
-];
-
 const graphLegend = [
   { label: "Disease", swatch: "bg-ink", shape: "rounded-sm" },
   { label: "Curated protein", swatch: "bg-blue", shape: "rounded-full" },
@@ -81,26 +76,9 @@ export function DiseaseHeader() {
 
   return (
     <PageHeader
-      eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       chips={[...copy.chips]}
-      actions={
-        <>
-          <Button variant="secondary" asChild>
-            <Link href="/router">
-              Routing policy
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-          <Button variant="ghost" asChild>
-            <Link href="/about">
-              <BookOpen aria-hidden />
-              Glossary
-            </Link>
-          </Button>
-        </>
-      }
     />
   );
 }
@@ -114,11 +92,13 @@ export function DiseaseView({
   isSearching = false,
   isDetailFetching = false,
   searchError,
+  recentSearches = [],
   proteinLimit,
   compoundLimit,
   onQueryChange,
   onSearch,
   onSelectDisease,
+  onClearHistory,
   onRetrySearch,
   onProteinLimitChange,
   onCompoundLimitChange,
@@ -131,11 +111,13 @@ export function DiseaseView({
   isSearching?: boolean;
   isDetailFetching?: boolean;
   searchError?: unknown;
+  recentSearches?: string[];
   proteinLimit: number;
   compoundLimit: number;
   onQueryChange: (value: string) => void;
   onSearch: (value: string) => void;
   onSelectDisease: (diseaseId: string) => void;
+  onClearHistory?: () => void;
   onRetrySearch: () => void;
   onProteinLimitChange: (value: number) => void;
   onCompoundLimitChange: (value: number) => void;
@@ -149,9 +131,11 @@ export function DiseaseView({
         selectedId={selectedId}
         isSearching={isSearching}
         error={searchError}
+        recentSearches={recentSearches}
         onQueryChange={onQueryChange}
         onSearch={onSearch}
         onSelectDisease={onSelectDisease}
+        onClearHistory={onClearHistory}
         onRetry={onRetrySearch}
       />
       <DiseaseDetail
@@ -173,9 +157,11 @@ export function DiseaseSearchPanel({
   selectedId,
   isSearching = false,
   error,
+  recentSearches = [],
   onQueryChange,
   onSearch,
   onSelectDisease,
+  onClearHistory,
   onRetry,
 }: {
   query: string;
@@ -183,9 +169,11 @@ export function DiseaseSearchPanel({
   selectedId?: string;
   isSearching?: boolean;
   error?: unknown;
+  recentSearches?: string[];
   onQueryChange: (value: string) => void;
   onSearch: (value: string) => void;
   onSelectDisease: (diseaseId: string) => void;
+  onClearHistory?: () => void;
   onRetry: () => void;
 }) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -196,25 +184,17 @@ export function DiseaseSearchPanel({
   return (
     <Card className="overflow-hidden">
       <div className="border-b border-border/80 px-5 py-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-ink">
-              Search the disease index
-            </p>
-            <p className="mt-0.5 text-xs leading-5 text-muted">
-              Search by disease name, Open Targets identifier, or code. Results
-              come from the local disease metadata.
-            </p>
-          </div>
-          <Badge tone={isSearching ? "blue" : "teal"} size="sm" dot>
-            {isSearching ? "Searching" : "Local index"}
-          </Badge>
-        </div>
+        <h2 className="text-base font-semibold text-ink">Find a disease</h2>
+        <p className="mt-0.5 text-xs leading-5 text-muted">
+          Search by name, Open Targets ID, or disease code.
+        </p>
       </div>
 
       <div className="space-y-4 p-5">
-        <form onSubmit={handleSubmit} className="space-y-2">
-          <Label htmlFor="disease-search">Find a disease</Label>
+        <form onSubmit={handleSubmit}>
+          <Label htmlFor="disease-search" className="sr-only">
+            Disease name or identifier
+          </Label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative min-w-0 flex-1">
               <Search
@@ -225,7 +205,7 @@ export function DiseaseSearchPanel({
                 id="disease-search"
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
-                placeholder="e.g. bilateral breast cancer, EFO_0022984, MONDO_0007273"
+                placeholder="Disease name or identifier"
                 className="pl-9"
                 autoComplete="off"
               />
@@ -235,26 +215,39 @@ export function DiseaseSearchPanel({
               Search
             </Button>
           </div>
-          <p className="text-xs leading-5 text-muted">
-            The search is case-insensitive and covers the disease name, ID, and
-            code.
-          </p>
         </form>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-muted">Examples:</span>
-          {exampleSearches.map((example) => (
-            <Button
-              key={example}
-              type="button"
-              variant="quiet"
-              size="sm"
-              onClick={() => onSearch(example)}
-            >
-              {example}
-            </Button>
-          ))}
-        </div>
+        {recentSearches.length ? (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
+              <History className="size-3.5" aria-hidden />
+              Recent
+            </span>
+            {recentSearches.map((item) => (
+              <Button
+                key={item}
+                type="button"
+                variant="quiet"
+                size="sm"
+                className="max-w-full"
+                title={item}
+                onClick={() => onSearch(item)}
+              >
+                <span className="truncate">{item}</span>
+              </Button>
+            ))}
+            {onClearHistory ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onClearHistory}
+              >
+                Clear
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
 
         {error ? (
           <ApiErrorState error={error} onRetry={onRetry} />
@@ -265,23 +258,17 @@ export function DiseaseSearchPanel({
           </div>
         ) : search && search.items.length > 0 ? (
           <div className="space-y-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-xs font-medium text-muted">
-                {search.count === search.total
-                  ? `${formatCount(search.total)} matching diseases`
-                  : `Showing ${formatCount(search.count)} of ${formatCount(
-                      search.total,
-                    )} matching diseases`}
-              </p>
-              <p className="text-xs text-muted">
-                Selected:{" "}
-                <span className="font-semibold text-ink">
-                  {search.items.find((item) => item.disease_id === selectedId)
-                    ?.name ?? "first match"}
-                </span>
-              </p>
-            </div>
-            <ul className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+            <p
+              aria-live="polite"
+              className="text-xs font-medium text-muted"
+            >
+              {search.count === search.total
+                ? `${formatCount(search.total)} matching diseases`
+                : `Showing ${formatCount(search.count)} of ${formatCount(
+                    search.total,
+                  )} matching diseases`}
+            </p>
+            <ul className="max-h-80 space-y-2 overflow-y-auto pr-1">
               {search.items.map((item) => {
                 const selected = item.disease_id === selectedId;
                 return (
@@ -290,24 +277,42 @@ export function DiseaseSearchPanel({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => onSelectDisease(item.disease_id)}
-                      className={`w-full rounded-md border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue focus-visible:ring-offset-2 ${
+                      className={`flex w-full items-start gap-3 rounded-lg border border-l-4 px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue focus-visible:ring-offset-2 ${
                         selected
-                          ? "border-blue/40 bg-blue-soft"
-                          : "border-border bg-surface hover:bg-[#f8fbfd]"
+                          ? "border-blue/40 border-l-blue bg-blue-soft/80"
+                          : "border-border border-l-blue/30 bg-surface hover:border-blue/30 hover:bg-[#f8fbfd]"
                       }`}
                     >
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-ink">
-                          {item.name}
-                        </span>
-                        <Badge tone="neutral" size="sm">
-                          {item.disease_id}
-                        </Badge>
+                      <span
+                        aria-hidden
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
+                          selected
+                            ? "bg-blue text-white"
+                            : "bg-blue-soft text-blue"
+                        }`}
+                      >
+                        <Dna className="size-4" />
                       </span>
-                      {item.description ? (
-                        <span className="mt-0.5 line-clamp-1 block text-xs leading-5 text-muted">
-                          {item.description}
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-ink">
+                            {item.name}
+                          </span>
+                          <Badge tone={selected ? "blue" : "neutral"} size="sm">
+                            {item.disease_id}
+                          </Badge>
                         </span>
+                        {item.description ? (
+                          <span className="mt-1 line-clamp-2 block text-xs leading-5 text-muted">
+                            {item.description}
+                          </span>
+                        ) : null}
+                      </span>
+                      {selected ? (
+                        <Check
+                          className="mt-2 size-4 shrink-0 text-blue"
+                          aria-hidden
+                        />
                       ) : null}
                     </button>
                   </li>
@@ -318,7 +323,7 @@ export function DiseaseSearchPanel({
         ) : search ? (
           <EmptyState
             title="No disease matched that search"
-            body="Try a broader name or an identifier such as EFO_0022984 or MONDO_0007273."
+            body="Try a broader name or a disease identifier."
             icon={Search}
           />
         ) : null}
@@ -353,22 +358,12 @@ export function DiseaseDetail({
 
   return (
     <div className="space-y-8">
-      <p className="rounded-md border border-border bg-surface px-4 py-3 text-sm leading-6 text-muted">
-        Curated disease links and measured assay labels are shown together but
-        never merged. Association scores are prioritisation signals, not causal
-        probabilities.
-      </p>
-
-
       <Card className="p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="blue" size="sm" dot>
                 Curated disease
-              </Badge>
-              <Badge tone="neutral" size="sm">
-                Read-only
               </Badge>
             </div>
             <h2 className="mt-2 text-2xl font-semibold leading-tight text-ink">
@@ -440,12 +435,10 @@ export function DiseaseDetail({
 
       <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-ink">
-            Graph and profile scope
-          </p>
+          <p className="text-sm font-semibold text-ink">View limits</p>
           <p className="mt-0.5 text-xs leading-5 text-muted">
-            Limits keep the local graph readable. The protein profile uses the
-            same slice; the association table is unchanged.
+            Applies to the graph and protein profile. The association table is
+            unchanged.
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
@@ -545,7 +538,10 @@ export function DiseaseDetail({
           </Tabs>
         </div>
 
-        <aside className="min-w-0 space-y-4 xl:col-span-4">
+        <aside
+          aria-label="Disease context"
+          className="min-w-0 space-y-4 xl:col-span-4"
+        >
           <Card className="p-5">
             <h2 className="text-base font-semibold">Evidence legend</h2>
             <p className="mt-1 text-xs leading-5 text-muted">
@@ -573,25 +569,10 @@ export function DiseaseDetail({
             </div>
           </Card>
 
-          {detail.coverage ? (
-            <Network2CoverageCard coverage={detail.coverage} />
-          ) : null}
-
-          <NotesCard notes={detail.notes ?? []} />
-
-          <Card className="p-5">
-            <h2 className="text-base font-semibold">Next step</h2>
-            <p className="mt-1 text-sm leading-6 text-muted">
-              After inspecting a disease, use the router to see how uncertainty
-              and the disease anchor choose an evidence plan.
-            </p>
-            <Button variant="secondary" full className="mt-4" asChild>
-              <Link href="/router">
-                Open the router
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-          </Card>
+          <NotesCard
+            notes={detail.notes ?? []}
+            coverage={detail.coverage}
+          />
         </aside>
       </div>
     </div>
@@ -848,90 +829,87 @@ function ProteinProfile({
   );
 }
 
-function Network2CoverageCard({
+function NotesCard({
+  notes,
   coverage,
 }: {
-  coverage: NonNullable<DiseaseDetailData["coverage"]>;
+  notes: string[];
+  coverage?: DiseaseDetailData["coverage"];
 }) {
   return (
     <Card className="p-5">
       <div className="flex items-center gap-2">
-        <Database className="size-4 text-blue" aria-hidden />
-        <h2 className="text-base font-semibold">Network 2 coverage</h2>
-      </div>
-      <p className="mt-1 text-xs leading-5 text-muted">
-        Global Open Targets {coverage.release} bridge; not specific to this
-        disease.
-      </p>
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
-        <div>
-          <dt className="font-semibold uppercase tracking-wide text-muted">
-            Mapped proteins
-          </dt>
-          <dd className="mt-0.5 font-mono text-ink">
-            {formatCount(coverage.mapped_proteins)} /{" "}
-            {formatCount(coverage.input_proteins)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold uppercase tracking-wide text-muted">
-            Outside bridge
-          </dt>
-          <dd className="mt-0.5 font-mono text-ink">
-            {formatCount(coverage.review_proteins)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold uppercase tracking-wide text-muted">
-            Diseases
-          </dt>
-          <dd className="mt-0.5 font-mono text-ink">
-            {formatCount(coverage.diseases)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold uppercase tracking-wide text-muted">
-            Associations
-          </dt>
-          <dd className="mt-0.5 font-mono text-ink">
-            {formatCount(coverage.target_disease_pairs)}
-          </dd>
-        </div>
-      </dl>
-      <div className="mt-4 space-y-2 rounded-md border border-border bg-[#f8fbfd] p-3 text-xs leading-5 text-muted">
-        <p>
-          {formatCount(coverage.review_proteins)} input proteins are outside the
-          high-confidence bridge: {formatCount(coverage.no_ensembl_mapping)} with
-          no Ensembl mapping, {formatCount(coverage.no_open_targets_target)} with
-          no Open Targets target, and{" "}
-          {formatCount(coverage.one_to_many_unresolved)} with an unresolved
-          one-to-many mapping.
-        </p>
-        <p>
-          {formatCount(coverage.one_to_many_resolved)} of{" "}
-          {formatCount(coverage.one_to_many_total)} one-to-many candidates were
-          resolved by direct UniProt cross-reference.
-        </p>
-      </div>
-    </Card>
-  );
-}
-
-function NotesCard({ notes }: { notes: string[] }) {
-  return (
-    <Card className="p-5">
-      <div className="flex items-center gap-2">
         <ShieldCheck className="size-4 text-purple" aria-hidden />
-        <h2 className="text-base font-semibold">Boundaries and notes</h2>
+        <h2 className="text-base font-semibold">Evidence notes</h2>
       </div>
       <ul className="mt-3 space-y-2">
         {notes.map((note) => (
           <li key={note} className="flex gap-2 text-xs leading-5 text-muted">
             <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-purple" />
-            <span>{note}</span>
+            <span>{publicText(note)}</span>
           </li>
         ))}
       </ul>
+
+      {coverage ? (
+        <details className="mt-4 rounded-md border border-border bg-[#f8fbfd]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-xs font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2">
+              <Database className="size-3.5 text-blue" aria-hidden />
+              Network 2 coverage
+            </span>
+            <span className="font-normal text-muted">
+              {formatCount(coverage.mapped_proteins)} /{" "}
+              {formatCount(coverage.input_proteins)} mapped
+            </span>
+          </summary>
+          <div className="space-y-3 border-t border-border p-3 text-xs leading-5 text-muted">
+            <p>
+              Global Open Targets {coverage.release} bridge; not specific to
+              this disease.
+            </p>
+            <dl className="grid grid-cols-2 gap-3">
+              <div>
+                <dt className="font-semibold uppercase tracking-wide text-muted">
+                  Outside bridge
+                </dt>
+                <dd className="mt-0.5 font-mono text-ink">
+                  {formatCount(coverage.review_proteins)}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold uppercase tracking-wide text-muted">
+                  Diseases
+                </dt>
+                <dd className="mt-0.5 font-mono text-ink">
+                  {formatCount(coverage.diseases)}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold uppercase tracking-wide text-muted">
+                  Associations
+                </dt>
+                <dd className="mt-0.5 font-mono text-ink">
+                  {formatCount(coverage.target_disease_pairs)}
+                </dd>
+              </div>
+            </dl>
+            <p>
+              {formatCount(coverage.review_proteins)} input proteins are outside
+              the high-confidence bridge:{" "}
+              {formatCount(coverage.no_ensembl_mapping)} with no Ensembl mapping,{" "}
+              {formatCount(coverage.no_open_targets_target)} with no Open Targets
+              target, and {formatCount(coverage.one_to_many_unresolved)} with an
+              unresolved one-to-many mapping.
+            </p>
+            <p>
+              {formatCount(coverage.one_to_many_resolved)} of{" "}
+              {formatCount(coverage.one_to_many_total)} one-to-many candidates
+              were resolved by direct UniProt cross-reference.
+            </p>
+          </div>
+        </details>
+      ) : null}
     </Card>
   );
 }

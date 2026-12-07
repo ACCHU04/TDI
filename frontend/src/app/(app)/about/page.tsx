@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-
-import { AboutContent } from "./about-content";
-
-export const metadata: Metadata = {
-  title: "About & boundaries",
-};
+import { redirect } from "next/navigation";
 
 export default function AboutPage() {
-  return <AboutContent />;
+  redirect("/#about");
 }

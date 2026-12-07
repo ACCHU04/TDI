@@ -4,20 +4,16 @@ import {
   AlertTriangle,
   Download,
   GitBranch,
-  Layers,
   Route,
-  ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
 
 import { ApiErrorState, ApiLoadingState } from "@/components/api-states";
 import { RouterSimulator } from "@/components/router-simulator";
-import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MetricCard } from "@/components/ui/metric-card";
 import { PageHeader, SectionHeader } from "@/components/ui/page-header";
 import {
   Table,
@@ -50,7 +46,6 @@ export function RouterHeader() {
 
   return (
     <PageHeader
-      eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       chips={[...copy.chips]}
@@ -107,22 +102,22 @@ export function RouterView({
     {
       step: "1",
       title: "Conformal set",
-      detail: `${sets.map((set) => set.label).join(" / ")}`,
+      detail: `${sets.length} prediction sets`,
     },
     {
       step: "2",
       title: "Anchor tier",
-      detail: `${policy.anchor_tiers.join(" / ")}`,
+      detail: `${policy.anchor_tiers.length} anchor tiers`,
     },
     {
       step: "3",
       title: "Policy",
-      detail: `${countPolicies(policy)} policies, one fixed table`,
+      detail: `${countPolicies(policy)} fixed policies`,
     },
     {
       step: "4",
       title: "Intent budget",
-      detail: `${budget} document slots per candidate`,
+      detail: `${budget} document slots`,
     },
   ];
 
@@ -147,40 +142,9 @@ export function RouterView({
     <div className="space-y-8">
       <RouterHeader />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Conformal sets"
-          value={sets.length}
-          note="Includes an explicit empty set"
-          icon={Layers}
-          tone="blue"
-        />
-        <MetricCard
-          label="Anchor tiers"
-          value={policy.anchor_tiers.length}
-          note="Strong, moderate, weak or none"
-          icon={GitBranch}
-          tone="teal"
-        />
-        <MetricCard
-          label="Locked policies"
-          value={countPolicies(policy)}
-          note="Fixed lookup, never learned"
-          icon={Route}
-          tone="purple"
-        />
-        <MetricCard
-          label="Budget strategies"
-          value={policy.strategies.length}
-          note="Fixed, single-signal and combined"
-          icon={SlidersHorizontal}
-          tone="amber"
-        />
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {flow.map((item, index) => (
-          <Card key={item.step} className="relative p-4">
+      <ol className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
+        {flow.map((item) => (
+          <li key={item.step} className="bg-surface p-4">
             <div className="flex items-start gap-3">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-soft text-sm font-semibold text-blue">
                 {item.step}
@@ -192,17 +156,9 @@ export function RouterView({
                 </p>
               </div>
             </div>
-            {index < flow.length - 1 ? (
-              <span
-                aria-hidden
-                className="absolute -right-2 top-1/2 hidden size-4 -translate-y-1/2 items-center justify-center text-muted-soft xl:flex"
-              >
-                +
-              </span>
-            ) : null}
-          </Card>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="blue" dot>
@@ -408,44 +364,25 @@ export function RouterView({
         )}
       </section>
 
-      <Alert
-        tone="warning"
-        title="What this page does not show"
-        icon={AlertTriangle}
-      >
-        No search is run here and no retrieved publication or evidence label is
-        displayed. Which strategy found which paper stays sealed until the human
-        annotation is frozen and adjudicated.
-      </Alert>
-
       <Card className="p-5">
         <div className="flex items-start gap-3">
-          <ShieldCheck
-            className="mt-0.5 size-5 shrink-0 text-teal"
+          <AlertTriangle
+            className="mt-0.5 size-5 shrink-0 text-amber"
             aria-hidden
           />
           <div>
-            <p className="text-sm font-semibold text-ink">
-              How to read this page
+            <h2 className="text-sm font-semibold text-ink">Boundaries</h2>
+            <p className="mt-1 text-sm leading-6 text-muted">
+              The conformal set is a model-confidence signal, not the observed
+              interaction label. The anchor tier is curated context, not a
+              prediction. Policy is a fixed lookup, and intent counts are
+              document-slot caps, not evidence or rankings.
             </p>
-            <ul className="mt-2 space-y-1.5 text-sm leading-6 text-muted">
-              <li>
-                The conformal set says how sure the model is. It is not the
-                observed interaction label.
-              </li>
-              <li>
-                The anchor tier says how strong the curated disease link is. It
-                is not a prediction.
-              </li>
-              <li>
-                The policy is a fixed lookup from those two signals, so the same
-                inputs always produce the same plan.
-              </li>
-              <li>
-                Intent counts are caps on document slots. They are not evidence,
-                rankings or a claim of retrieval benefit.
-              </li>
-            </ul>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              No search runs here and no retrieved publication is shown. Which
+              strategy found which paper stays sealed until annotation is frozen
+              and adjudicated.
+            </p>
           </div>
         </div>
       </Card>

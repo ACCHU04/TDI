@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import { cn } from "@/lib/utils";
 
 export function BrandMark({
@@ -8,35 +10,14 @@ export function BrandMark({
   size?: number;
 }) {
   return (
-    <svg
+    <Image
+      src="/trustdti-mark.png"
+      alt="TrustDTI mark"
       width={size}
       height={size}
-      viewBox="0 0 40 40"
-      fill="none"
-      role="img"
-      aria-label="TrustDTI mark"
-      className={cn("shrink-0", className)}
-    >
-      <rect width="40" height="40" rx="12" fill="#EAF4FB" />
-      <path
-        d="M12 14.5L27.5 12.5L20 28L12 14.5Z"
-        stroke="#2876B9"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-        opacity="0.45"
-      />
-      <path
-        d="M12 14.5L27.5 12.5"
-        stroke="#159B85"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        opacity="0.65"
-      />
-      <circle cx="12" cy="14.5" r="4.25" fill="#159B85" />
-      <circle cx="27.5" cy="12.5" r="3.5" fill="#2876B9" />
-      <circle cx="20" cy="28" r="4" fill="#7856A6" />
-      <circle cx="20" cy="20" r="2.25" fill="#183153" />
-    </svg>
+      unoptimized
+      className={cn("shrink-0 object-contain", className)}
+    />
   );
 }
 

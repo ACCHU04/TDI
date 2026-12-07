@@ -6,7 +6,7 @@ export const appCopy = {
     "A research dashboard for comparing measured, curated, and predicted drug–target evidence without hiding uncertainty.",
   release: "ChEMBL 37 · Open Targets 26.09",
   environment: "Research dashboard · read-only",
-  version: "Rebuild - all seven research pages live",
+  version: "Result app - five evidence views live",
 } as const;
 
 export type NavItem = {
@@ -17,12 +17,6 @@ export type NavItem = {
 };
 
 export const navItems: NavItem[] = [
-  {
-    href: "/overview",
-    label: "Overview",
-    shortLabel: "Overview",
-    description: "What is in the release and what it can support.",
-  },
   {
     href: "/disease",
     label: "Disease explorer",
@@ -53,12 +47,6 @@ export const navItems: NavItem[] = [
     shortLabel: "Scoring",
     description: "Review stored candidate predictions and recorded test metrics.",
   },
-  {
-    href: "/about",
-    label: "About & boundaries",
-    shortLabel: "About",
-    description: "Provenance, limits, glossary, and release notes.",
-  },
 ];
 
 export const pageCopy = {
@@ -70,38 +58,33 @@ export const pageCopy = {
     chips: [],
   },
   disease: {
-    eyebrow: "Disease explorer",
-    title: "Inspect one disease neighbourhood",
+    title: "Disease explorer",
     description:
-      "Start from a disease, then keep curated associations separate from measured compound links.",
+      "Search a disease and inspect its curated proteins, measured compounds, and evidence boundaries.",
     chips: [],
   },
   candidates: {
-    eyebrow: "Candidate triage",
-    title: "Compare candidates without ranking truth",
+    title: "Candidate triage",
     description:
-      "Nine label-blind candidate pairs are shown with uncertainty and provenance. The dashboard never labels a pair as a confirmed interaction.",
+      "Compare nine label-blind candidate pairs with conformal uncertainty and curated anchor context.",
     chips: [],
   },
   router: {
-    eyebrow: "Evidence router",
-    title: "Let provenance choose the path",
+    title: "Evidence router",
     description:
-      "The router uses deterministic rules to select an evidence view. It is a way to inspect policy, not a learned model.",
+      "Inspect the deterministic policy that turns uncertainty and anchor strength into an evidence plan.",
     chips: [],
   },
   models: {
-    eyebrow: "Model evidence",
-    title: "Read recorded results in context",
+    title: "Model evidence",
     description:
-      "Review split-specific metrics, calibration, and abstention behaviour. Pilot results are not a claim of clinical validity.",
+      "Review the full-dataset Fusion V1 benchmark across four splits, with the pilot and original checkpoint kept as provenance.",
     chips: [],
   },
   scoring: {
-    eyebrow: "Fusion scoring",
-    title: "Score a pair with Fusion V1",
+    title: "Fusion scoring",
     description:
-      "The locally retrained model returns a probability, a conformal set, and provenance features. Treat the output as triage evidence, not a verdict.",
+      "Score a candidate pair with the local Fusion V1 model and read its uncertainty and provenance.",
     chips: [],
   },
   about: {
@@ -194,13 +177,7 @@ export type TourStep = {
 export const tourSteps: TourStep[] = [
   {
     title: "A guided read of the evidence",
-    body: "This short tour shows the review path, not a product pitch. No step hides content or asks you to choose a conclusion. Skip it and reopen it from Guide.",
-  },
-  {
-    title: "Start with the release",
-    body: "Overview separates measured, curated, and predicted evidence before any model result appears.",
-    href: "/overview",
-    linkLabel: "Open overview",
+    body: "This short tour follows the five result views, not a product pitch. No step hides content or asks you to choose a conclusion. Skip it and reopen it from Guide.",
   },
   {
     title: "Follow one disease",
@@ -228,7 +205,7 @@ export const tourSteps: TourStep[] = [
   },
   {
     title: "Score one pair, then stop at triage",
-    body: "Fusion scoring returns a probability and a conformal set. A human reviewer decides what to inspect next; the dashboard does not adjudicate.",
+    body: "Fusion scoring returns a probability and a conformal set. A human reviewer decides what to inspect next; the result app does not adjudicate.",
     href: "/scoring",
     linkLabel: "Open fusion scoring",
   },
@@ -281,7 +258,7 @@ export const helpCopy = {
     "New here? Take the short tour, search a term, or check the keyboard shortcuts. The guide never blocks a page.",
   tourTitle: "Guided tour",
   tourBody:
-    "Seven short steps follow the review path. You can skip at any point, and the tour will remember where you stopped.",
+    "Six short steps follow the result views. You can skip at any point, and the tour will remember where you stopped.",
   startTour: "Start the tour",
   resumeTour: "Resume the tour",
   glossaryTitle: "Glossary",
@@ -296,7 +273,7 @@ export const helpCopy = {
     { keys: "Tab", label: "Move through controls in order" },
   ],
   boundaryNote:
-    "The guide explains the interface. Scientific boundaries still apply on every page.",
+    "The guide explains the interface. Scientific boundaries are documented on the project website.",
 } as const;
 
 export const commonCopy = {
@@ -314,7 +291,6 @@ export const commonCopy = {
   readMore: "Read more",
   viewDetails: "View details",
   backToOverview: "Back to overview",
-  designSystem: "Design system",
   storybook: "Component gallery",
   boundaryPanel: "Scientific boundaries",
   footerNote:

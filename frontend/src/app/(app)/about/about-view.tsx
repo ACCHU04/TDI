@@ -36,6 +36,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { boundaries, glossary, pageCopy } from "@/content/copy";
+import { publicReleaseLabel } from "@/content/public-labels";
 import type {
   ApiMeta,
   FusionStatusData,
@@ -93,7 +94,6 @@ export function AboutHeader() {
 
   return (
     <PageHeader
-      eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       chips={[...copy.chips]}
@@ -221,7 +221,7 @@ export function AboutView({
         <p className="text-xs leading-5 text-muted">
           System metadata generated {formatGenerated(meta?.generated_at)}. Release:{" "}
           <span className="font-medium text-ink">
-            {health?.release ?? "not reported"}
+            {publicReleaseLabel(health?.release)}
           </span>
           . The locally retrained model is distinct from the original research
           checkpoint.

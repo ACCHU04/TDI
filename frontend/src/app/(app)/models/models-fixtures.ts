@@ -140,6 +140,65 @@ export const fusionStatusFixture: FusionStatusData = {
   ],
 };
 
+export const fullFusionStatusFixture: FusionStatusData = {
+  available: true,
+  variant: "full",
+  missing: [],
+  model_id: "fusion-v1-full-20261204T184537Z",
+  artifact_version: "fusion-v1-full-1",
+  created_utc: "2026-12-04T18:48:49+00:00",
+  description:
+    "Locally trained full-dataset ChemBERTa + ESM-2 fusion model evaluated on random and temporal splits. Not the original research checkpoint and not external validation.",
+  not_the_original_week12_checkpoint: true,
+  alpha: 0.1,
+  sample_caps: {
+    train: null,
+    calib: null,
+    test: null,
+  },
+  encoders: {
+    compound: "DeepChem/ChemBERTa-77M-MLM",
+    compound_dim: 384,
+    protein: "facebook/esm2_t6_8M_UR50D",
+    protein_dim: 320,
+  },
+  splits: ["random", "drugcold", "targetcold", "temporal"],
+  splits_summary: {
+    random: {
+      sample_counts: { train: 1333906, calib: 285834, test: 285836 },
+      accuracy: 0.9397451685581942,
+      balanced_accuracy: 0.9432240832790526,
+      roc_auc: 0.9850844521021458,
+      mondrian_coverage_percent: 90.07192935809346,
+    },
+    drugcold: {
+      sample_counts: { train: 1327910, calib: 303649, test: 274017 },
+      accuracy: 0.8846932854530923,
+      balanced_accuracy: 0.894213325470514,
+      roc_auc: 0.9616731764972599,
+      mondrian_coverage_percent: 89.1306013860454,
+    },
+    targetcold: {
+      sample_counts: { train: 1297577, calib: 250019, test: 357980 },
+      accuracy: 0.8325101961003408,
+      balanced_accuracy: 0.7975837706670073,
+      roc_auc: 0.8920398958324951,
+      mondrian_coverage_percent: 93.3563327560199,
+    },
+    temporal: {
+      sample_counts: { train: 724910, calib: 127926, test: 392879 },
+      accuracy: 0.7183534879695784,
+      balanced_accuracy: 0.7234638705124298,
+      roc_auc: 0.8030401432646678,
+      mondrian_coverage_percent: 70.02028614407998,
+    },
+  },
+  notes: [
+    "Full-dataset Fusion V1 model trained on all valid Network 1 pairs (not the original research checkpoint).",
+    "Temporal conformal coverage reflects pre-2020 vs. post-2020 distribution shift.",
+  ],
+};
+
 export const baselineRandomFixture: BaselineMetricsData = {
   split: "random",
   metrics: {

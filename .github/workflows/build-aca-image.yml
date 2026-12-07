@@ -1,0 +1,126 @@
+name: Build TrustDTI ACA image
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "src/**"
+      - "deploy/aca/**"
+      - "deploy/hf/requirements-space.txt"
+      - "deploy/hf/entrypoint.py"
+      - "scripts/deploy/**"
+      - "tests/test_hf_bundle.py"
+      - ".github/workflows/build-aca-image.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: aca-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: acchu04/trustdti-api
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check HF token
+        id: hf-token
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::notice title=HF_TOKEN not configured::Skipping the ACA image build. Add the repository secret and run this workflow manually."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install staging dependency
+        if: steps.hf-token.outputs.present == 'true'
+        run: python -m pip install "huggingface_hub==2.5.0"
+
+      - name: Stage code and baked runtime data
+        if: steps.hf-token.outputs.present == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: >-
+          python -m scripts.deploy.hf_bundle stage-image
+          --out-dir .aca-context
+          --data-repo-id Acchu04/trustdti-runtime-data
+
+      - name: Guard staged context
+        if: steps.hf-token.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if grep -RInE 'hf_[A-Za-z0-9]{20,}' .aca-context; then
+            echo "Refusing to build: a Hugging Face token appears in the staged context." >&2
+            exit 1
+          fi
+
+          if find .aca-context -maxdepth 3 -name '.env*' -print -quit | grep -q .; then
+            echo "Refusing to build: an environment file is present in the staged context." >&2
+            exit 1
+          fi
+
+          if find .aca-context \
+            \( -path '*/cases/*' \
+            -o -path '*/data/raw/*' \
+            -o -path '*/outputs/week11/*' \
+            -o -path '*/outputs/fusion_v1_full/*' \
+            -o -path '*/outputs/fusion_v1_full_seeds/*' \
+            -o -path '*/outputs/fusion_v1_pilot_seeds/*' \
+            -o -path '*/models/fusion_v1_full_seeds/*' \
+            -o -path '*/models/fusion_v1_pilot_seeds/*' \) \
+            -print -quit | grep -q .; then
+            echo "Refusing to build: a forbidden path is present in the staged context." >&2
+            exit 1
+          fi
+
+      - name: Log in to GitHub Container Registry
+        if: steps.hf-token.outputs.present == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        if: steps.hf-token.outputs.present == 'true'
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,format=short,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push image
+        if: steps.hf-token.outputs.present == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .aca-context
+          file: .aca-context/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

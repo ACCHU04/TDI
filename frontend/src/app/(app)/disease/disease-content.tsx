@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ApiErrorState, ApiLoadingState } from "@/components/api-states";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useDisease, useDiseases } from "@/lib/api/queries";
 
+import {
+  clearRecentDiseaseSearches,
+  readRecentDiseaseSearches,
+  rememberDiseaseSearch,
+} from "./disease-history";
 import {
   DiseaseDetail,
   DiseaseHeader,
@@ -19,12 +24,25 @@ export function DiseaseContent({
 }: {
   initialQuery?: string;
 } = {}) {
-  const startingQuery = initialQuery?.trim() || DEFAULT_QUERY;
+  const requestedQuery = initialQuery?.trim();
+  const startingQuery = requestedQuery || DEFAULT_QUERY;
   const [query, setQuery] = useState(startingQuery);
   const [submittedQuery, setSubmittedQuery] = useState(startingQuery);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [proteinLimit, setProteinLimit] = useState(6);
   const [compoundLimit, setCompoundLimit] = useState(3);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+
+  useEffect(() => {
+    const recent = readRecentDiseaseSearches();
+    setRecentSearches(recent);
+    if (requestedQuery || !recent[0]) {
+      return;
+    }
+    setQuery(recent[0]);
+    setSubmittedQuery(recent[0]);
+    setSelectedId(null);
+  }, [requestedQuery]);
 
   const searchQuery = useDiseases({ q: submittedQuery, limit: 12 });
   const search = searchQuery.data?.data;
@@ -45,9 +63,17 @@ export function DiseaseContent({
 
   function handleSearch(value: string) {
     const next = value.trim();
+    if (!next) {
+      return;
+    }
     setQuery(next);
     setSubmittedQuery(next);
     setSelectedId(null);
+    setRecentSearches(rememberDiseaseSearch(next));
+  }
+
+  function handleClearHistory() {
+    setRecentSearches(clearRecentDiseaseSearches());
   }
 
   return (
@@ -59,15 +85,15 @@ export function DiseaseContent({
         selectedId={activeDiseaseId}
         isSearching={searchQuery.isFetching}
         error={searchQuery.isError ? searchQuery.error : undefined}
+        recentSearches={recentSearches}
         onQueryChange={setQuery}
         onSearch={handleSearch}
         onSelectDisease={setSelectedId}
+        onClearHistory={handleClearHistory}
         onRetry={() => searchQuery.refetch()}
       />
 
-      {searchQuery.isError ? null : searchQuery.isPending ? (
-        <ApiLoadingState label="Searching the disease index" rows={4} />
-      ) : results.length === 0 ? null : !activeDiseaseId ? (
+      {searchQuery.isError ? null : results.length === 0 ? null : !activeDiseaseId ? (
         <EmptyState
           title="No disease selected"
           body="Search for a disease to inspect its curated proteins and measured compound links."

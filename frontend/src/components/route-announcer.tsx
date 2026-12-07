@@ -7,7 +7,6 @@ import { appCopy, navItems } from "@/content/copy";
 
 function pageLabel(pathname: string | null): string {
   if (!pathname) return appCopy.name;
-  if (pathname === "/design") return "Design system";
   const item = navItems.find(
     (entry) => pathname === entry.href || pathname.startsWith(`${entry.href}/`),
   );

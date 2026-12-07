@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import {
   BookOpen,
   CircleHelp,
@@ -242,7 +241,9 @@ export function HelpCenter({
 
           <SheetClose asChild>
             <Button variant="secondary" full asChild>
-              <Link href="/about">Read provenance and boundaries</Link>
+              <a href="/#about" target="_blank" rel="noreferrer">
+                Read provenance and boundaries
+              </a>
             </Button>
           </SheetClose>
         </div>

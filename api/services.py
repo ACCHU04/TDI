@@ -114,11 +114,11 @@ def _release(evidence: dict | None = None) -> str:
 
 def _notices() -> list[str]:
     return [
-        "Week 12 model metrics are row-capped, single-run pilot results; no external validation is claimed.",
+        "Model metrics are single-run local results; no external validation is claimed.",
         "Disease links are curated Open Targets associations, not causal probabilities.",
         "Compound links are measured Network 1 assay labels, not literature evidence.",
-        "The Week 11 annotation sheets remain PENDING; no adaptive-retrieval benefit is claimed.",
-        "Live Fusion V1 scoring uses a local reproduction; its scores are not the missing original Week 12 checkpoint.",
+        "Human annotation remains in progress; no adaptive-retrieval benefit is claimed.",
+        "Live Fusion V1 scoring uses the locally trained model, not the missing original research checkpoint.",
     ]
 
 
@@ -656,7 +656,7 @@ def router_simulate(conformal_set: str, anchor_tier: str, budget: int) -> dict:
         "allocations": allocations,
         "notes": [
             "Deterministic local preview. No documents are fetched and no ranking is learned.",
-            "Budget is capped to the pilot maximum of 5 per candidate in the real Week 11 workflow.",
+            "Budget is capped to the pilot maximum of 5 per candidate in the recorded retrieval workflow.",
         ],
     }
 
@@ -725,8 +725,8 @@ def model_evidence() -> dict:
         "retrieval": pilot,
         "baseline_splits": list(SPLITS),
         "notes": [
-            "Local reproduction metrics are not original Week 12 checkpoint parity.",
-            "Temporal ROC-AUC mismatch is recorded: 5k local reproduction 0.6465 vs recorded 0.7084 (full-dataset local run reached 0.8030).",
+            "Locally retrained metrics do not claim parity with the original research checkpoint.",
+            "Temporal ROC-AUC differs from the recorded original checkpoint: 5k pilot 0.6465 vs recorded 0.7084; the full-dataset temporal run reached 0.8030.",
             "No external validation or clinical claim is made.",
         ],
     }
@@ -766,7 +766,7 @@ def fusion_status(variant: str = "reproduction") -> dict:
     manifest = status.manifest or {}
     notes = (
         [
-            "Full-dataset Fusion V1 model trained on all valid Network 1 pairs (not the original Week 12 checkpoint).",
+            "Full-dataset Fusion V1 model trained on all valid Network 1 pairs (not the original research checkpoint).",
             "Temporal conformal coverage reflects pre-2020 vs. post-2020 distribution shift.",
         ]
         if variant_norm == "full"
@@ -862,9 +862,9 @@ def fusion_score(
     result["pair_label"] = pair_label
     result["notes"] = [
         (
-            "Full-dataset local Fusion V1 score; not the missing original Week 12 checkpoint."
+            "Full-dataset local Fusion V1 score; not the missing original research checkpoint."
             if variant_norm == "full"
-            else "Local reproduction score; not the missing original Week 12 checkpoint."
+            else "Local reproduction score; not the missing original research checkpoint."
         ),
         "This is a prioritisation signal, not evidence of activity, efficacy, safety, or causality.",
     ]

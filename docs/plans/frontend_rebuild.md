@@ -1,21 +1,26 @@
 # Frontend rebuild plan
 
-Status: **Milestones 0–4, M5 accessibility/responsive QA and the M6 cutover are complete (all seven pages live; Streamlit removed). Mobile Lighthouse performance remains below the 90 target.**
+Status: **Milestones 0-4, M5 accessibility/responsive QA and the M6 cutover are complete. The post-M6 split (`D-029`) and the reporting hardening (`D-030`, `D-031`) are complete: the showcase is the front door at `/`, the prototype is the five result views, and the full-dataset model is the public headline. Mobile Lighthouse performance remains below the 90 target.**
 
 ## Goal
 
 Replace the Streamlit dashboard with a professional, accessible local web app that
-keeps the same seven research pages and scientific guardrails. The new app is a
-Next.js frontend backed by a small FastAPI service that reuses the existing Python
-data and model layer.
+keeps the research views and scientific guardrails. The new app is a Next.js
+frontend backed by a small FastAPI service that reuses the existing Python data and
+model layer. The showcase is the narrative front door; the prototype is the working
+result surface.
 
 The Next.js + FastAPI app is now the sole dashboard. Streamlit was retired on
-6 December after all seven pages and the guided experience went live (`D-028`).
+6 December after all pages and the guided experience went live (`D-028`). The
+post-M6 split (`D-029`) later moved Overview, About and the global boundaries
+surface to the website, leaving five result views in the prototype.
 
 ## Locked decisions
 
-- Full seven-page parity: Overview, Disease explorer, Candidates, Retrieval router,
-  Model evidence, Fusion V1 scoring, About.
+- Website at `/`; prototype at `/disease`, `/candidates`, `/router`, `/models` and
+  `/scoring`, with `/candidates` as the default entry. The full seven-page parity
+  clause is historical and superseded by `D-029`; Overview and About now redirect
+  to the website sections.
 - Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4, shadcn-style Radix
   primitives, TanStack Query/Table, Recharts, Cytoscape.js.
 - FastAPI backend importing `src/data_access.py` and `src/model/fusion_v1.py`; no
@@ -189,6 +194,53 @@ corresponding API is live and verified.
   (`D-028`).
 - Commit/push only when the owner explicitly asks.
 
+### Post-M6. Website / prototype split (complete)
+
+- Added `D-029`. The showcase is served at `/` with `/showcase` as an alias; the
+  root redirect to `/overview` was removed.
+- The prototype navigation is now five result views: Disease explorer, Candidate
+  triage, Evidence router, Model evidence and Fusion scoring. `/candidates` is the
+  default entry.
+- `/overview` redirects to `/#overview`; `/about` redirects to `/#about`. The
+  global scientific-boundaries dialog and header/sidebar triggers were removed.
+- The prototype keeps one footer disclaimer and a link to the website's About and
+  scientific-boundaries sections. Result-specific caveats remain as Evidence notes.
+- The website gained a dedicated About section, a four-card Scientific rules block,
+  expanded nav/footer links, and direct links to the five result views. The
+  prototype preview now shows the five-view app.
+- The guided tour is six steps: intro then Candidates, Disease, Router, Models and
+  Scoring. Live API/artifact/model status was dropped with the About app page;
+  `/api/health` remains for QA and `/api/overview` remains for compatibility.
+- QA at 1440, 768 and 390 px reports zero document overflow and zero page/console
+  errors on the website and five result routes. Axe reports zero violations after
+  fixing the website's contrast and brand-name findings; the site nav is exposed
+  below 900 px as a compact horizontal scroller.
+- Refreshed the Week 12 screenshots for the split and archived the old seven-page
+  Overview/About images under `reports/week12/screenshots/legacy-seven-page/`.
+
+### Post-M6. Reporting hardening (complete)
+
+- Added `D-030`. `/models` and `/scoring` default to the full-dataset Fusion V1
+  model. Full identity, random/temporal metrics, split cards and CSV export come
+  first; the 5k pilot and original research checkpoint move under context. Scoring
+  metrics, scorer, provenance and amber warning switch together, with agreement
+  tests.
+- Compound display names prefer the ChEMBL preferred name, then a useful synonym,
+  then the ChEMBL ID, and fall back to `Compound <connectivity block>` without an
+  ellipsis while retaining the full InChIKey in `pik`.
+- Candidate-map and model-bar animations are disabled; report rendering uses a
+  longer virtual-time budget so headless captures include data marks.
+- Removed the `/design` route. `/design` returns `404`; component coverage remains
+  in Storybook, and tour/announcer/copy references were removed. The stale design
+  screenshot moved to `reports/week12/screenshots/legacy-seven-page/`.
+- Added `scripts/qa/check_public_text.py`, `npm run check:public-text` and
+  `npm run verify`. The check loads the built site in headless Chrome, strips
+  markup and fails on visible `Week 10`-`Week 12`, `research 12` or `M0`-`M3`
+  labels. It also asserts `/design` is `404`.
+- Added `D-031` for AI-assisted dashboard code provenance with entrypoint headers
+  in `api/main.py`, `frontend/src/app/(app)/layout.tsx`,
+  `frontend/src/lib/api/client.ts` and `scripts/qa/check_public_text.py`.
+
 ## Design system
 
 - Canvas `#f2f6fa`, surface `#ffffff`, border `#d7e0ea`, ink `#183153`,
@@ -239,14 +291,25 @@ Rules:
 ```text
 npm run typecheck          pass
 npm run lint               pass
-npm run test               49 passed (10 files)
+npm run test               50 passed (10 files)
 npm run build              pass
 npm run build-storybook    pass
-route health               / redirects to /overview; /overview 200,
+check:public-text          pass for 8 routes; `/design` 404; no visible internal
+                           week or milestone labels
+route health               / serves the showcase; /showcase 200,
                            /disease 200, /candidates 200, /router 200,
-                           /models 200, /scoring 200, /about 200, /design 200
-production route           all eight routes 200 on port 3000
-pytest -q                  161 passed, 1 deselected
+                           /models 200, /scoring 200; /design 404;
+                           /overview 307 -> /#overview; /about 307 -> /#about
+production route           showcase and five result routes 200 on port 3000
+responsive                 site + five result routes at 1440, 768 and 390:
+                           0 document overflow, 0 page/console errors; site nav
+                           present at 390/768; app exposes five nav links
+axe                        0 violations on `/` and the five result routes at
+                           1440; 0 on /candidates, /disease and /scoring at 390
+guided tour                auto-opens at 1/6, advances to 6/6, Finish exposed
+screenshots                refreshed website, five result views and disease mobile;
+                           old seven-page Overview/About archived
+pytest -q                  159 passed, 1 deselected
 API tests                  16 passed (included in pytest)
 API smoke                  health, overview, disease search, disease detail,
                            candidates, router, models and fusion metadata 200;

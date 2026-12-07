@@ -33,7 +33,6 @@ export function GuidedTour() {
   const focusOnOpenRef = useRef(false);
 
   useEffect(() => {
-    if (pathname.startsWith("/design")) return;
     const saved = readTourState();
     if (saved) {
       if (saved.status === "in_progress") {
@@ -146,8 +145,6 @@ export function GuidedTour() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [active, goBack, goNext, skip]);
-
-  if (pathname.startsWith("/design")) return null;
 
   const current = tourSteps[step] ?? tourSteps[0];
   const progress = ((step + 1) / TOTAL_STEPS) * 100;

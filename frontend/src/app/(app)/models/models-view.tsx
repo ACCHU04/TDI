@@ -53,7 +53,6 @@ import type {
   FusionStatusData,
   ModelEvidenceData,
 } from "@/lib/api/client";
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 import {
   asRecord,
@@ -63,12 +62,12 @@ import {
   baselineSetup,
   baselineTestMetrics,
   booleanValue,
-  findSplit,
   formatAuc,
   formatCount,
   formatPercent,
   formatReportDate,
   formatSigned,
+  fullSplitSummaryToCsv,
   fusionSplitCounts,
   modelSplitsToCsv,
   numberValue,
@@ -98,25 +97,16 @@ export function ModelsHeader() {
 
   return (
     <PageHeader
-      eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       chips={[...copy.chips]}
       actions={
-        <>
-          <Button variant="secondary" asChild>
-            <Link href="/about">
-              <ShieldCheck aria-hidden />
-              Boundaries
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link href="/scoring">
-              Score a pair
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-        </>
+        <Button asChild>
+          <Link href="/scoring">
+            Score a pair
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
       }
     />
   );
@@ -129,6 +119,9 @@ export function ModelsView({
   fusionStatusPending,
   fusionStatusError,
   onRetryFusionStatus,
+  fullFusionStatusPending,
+  fullFusionStatusError,
+  onRetryFullFusionStatus,
   selectedSplit,
   onSelectedSplitChange,
   baseline,
@@ -145,6 +138,9 @@ export function ModelsView({
   fusionStatusPending: boolean;
   fusionStatusError?: unknown;
   onRetryFusionStatus: () => void;
+  fullFusionStatusPending: boolean;
+  fullFusionStatusError?: unknown;
+  onRetryFullFusionStatus: () => void;
   selectedSplit: string;
   onSelectedSplitChange: (value: string) => void;
   baseline?: BaselineMetricsData;
@@ -154,11 +150,20 @@ export function ModelsView({
   onRetryBaseline: () => void;
   isFetching: boolean;
 }) {
-  const randomSplit = findSplit(evidence.splits, "random");
-  const temporalSplit = findSplit(evidence.splits, "temporal");
   const baselineSplits = evidence.baseline_splits.length
     ? evidence.baseline_splits
     : evidence.splits.map((split) => split.split);
+
+  const fullSummary = asRecord(fullFusionStatus?.splits_summary);
+  const fullRandom = asRecord(fullSummary.random);
+  const fullTemporal = asRecord(fullSummary.temporal);
+  const fullRandomAccuracy = numberValue(fullRandom, "accuracy");
+  const fullRandomRoc = numberValue(fullRandom, "roc_auc");
+  const fullRandomCoverage = numberValue(
+    fullRandom,
+    "mondrian_coverage_percent",
+  );
+  const fullTemporalRoc = numberValue(fullTemporal, "roc_auc");
 
   function handleDownloadSplits() {
     if (!evidence.splits.length) {
@@ -186,30 +191,32 @@ export function ModelsView({
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         <MetricCard
-          label="Fusion V1 random ROC-AUC"
-          value={formatAuc(randomSplit?.fusion_roc_auc)}
-          note="Original research checkpoint · one run"
+          label="Full Fusion V1 random ROC-AUC"
+          value={formatAuc(fullRandomRoc)}
+          note="Full dataset · one local run"
           icon={Gauge}
           tone="purple"
         />
         <MetricCard
-          label="Baseline random ROC-AUC"
-          value={formatAuc(randomSplit?.baseline_roc_auc)}
-          note="Classical baseline · original research checkpoint"
+          label="Full random accuracy"
+          value={formatPercent(
+            fullRandomAccuracy == null ? null : fullRandomAccuracy * 100,
+          )}
+          note="Full dataset · held-out random test"
           icon={FlaskConical}
           tone="blue"
         />
         <MetricCard
-          label="Random evidence coverage"
-          value={formatPercent(randomSplit?.empirical_coverage_percent)}
-          note="Original research checkpoint · coverage diagnostic"
+          label="Full random coverage"
+          value={formatPercent(fullRandomCoverage)}
+          note="Mondrian empirical coverage"
           icon={ShieldCheck}
           tone="teal"
         />
         <MetricCard
-          label="Fusion V1 temporal ROC-AUC"
-          value={formatAuc(temporalSplit?.fusion_roc_auc)}
-          note="Original research checkpoint · hardest split"
+          label="Full temporal ROC-AUC"
+          value={formatAuc(fullTemporalRoc)}
+          note="Full dataset · forward-time stress test"
           icon={CalendarClock}
           tone="amber"
         />
@@ -230,23 +237,39 @@ export function ModelsView({
 
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="min-w-0 space-y-4 xl:col-span-8">
-          <SplitChart
-            splits={evidence.splits}
-            workLabel={publicReleaseLabel(evidence.reporting_week)}
-          />
-          <SplitTable
-            splits={evidence.splits}
-            fusion={evidence.fusion}
-            workLabel={publicReleaseLabel(evidence.reporting_week)}
-            onDownload={handleDownloadSplits}
-          />
           {fullFusionStatus?.available ? (
             <FullDatasetSplitTable status={fullFusionStatus} />
           ) : null}
+
+          <div className="space-y-3 pt-2">
+            <SectionHeader
+              title="Original research checkpoint by split"
+              description="Pilot-era comparison retained for provenance; not the full-dataset run."
+              icon={<FlaskConical />}
+            />
+            <SplitChart
+              splits={evidence.splits}
+              workLabel={publicReleaseLabel(evidence.reporting_week)}
+            />
+            <SplitTable
+              splits={evidence.splits}
+              fusion={evidence.fusion}
+              workLabel={publicReleaseLabel(evidence.reporting_week)}
+              onDownload={handleDownloadSplits}
+            />
+          </div>
         </div>
 
         <div className="min-w-0 space-y-4 xl:col-span-4">
           <ModelIdentityCard
+            title="Full-dataset model"
+            status={fullFusionStatus}
+            pending={fullFusionStatusPending}
+            error={fullFusionStatusError}
+            onRetry={onRetryFullFusionStatus}
+          />
+          <ModelIdentityCard
+            title="5k pilot provenance"
             status={fusionStatus}
             pending={fusionStatusPending}
             error={fusionStatusError}
@@ -260,7 +283,7 @@ export function ModelsView({
       <section className="space-y-3">
         <SectionHeader
           title="Four splits, four questions"
-          description="Each split stresses a different kind of generalisation. They are not interchangeable."
+          description="Full-dataset Fusion V1 across four generalisation stress tests."
           icon={<Layers />}
           actions={
             <HelpTip
@@ -269,13 +292,13 @@ export function ModelsView({
             />
           }
         />
-        <SplitCards splits={evidence.splits} fusion={evidence.fusion} />
+        <SplitCards summary={fullSummary} />
       </section>
 
       <section className="space-y-3">
         <SectionHeader
-          title="Inspect the classical baseline"
-          description="The baseline is a comparator, not Fusion V1. Pick a split to inspect its recorded test metrics, sample composition and calibration diagnostic."
+          title="Classical baseline (original checkpoint)"
+          description="Comparator only. Select a split to inspect recorded metrics and calibration."
           icon={<Database />}
         />
         <Tabs value={selectedSplit} onValueChange={onSelectedSplitChange}>
@@ -299,52 +322,39 @@ export function ModelsView({
         </Tabs>
       </section>
 
-      {evidence.notes?.length ? (
-        <Card className="p-5">
-          <div className="flex items-start gap-3">
-            <AlertTriangle
-              className="mt-0.5 size-5 shrink-0 text-amber"
-              aria-hidden
-            />
-            <div>
-              <p className="text-sm font-semibold text-ink">
-                Recorded caveats
-              </p>
+      <Card className="p-5">
+        <div className="flex items-start gap-3">
+          <AlertTriangle
+            className="mt-0.5 size-5 shrink-0 text-amber"
+            aria-hidden
+          />
+          <div>
+            <h2 className="text-sm font-semibold text-ink">
+              Limits and reading notes
+            </h2>
+            {evidence.notes?.length ? (
               <ul className="mt-2 space-y-1.5 text-sm leading-6 text-muted">
                 {evidence.notes.map((note) => (
                   <li key={note}>{publicText(note)}</li>
                 ))}
               </ul>
-            </div>
-          </div>
-        </Card>
-      ) : null}
-
-      <Card className="p-5">
-        <div className="flex items-start gap-3">
-          <ShieldCheck
-            className="mt-0.5 size-5 shrink-0 text-teal"
-            aria-hidden
-          />
-          <div>
-            <p className="text-sm font-semibold text-ink">
-              How to read this page
-            </p>
-            <ul className="mt-2 space-y-1.5 text-sm leading-6 text-muted">
+            ) : null}
+            <ul className="mt-3 space-y-1.5 border-t border-border/70 pt-3 text-sm leading-6 text-muted">
               <li>
-                ROC-AUC compares the model&apos;s ranking across inactive and
-                active pairs. It is not accuracy and not a clinical claim.
+                ROC-AUC compares ranking across inactive and active pairs. It is
+                not accuracy and not a clinical claim.
               </li>
               <li>
-                Coverage is an empirical diagnostic for the prediction sets. It
-                is not a formal guarantee under distribution shift.
+                Coverage is an empirical diagnostic, not a formal guarantee under
+                distribution shift.
               </li>
               <li>
                 Cold and temporal splits are stress tests. A lower score is a
                 generalisation warning, not proof that a pair is inactive.
               </li>
               <li>
-                Numbers come from either the original research checkpoint or the locally retrained model. The page keeps them separate.
+                Numbers come from either the original checkpoint or the locally
+                retrained model; the page keeps them separate.
               </li>
             </ul>
           </div>
@@ -361,7 +371,6 @@ function SplitChart({
   splits: ModelEvidenceData["splits"];
   workLabel: string;
 }) {
-  const reducedMotion = usePrefersReducedMotion();
   const data = splits.map((split) => ({
     label: splitLabel(split.split),
     baseline: split.baseline_roc_auc,
@@ -438,8 +447,7 @@ function SplitChart({
                     fill="#2876b9"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={30}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={320}
+                    isAnimationActive={false}
                   />
                   <Bar
                     dataKey="fusion"
@@ -447,8 +455,7 @@ function SplitChart({
                     fill="#7856a6"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={30}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={320}
+                    isAnimationActive={false}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -561,6 +568,20 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
     return null;
   }
 
+  function handleDownload() {
+    const blob = new Blob([fullSplitSummaryToCsv(status)], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "full_dataset_split_metrics.csv";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 px-5 py-4">
@@ -570,12 +591,19 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
           </p>
           <p className="mt-0.5 text-xs leading-5 text-muted">
             Trained on all valid Network 1 pairs (1,006,838 compounds, 2,312
-            proteins). Kept separate from the 5k pilot checkpoint above.
+            proteins). The 5k pilot is retained as provenance in the model
+            card, not blended into these values.
           </p>
         </div>
-        <Badge tone="purple" size="sm" dot>
-          Full dataset
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge tone="purple" size="sm" dot>
+            Full dataset
+          </Badge>
+          <Button variant="secondary" size="sm" onClick={handleDownload}>
+            <Download aria-hidden />
+            Export
+          </Button>
+        </div>
       </div>
       <Table>
         <TableCaption className="px-4 pb-4 text-left">
@@ -629,33 +657,30 @@ function FullDatasetSplitTable({ status }: { status: FusionStatusData }) {
   );
 }
 
-function SplitCards({
-  splits,
-  fusion,
-}: {
-  splits: ModelEvidenceData["splits"];
-  fusion: Record<string, unknown>;
-}) {
+function SplitCards({ summary }: { summary: Record<string, unknown> }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {splitDefinitions.map((definition) => {
-        const split = findSplit(splits, definition.key);
-        if (!split) {
+        const row = asRecord(summary[definition.key]);
+        if (!Object.keys(row).length) {
           return null;
         }
         const Icon = splitIcons[definition.key as keyof typeof splitIcons] ?? FlaskConical;
-        const counts = fusionSplitCounts(fusion, split.split);
-        const delta = splitDelta(split);
+        const counts = asRecord(row.sample_counts);
+        const rocAuc = numberValue(row, "roc_auc");
+        const accuracy = numberValue(row, "accuracy");
+        const balancedAccuracy = numberValue(row, "balanced_accuracy");
+        const coverage = numberValue(row, "mondrian_coverage_percent");
         return (
-          <Card key={split.split} className="hover-lift p-5">
+          <Card key={definition.key} className="hover-lift p-5">
             <div className="flex items-start justify-between gap-2">
               <span
                 className={`flex size-9 items-center justify-center rounded-md ${splitToneClasses[definition.tone]}`}
               >
                 <Icon className="size-4" aria-hidden />
               </span>
-              <Badge tone="neutral" size="sm">
-                Recorded
+              <Badge tone="purple" size="sm">
+                Full dataset
               </Badge>
             </div>
             <h3 className="mt-3 text-base font-semibold">{definition.label}</h3>
@@ -667,33 +692,38 @@ function SplitCards({
             </p>
             <dl className="mt-4 space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted">Baseline ROC-AUC</dt>
+                <dt className="text-muted">ROC-AUC</dt>
                 <dd className="font-semibold tabular-nums text-ink">
-                  {formatAuc(split.baseline_roc_auc)}
+                  {formatAuc(rocAuc)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted">Fusion V1 ROC-AUC</dt>
+                <dt className="text-muted">Accuracy</dt>
                 <dd className="font-semibold tabular-nums text-ink">
-                  {formatAuc(split.fusion_roc_auc)}
+                  {formatPercent(
+                    accuracy == null ? null : accuracy * 100,
+                  )}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted">Δ ROC-AUC</dt>
+                <dt className="text-muted">Balanced accuracy</dt>
                 <dd className="font-semibold tabular-nums text-ink">
-                  {formatSigned(delta)}
+                  {formatPercent(
+                    balancedAccuracy == null ? null : balancedAccuracy * 100,
+                  )}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted">Coverage</dt>
+                <dt className="text-muted">Mondrian coverage</dt>
                 <dd className="font-semibold tabular-nums text-ink">
-                  {formatPercent(split.empirical_coverage_percent)}
+                  {formatPercent(coverage)}
                 </dd>
               </div>
             </dl>
             <p className="mt-3 border-t border-border/80 pt-3 text-[11px] leading-5 text-muted">
-              {formatCount(counts.train)} train · {formatCount(counts.calibration)} calibration ·{" "}
-              {formatCount(counts.test)} test
+              {formatCount(numberValue(counts, "train"))} train ·{" "}
+              {formatCount(numberValue(counts, "calib"))} calibration ·{" "}
+              {formatCount(numberValue(counts, "test"))} test
             </p>
           </Card>
         );
@@ -703,11 +733,13 @@ function SplitCards({
 }
 
 function ModelIdentityCard({
+  title = "Model identity",
   status,
   pending,
   error,
   onRetry,
 }: {
+  title?: string;
   status?: FusionStatusData;
   pending: boolean;
   error?: unknown;
@@ -717,12 +749,12 @@ function ModelIdentityCard({
     return <ApiErrorState error={error} onRetry={onRetry} />;
   }
   if (pending) {
-    return <ApiLoadingState label="Loading model status" rows={3} />;
+    return <ApiLoadingState label={`Loading ${title.toLowerCase()}`} rows={3} />;
   }
   if (!status) {
     return (
       <Card className="p-5">
-        <h2 className="text-base font-semibold text-ink">Model identity</h2>
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
           Model status is unavailable.
         </p>
@@ -736,24 +768,31 @@ function ModelIdentityCard({
   return (
     <Card className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="flex items-center gap-1 text-base font-semibold text-ink">
-          Model identity
+        <div className="flex items-center gap-1">
+          <h2 className="text-base font-semibold text-ink">{title}</h2>
           <HelpTip
             term={contextHelp.provenance.term}
             definition={contextHelp.provenance.definition}
           />
-        </h2>
+        </div>
         <Badge tone={status.available ? "teal" : "red"} dot>
           {status.available ? "Available" : "Unavailable"}
         </Badge>
       </div>
       <div className="mt-3 rounded-md border border-border bg-[#f8fbfd] p-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-          Locally retrained model
+          {status.variant === "full"
+            ? "Full-dataset locally retrained model"
+            : "Pilot locally retrained model"}
         </p>
         <p className="mt-1 break-all font-mono text-xs leading-5 text-ink">
           {status.model_id ?? "Model ID not reported"}
         </p>
+        {status.description ? (
+          <p className="mt-2 text-xs leading-5 text-muted">
+            {publicText(status.description)}
+          </p>
+        ) : null}
         <p className="mt-1 text-[11px] leading-5 text-muted">
           {status.artifact_version ?? "Version not reported"}
           {status.created_utc

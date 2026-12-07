@@ -1,0 +1,2174 @@
+{
+  "project": "TrustDTI",
+  "generated_utc": "2026-12-06T21:21:57+00:00",
+  "reference_full_model_id": "fusion-v1-full-20261204T184537Z",
+  "note": "Observed spread across seeds (mean, sample SD with ddof=1, min, max). Not a confidence interval.",
+  "experiment_b_pilot_5k": {
+    "n_seeds": 20,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "ddof": 1,
+    "summary": {
+      "random": {
+        "roc_auc": {
+          "n": 20,
+          "mean": 0.8790122447610784,
+          "std": 0.010104283388427357,
+          "min": 0.8628909541355937,
+          "max": 0.9001073145784341
+        },
+        "accuracy": {
+          "n": 20,
+          "mean": 0.796925,
+          "std": 0.011096793040760637,
+          "min": 0.773,
+          "max": 0.8135
+        },
+        "balanced_accuracy": {
+          "n": 20,
+          "mean": 0.798554763970807,
+          "std": 0.008835572328940885,
+          "min": 0.7800470339675792,
+          "max": 0.8174446973603129
+        },
+        "mondrian_coverage_percent": {
+          "n": 20,
+          "mean": 90.0375,
+          "std": 1.3055423353816176,
+          "min": 86.75,
+          "max": 92.60000000000001
+        }
+      },
+      "drugcold": {
+        "roc_auc": {
+          "n": 20,
+          "mean": 0.8758600505023771,
+          "std": 0.008346271887735625,
+          "min": 0.863142294028452,
+          "max": 0.8932631323305509
+        },
+        "accuracy": {
+          "n": 20,
+          "mean": 0.7943749999999999,
+          "std": 0.008526853865412807,
+          "min": 0.7775,
+          "max": 0.8135
+        },
+        "balanced_accuracy": {
+          "n": 20,
+          "mean": 0.7956537182972003,
+          "std": 0.009136950389255716,
+          "min": 0.7745270202248218,
+          "max": 0.8142688416108037
+        },
+        "mondrian_coverage_percent": {
+          "n": 20,
+          "mean": 90.36000000000001,
+          "std": 1.2869384314394356,
+          "min": 88.3,
+          "max": 92.60000000000001
+        }
+      },
+      "targetcold": {
+        "roc_auc": {
+          "n": 20,
+          "mean": 0.8641060856488695,
+          "std": 0.021855795071965136,
+          "min": 0.8028937991952637,
+          "max": 0.8883191307764216
+        },
+        "accuracy": {
+          "n": 20,
+          "mean": 0.797475,
+          "std": 0.01753978560152227,
+          "min": 0.7495,
+          "max": 0.82
+        },
+        "balanced_accuracy": {
+          "n": 20,
+          "mean": 0.7764764224007513,
+          "std": 0.02133938443313618,
+          "min": 0.7211974855377778,
+          "max": 0.8082316123176134
+        },
+        "mondrian_coverage_percent": {
+          "n": 20,
+          "mean": 93.8025,
+          "std": 1.305098806503491,
+          "min": 90.95,
+          "max": 96.8
+        }
+      },
+      "temporal": {
+        "roc_auc": {
+          "n": 20,
+          "mean": 0.6763188446387915,
+          "std": 0.01693587150045566,
+          "min": 0.6379914390918692,
+          "max": 0.7045061215311659
+        },
+        "accuracy": {
+          "n": 20,
+          "mean": 0.613825,
+          "std": 0.01655316395261357,
+          "min": 0.576,
+          "max": 0.641
+        },
+        "balanced_accuracy": {
+          "n": 20,
+          "mean": 0.622064365420677,
+          "std": 0.015899536466898238,
+          "min": 0.5855046799898811,
+          "max": 0.646907713249732
+        },
+        "mondrian_coverage_percent": {
+          "n": 20,
+          "mean": 83.6775,
+          "std": 2.2810128752030545,
+          "min": 79.7,
+          "max": 87.5
+        }
+      }
+    },
+    "per_seed": [
+      {
+        "seed": 1,
+        "model_id": "fusion-v1-pilot-seed1-20261206T204354Z",
+        "created_utc": "2026-12-06T20:44:20+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8647029356405969,
+            "accuracy": 0.789,
+            "balanced_accuracy": 0.7918809814253556,
+            "mondrian_coverage_percent": 88.4,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.1942393779754639,
+            "mean_prediction_set_size": 1.246,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8672304334424128,
+            "accuracy": 0.784,
+            "balanced_accuracy": 0.7845439477581656,
+            "mondrian_coverage_percent": 90.5,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.8400064706802368,
+            "mean_prediction_set_size": 1.3035,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8686240906073456,
+            "accuracy": 0.808,
+            "balanced_accuracy": 0.7897231291687553,
+            "mondrian_coverage_percent": 93.85,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.791806697845459,
+            "mean_prediction_set_size": 1.371,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.703817474371484,
+            "accuracy": 0.6395,
+            "balanced_accuracy": 0.6454220021763659,
+            "mondrian_coverage_percent": 87.5,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.2614833116531372,
+            "mean_prediction_set_size": 1.514,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "model_id": "fusion-v1-pilot-seed2-20261206T204421Z",
+        "created_utc": "2026-12-06T20:44:44+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8833257877770373,
+            "accuracy": 0.802,
+            "balanced_accuracy": 0.8005709470930744,
+            "mondrian_coverage_percent": 89.8,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.8088510036468506,
+            "mean_prediction_set_size": 1.232,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8750424226195851,
+            "accuracy": 0.799,
+            "balanced_accuracy": 0.8040765153567289,
+            "mondrian_coverage_percent": 90.85,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.9203487634658813,
+            "mean_prediction_set_size": 1.2915,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8800211344885047,
+            "accuracy": 0.7975,
+            "balanced_accuracy": 0.7765332664977713,
+            "mondrian_coverage_percent": 96.8,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.3524632453918457,
+            "mean_prediction_set_size": 1.4635,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6819945871931705,
+            "accuracy": 0.624,
+            "balanced_accuracy": 0.633316468504933,
+            "mondrian_coverage_percent": 87.0,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.4710197448730469,
+            "mean_prediction_set_size": 1.536,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 3,
+        "model_id": "fusion-v1-pilot-seed3-20261206T204444Z",
+        "created_utc": "2026-12-06T20:45:06+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8705350218611533,
+            "accuracy": 0.7875,
+            "balanced_accuracy": 0.7899725844787907,
+            "mondrian_coverage_percent": 91.10000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.790306806564331,
+            "mean_prediction_set_size": 1.2935,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8639528644479247,
+            "accuracy": 0.783,
+            "balanced_accuracy": 0.7825149270538516,
+            "mondrian_coverage_percent": 88.3,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.278317928314209,
+            "mean_prediction_set_size": 1.2325,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8277900460171876,
+            "accuracy": 0.772,
+            "balanced_accuracy": 0.7479350972502585,
+            "mondrian_coverage_percent": 92.7,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 3.0959255695343018,
+            "mean_prediction_set_size": 1.424,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6780092676247496,
+            "accuracy": 0.615,
+            "balanced_accuracy": 0.6229747148037055,
+            "mondrian_coverage_percent": 80.80000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.7730010747909546,
+            "mean_prediction_set_size": 1.418,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 4,
+        "model_id": "fusion-v1-pilot-seed4-20261206T204507Z",
+        "created_utc": "2026-12-06T20:45:29+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.9001073145784341,
+            "accuracy": 0.8135,
+            "balanced_accuracy": 0.8174446973603129,
+            "mondrian_coverage_percent": 88.6,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.527367353439331,
+            "mean_prediction_set_size": 1.1675,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8726729830963376,
+            "accuracy": 0.7965,
+            "balanced_accuracy": 0.8005898171182924,
+            "mondrian_coverage_percent": 91.60000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.428572177886963,
+            "mean_prediction_set_size": 1.3195,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8260852875961325,
+            "accuracy": 0.764,
+            "balanced_accuracy": 0.7415744290752758,
+            "mondrian_coverage_percent": 90.95,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.8083832263946533,
+            "mean_prediction_set_size": 1.4285,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6627280265339968,
+            "accuracy": 0.6055,
+            "balanced_accuracy": 0.6123488690526384,
+            "mondrian_coverage_percent": 83.6,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.2857476472854614,
+            "mean_prediction_set_size": 1.49,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 5,
+        "model_id": "fusion-v1-pilot-seed5-20261206T204530Z",
+        "created_utc": "2026-12-06T20:45:51+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.878502919711089,
+            "accuracy": 0.7895,
+            "balanced_accuracy": 0.7963297156582869,
+            "mondrian_coverage_percent": 92.60000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.1447170972824097,
+            "mean_prediction_set_size": 1.3285,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8809561617363021,
+            "accuracy": 0.794,
+            "balanced_accuracy": 0.79512080197692,
+            "mondrian_coverage_percent": 91.25,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.6269164085388184,
+            "mean_prediction_set_size": 1.2785,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8693658298673674,
+            "accuracy": 0.7985,
+            "balanced_accuracy": 0.7768990557218918,
+            "mondrian_coverage_percent": 92.80000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.4177072048187256,
+            "mean_prediction_set_size": 1.345,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6559956472680986,
+            "accuracy": 0.602,
+            "balanced_accuracy": 0.6104847031990973,
+            "mondrian_coverage_percent": 83.25,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.7944326400756836,
+            "mean_prediction_set_size": 1.5075,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 6,
+        "model_id": "fusion-v1-pilot-seed6-20261206T211415Z",
+        "created_utc": "2026-12-06T21:14:37+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8949428004912996,
+            "accuracy": 0.8135,
+            "balanced_accuracy": 0.8100437642265176,
+            "mondrian_coverage_percent": 89.9,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.8377515077590942,
+            "mean_prediction_set_size": 1.21,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.880483934411257,
+            "accuracy": 0.8055,
+            "balanced_accuracy": 0.8047765534462735,
+            "mondrian_coverage_percent": 91.5,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.2069363594055176,
+            "mean_prediction_set_size": 1.2995,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8883191307764216,
+            "accuracy": 0.82,
+            "balanced_accuracy": 0.8082316123176134,
+            "mondrian_coverage_percent": 93.85,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.7153509855270386,
+            "mean_prediction_set_size": 1.342,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6806574472271412,
+            "accuracy": 0.6215,
+            "balanced_accuracy": 0.6299665915780259,
+            "mondrian_coverage_percent": 84.89999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.1993818283081055,
+            "mean_prediction_set_size": 1.4955,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 7,
+        "model_id": "fusion-v1-pilot-seed7-20261206T211438Z",
+        "created_utc": "2026-12-06T21:15:00+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8835930262291921,
+            "accuracy": 0.8035,
+            "balanced_accuracy": 0.8013579905345188,
+            "mondrian_coverage_percent": 90.95,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.3834000825881958,
+            "mean_prediction_set_size": 1.2555,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.868718727912994,
+            "accuracy": 0.794,
+            "balanced_accuracy": 0.7947243385963328,
+            "mondrian_coverage_percent": 90.2,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.5744924545288086,
+            "mean_prediction_set_size": 1.307,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8028937991952637,
+            "accuracy": 0.7495,
+            "balanced_accuracy": 0.7211974855377778,
+            "mondrian_coverage_percent": 93.35,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.7443299293518066,
+            "mean_prediction_set_size": 1.5185,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6761260284533748,
+            "accuracy": 0.6155,
+            "balanced_accuracy": 0.6264330084846148,
+            "mondrian_coverage_percent": 83.39999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.1521358489990234,
+            "mean_prediction_set_size": 1.4765,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 8,
+        "model_id": "fusion-v1-pilot-seed8-20261206T211501Z",
+        "created_utc": "2026-12-06T21:15:22+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8833939073824884,
+            "accuracy": 0.7965,
+            "balanced_accuracy": 0.8023200489622764,
+            "mondrian_coverage_percent": 90.05,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.2978575229644775,
+            "mean_prediction_set_size": 1.2425,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.882034500617009,
+            "accuracy": 0.793,
+            "balanced_accuracy": 0.7911094643696699,
+            "mondrian_coverage_percent": 92.55,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.9709159135818481,
+            "mean_prediction_set_size": 1.325,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8727211557133115,
+            "accuracy": 0.813,
+            "balanced_accuracy": 0.7938416448773703,
+            "mondrian_coverage_percent": 94.5,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.9506380558013916,
+            "mean_prediction_set_size": 1.405,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6930912427370813,
+            "accuracy": 0.641,
+            "balanced_accuracy": 0.6455896466015363,
+            "mondrian_coverage_percent": 81.35,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.1751543283462524,
+            "mean_prediction_set_size": 1.4165,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 9,
+        "model_id": "fusion-v1-pilot-seed9-20261206T211523Z",
+        "created_utc": "2026-12-06T21:15:45+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8633615034101723,
+            "accuracy": 0.78,
+            "balanced_accuracy": 0.7905227812920508,
+            "mondrian_coverage_percent": 86.75,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.055040955543518,
+            "mean_prediction_set_size": 1.203,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8822296187205442,
+            "accuracy": 0.799,
+            "balanced_accuracy": 0.7989224914090952,
+            "mondrian_coverage_percent": 89.25,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.8180102109909058,
+            "mean_prediction_set_size": 1.2255,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8569289962472736,
+            "accuracy": 0.803,
+            "balanced_accuracy": 0.7817886641467853,
+            "mondrian_coverage_percent": 92.60000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.654573678970337,
+            "mean_prediction_set_size": 1.3795,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6710665799332636,
+            "accuracy": 0.603,
+            "balanced_accuracy": 0.6109284088034405,
+            "mondrian_coverage_percent": 84.1,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.6218969821929932,
+            "mean_prediction_set_size": 1.4905,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 10,
+        "model_id": "fusion-v1-pilot-seed10-20261206T211546Z",
+        "created_utc": "2026-12-06T21:16:07+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.882444424881891,
+            "accuracy": 0.8045,
+            "balanced_accuracy": 0.7997147360522487,
+            "mondrian_coverage_percent": 91.05,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.369406223297119,
+            "mean_prediction_set_size": 1.282,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.879318415101311,
+            "accuracy": 0.799,
+            "balanced_accuracy": 0.8016977350732055,
+            "mondrian_coverage_percent": 90.55,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.2098841667175293,
+            "mean_prediction_set_size": 1.2755,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8703333649447478,
+            "accuracy": 0.802,
+            "balanced_accuracy": 0.7810412799913294,
+            "mondrian_coverage_percent": 94.85,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.086793899536133,
+            "mean_prediction_set_size": 1.414,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.679287179919611,
+            "accuracy": 0.6105,
+            "balanced_accuracy": 0.6191108621541204,
+            "mondrian_coverage_percent": 83.35000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.196867823600769,
+            "mean_prediction_set_size": 1.454,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 11,
+        "model_id": "fusion-v1-pilot-seed11-20261206T211608Z",
+        "created_utc": "2026-12-06T21:16:30+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8808085063571311,
+            "accuracy": 0.8035,
+            "balanced_accuracy": 0.8033764268437358,
+            "mondrian_coverage_percent": 91.05,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.781065821647644,
+            "mean_prediction_set_size": 1.281,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8701613564444499,
+            "accuracy": 0.7775,
+            "balanced_accuracy": 0.7745270202248218,
+            "mondrian_coverage_percent": 91.14999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.164130210876465,
+            "mean_prediction_set_size": 1.3075,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8747092878851512,
+            "accuracy": 0.799,
+            "balanced_accuracy": 0.7868126210830071,
+            "mondrian_coverage_percent": 94.45,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.432591438293457,
+            "mean_prediction_set_size": 1.395,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6683862768482045,
+            "accuracy": 0.6235,
+            "balanced_accuracy": 0.6308540027867121,
+            "mondrian_coverage_percent": 82.8,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.56387197971344,
+            "mean_prediction_set_size": 1.459,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 12,
+        "model_id": "fusion-v1-pilot-seed12-20261206T211631Z",
+        "created_utc": "2026-12-06T21:16:52+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8806471152919082,
+            "accuracy": 0.8055,
+            "balanced_accuracy": 0.8014355420853403,
+            "mondrian_coverage_percent": 89.45,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.1964123249053955,
+            "mean_prediction_set_size": 1.224,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8794502236074224,
+            "accuracy": 0.7995,
+            "balanced_accuracy": 0.797558221477729,
+            "mondrian_coverage_percent": 89.5,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.6339836120605469,
+            "mean_prediction_set_size": 1.237,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8806590076725419,
+            "accuracy": 0.816,
+            "balanced_accuracy": 0.8037156959704479,
+            "mondrian_coverage_percent": 93.7,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.4799118041992188,
+            "mean_prediction_set_size": 1.356,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6962754829564848,
+            "accuracy": 0.619,
+            "balanced_accuracy": 0.6274880641184715,
+            "mondrian_coverage_percent": 86.35000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.4174085855484009,
+            "mean_prediction_set_size": 1.51,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 13,
+        "model_id": "fusion-v1-pilot-seed13-20261206T211653Z",
+        "created_utc": "2026-12-06T21:17:15+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8741348810107691,
+            "accuracy": 0.799,
+            "balanced_accuracy": 0.8016881086224749,
+            "mondrian_coverage_percent": 90.3,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.7505662441253662,
+            "mean_prediction_set_size": 1.273,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8710933567475059,
+            "accuracy": 0.7935,
+            "balanced_accuracy": 0.7992603155723966,
+            "mondrian_coverage_percent": 88.44999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.098212242126465,
+            "mean_prediction_set_size": 1.217,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8460975708885968,
+            "accuracy": 0.7875,
+            "balanced_accuracy": 0.761809121247838,
+            "mondrian_coverage_percent": 92.25,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.337596893310547,
+            "mean_prediction_set_size": 1.37,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6580053726524763,
+            "accuracy": 0.5915,
+            "balanced_accuracy": 0.6010956115307241,
+            "mondrian_coverage_percent": 81.15,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.8605632781982422,
+            "mean_prediction_set_size": 1.4335,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 14,
+        "model_id": "fusion-v1-pilot-seed14-20261206T211716Z",
+        "created_utc": "2026-12-06T21:17:38+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8689431190814543,
+            "accuracy": 0.787,
+            "balanced_accuracy": 0.7893364521632691,
+            "mondrian_coverage_percent": 89.7,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.5261021852493286,
+            "mean_prediction_set_size": 1.268,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8845129156768056,
+            "accuracy": 0.8,
+            "balanced_accuracy": 0.8027355973260517,
+            "mondrian_coverage_percent": 92.60000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.9364392757415771,
+            "mean_prediction_set_size": 1.328,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8700906344410875,
+            "accuracy": 0.7985,
+            "balanced_accuracy": 0.7650696128504915,
+            "mondrian_coverage_percent": 96.05,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.7297046184539795,
+            "mean_prediction_set_size": 1.469,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6771670300635644,
+            "accuracy": 0.616,
+            "balanced_accuracy": 0.6244764876184051,
+            "mondrian_coverage_percent": 82.19999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.775669813156128,
+            "mean_prediction_set_size": 1.4425,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 15,
+        "model_id": "fusion-v1-pilot-seed15-20261206T211739Z",
+        "created_utc": "2026-12-06T21:18:02+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8919382018939346,
+            "accuracy": 0.809,
+            "balanced_accuracy": 0.804318573386823,
+            "mondrian_coverage_percent": 90.9,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.977468729019165,
+            "mean_prediction_set_size": 1.245,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8839296370907059,
+            "accuracy": 0.8005,
+            "balanced_accuracy": 0.8005784006335112,
+            "mondrian_coverage_percent": 89.9,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.8695464134216309,
+            "mean_prediction_set_size": 1.244,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8727990552703001,
+            "accuracy": 0.793,
+            "balanced_accuracy": 0.7663013290341809,
+            "mondrian_coverage_percent": 93.8,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.4551899433135986,
+            "mean_prediction_set_size": 1.3675,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6545009014652323,
+            "accuracy": 0.6,
+            "balanced_accuracy": 0.6084769855323865,
+            "mondrian_coverage_percent": 81.35,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.9853739738464355,
+            "mean_prediction_set_size": 1.453,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 16,
+        "model_id": "fusion-v1-pilot-seed16-20261206T211803Z",
+        "created_utc": "2026-12-06T21:18:25+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8713671290415888,
+            "accuracy": 0.7845,
+            "balanced_accuracy": 0.7888470389979501,
+            "mondrian_coverage_percent": 88.55,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.3127094507217407,
+            "mean_prediction_set_size": 1.2245,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.863142294028452,
+            "accuracy": 0.789,
+            "balanced_accuracy": 0.7952837463506168,
+            "mondrian_coverage_percent": 89.45,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.3448641300201416,
+            "mean_prediction_set_size": 1.2805,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8811726931570318,
+            "accuracy": 0.805,
+            "balanced_accuracy": 0.7733619642429743,
+            "mondrian_coverage_percent": 94.25,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 3.7635509967803955,
+            "mean_prediction_set_size": 1.371,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6379914390918692,
+            "accuracy": 0.576,
+            "balanced_accuracy": 0.5855046799898811,
+            "mondrian_coverage_percent": 79.7,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.799691915512085,
+            "mean_prediction_set_size": 1.4455,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 17,
+        "model_id": "fusion-v1-pilot-seed17-20261206T211826Z",
+        "created_utc": "2026-12-06T21:18:49+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8789493651252771,
+            "accuracy": 0.793,
+            "balanced_accuracy": 0.7922603552280225,
+            "mondrian_coverage_percent": 89.60000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.5630855560302734,
+            "mean_prediction_set_size": 1.248,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8841891026539176,
+            "accuracy": 0.794,
+            "balanced_accuracy": 0.7945261069060392,
+            "mondrian_coverage_percent": 91.14999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.6317585706710815,
+            "mean_prediction_set_size": 1.275,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8701143430019102,
+            "accuracy": 0.8105,
+            "balanced_accuracy": 0.7873940453127046,
+            "mondrian_coverage_percent": 93.89999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 3.4379706382751465,
+            "mean_prediction_set_size": 1.4005,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.7045061215311659,
+            "accuracy": 0.6385,
+            "balanced_accuracy": 0.646907713249732,
+            "mondrian_coverage_percent": 82.8,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.0067578554153442,
+            "mean_prediction_set_size": 1.4265,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 18,
+        "model_id": "fusion-v1-pilot-seed18-20261206T211850Z",
+        "created_utc": "2026-12-06T21:19:12+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8815965977925055,
+            "accuracy": 0.804,
+            "balanced_accuracy": 0.8105164094889563,
+            "mondrian_coverage_percent": 91.60000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.6080372333526611,
+            "mean_prediction_set_size": 1.281,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8640493856374394,
+            "accuracy": 0.7815,
+            "balanced_accuracy": 0.7834360298032524,
+            "mondrian_coverage_percent": 88.64999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.6292533874511719,
+            "mean_prediction_set_size": 1.2425,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8732912901521412,
+            "accuracy": 0.801,
+            "balanced_accuracy": 0.7978472626773061,
+            "mondrian_coverage_percent": 93.0,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.5705498456954956,
+            "mean_prediction_set_size": 1.3475,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.675183405008854,
+            "accuracy": 0.5955,
+            "balanced_accuracy": 0.6049243291211417,
+            "mondrian_coverage_percent": 86.1,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.6443861722946167,
+            "mean_prediction_set_size": 1.529,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 19,
+        "model_id": "fusion-v1-pilot-seed19-20261206T211913Z",
+        "created_utc": "2026-12-06T21:19:36+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8840593835280508,
+            "accuracy": 0.8005,
+            "balanced_accuracy": 0.7991110915485578,
+            "mondrian_coverage_percent": 90.14999999999999,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.7320488691329956,
+            "mean_prediction_set_size": 1.2255,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8707695437246178,
+            "accuracy": 0.7915,
+            "balanced_accuracy": 0.7928234938802452,
+            "mondrian_coverage_percent": 88.85,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.1798129081726074,
+            "mean_prediction_set_size": 1.2295,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8794577739241958,
+            "accuracy": 0.809,
+            "balanced_accuracy": 0.7877993488048627,
+            "mondrian_coverage_percent": 94.8,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.461054801940918,
+            "mean_prediction_set_size": 1.4225,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6840013010010481,
+            "accuracy": 0.6245,
+            "balanced_accuracy": 0.6342229530314529,
+            "mondrian_coverage_percent": 84.7,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 2.4035680294036865,
+            "mean_prediction_set_size": 1.4865,
+            "empty_set_count": 0
+          }
+        }
+      },
+      {
+        "seed": 20,
+        "model_id": "fusion-v1-pilot-seed20-20261206T211937Z",
+        "created_utc": "2026-12-06T21:19:59+00:00",
+        "sample_caps": {
+          "train": 5000,
+          "calib": 1000,
+          "test": 2000
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.8628909541355937,
+            "accuracy": 0.773,
+            "balanced_accuracy": 0.7800470339675792,
+            "mondrian_coverage_percent": 90.25,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.138480544090271,
+            "mean_prediction_set_size": 1.296,
+            "empty_set_count": 0
+          },
+          "drugcold": {
+            "roc_auc": 0.8932631323305509,
+            "accuracy": 0.8135,
+            "balanced_accuracy": 0.8142688416108037,
+            "mondrian_coverage_percent": 90.95,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.9638856649398804,
+            "mean_prediction_set_size": 1.23,
+            "empty_set_count": 0
+          },
+          "targetcold": {
+            "roc_auc": 0.8706472211308758,
+            "accuracy": 0.8025,
+            "balanced_accuracy": 0.7806517822063864,
+            "mondrian_coverage_percent": 93.60000000000001,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 3.1853690147399902,
+            "mean_prediction_set_size": 1.3865,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.6875860808949602,
+            "accuracy": 0.6145,
+            "balanced_accuracy": 0.6207612060761567,
+            "mondrian_coverage_percent": 87.15,
+            "sample_counts": {
+              "train": 5000,
+              "calib": 1000,
+              "test": 2000
+            },
+            "temperature": 1.24396812915802,
+            "mean_prediction_set_size": 1.538,
+            "empty_set_count": 0
+          }
+        }
+      }
+    ],
+    "temporal_comparison": {
+      "recorded_week12_temporal_roc_auc": 0.7084,
+      "local_seed42_repro_temporal_roc_auc": 0.6465
+    }
+  },
+  "experiment_a_full_dataset": {
+    "n_seeds": 5,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "ddof": 1,
+    "summary": {
+      "random": {
+        "roc_auc": {
+          "n": 5,
+          "mean": 0.9847665977597975,
+          "std": 0.00012359305609160575,
+          "min": 0.9845799292392161,
+          "max": 0.9848710548624773
+        },
+        "accuracy": {
+          "n": 5,
+          "mean": 0.9404259785331449,
+          "std": 0.0007734895452998101,
+          "min": 0.9394827803355771,
+          "max": 0.9414454442407535
+        },
+        "balanced_accuracy": {
+          "n": 5,
+          "mean": 0.9429317018443424,
+          "std": 0.0004948075706904984,
+          "min": 0.9424228270676422,
+          "max": 0.9435905266437845
+        },
+        "mondrian_coverage_percent": {
+          "n": 5,
+          "mean": 90.05079835989868,
+          "std": 0.04775215751548387,
+          "min": 89.9998600596146,
+          "max": 90.11251206985824
+        }
+      },
+      "drugcold": {
+        "roc_auc": {
+          "n": 5,
+          "mean": 0.9613134794117496,
+          "std": 0.001215190116126606,
+          "min": 0.9598869602087567,
+          "max": 0.9628991719720424
+        },
+        "accuracy": {
+          "n": 5,
+          "mean": 0.8883310159588639,
+          "std": 0.0025427572377921584,
+          "min": 0.8851604097555991,
+          "max": 0.8916162135925874
+        },
+        "balanced_accuracy": {
+          "n": 5,
+          "mean": 0.8962397799545032,
+          "std": 0.0021210945969000533,
+          "min": 0.8937893997378479,
+          "max": 0.8989294168078785
+        },
+        "mondrian_coverage_percent": {
+          "n": 5,
+          "mean": 89.31321779305662,
+          "std": 0.1591469815133522,
+          "min": 89.11563881073073,
+          "max": 89.4714561505308
+        }
+      },
+      "targetcold": {
+        "roc_auc": {
+          "n": 5,
+          "mean": 0.9024348953908733,
+          "std": 0.002964217864436456,
+          "min": 0.8983354927355798,
+          "max": 0.9051878987404063
+        },
+        "accuracy": {
+          "n": 5,
+          "mean": 0.8400363148779262,
+          "std": 0.004010786121917232,
+          "min": 0.8372730320129617,
+          "max": 0.8470557014358344
+        },
+        "balanced_accuracy": {
+          "n": 5,
+          "mean": 0.8082221244485293,
+          "std": 0.0069302643595502015,
+          "min": 0.8029915755716268,
+          "max": 0.8202636413808817
+        },
+        "mondrian_coverage_percent": {
+          "n": 5,
+          "mean": 93.34381809039611,
+          "std": 0.1295433729411986,
+          "min": 93.19626794793005,
+          "max": 93.53176155092463
+        }
+      },
+      "temporal": {
+        "roc_auc": {
+          "n": 5,
+          "mean": 0.8025712521435757,
+          "std": 0.009831653865619945,
+          "min": 0.7900485588723402,
+          "max": 0.8124958825080019
+        },
+        "accuracy": {
+          "n": 5,
+          "mean": 0.7155510984297965,
+          "std": 0.008893063864468581,
+          "min": 0.7042779074473311,
+          "max": 0.7245156905815785
+        },
+        "balanced_accuracy": {
+          "n": 5,
+          "mean": 0.7210735507127677,
+          "std": 0.00864322075036763,
+          "min": 0.7101654344906381,
+          "max": 0.7299219950004515
+        },
+        "mondrian_coverage_percent": {
+          "n": 5,
+          "mean": 69.27400039197819,
+          "std": 0.7931126893290081,
+          "min": 68.24773021719155,
+          "max": 70.2603091537089
+        }
+      }
+    },
+    "per_seed": [
+      {
+        "seed": 1,
+        "model_id": "fusion-v1-full-seed1-20261206T204552Z",
+        "created_utc": "2026-12-06T20:49:16+00:00",
+        "sample_caps": {
+          "train": null,
+          "calib": null,
+          "test": null
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.9848522580276271,
+            "accuracy": 0.9414454442407535,
+            "balanced_accuracy": 0.9435905266437845,
+            "mondrian_coverage_percent": 90.04918904546663,
+            "sample_counts": {
+              "train": 1333906,
+              "calib": 285834,
+              "test": 285836
+            },
+            "temperature": 1.131603717803955,
+            "mean_prediction_set_size": 0.9329860479435761,
+            "empty_set_count": 19155
+          },
+          "drugcold": {
+            "roc_auc": 0.9622063879841608,
+            "accuracy": 0.8897732622428536,
+            "balanced_accuracy": 0.8976055870425128,
+            "mondrian_coverage_percent": 89.4714561505308,
+            "sample_counts": {
+              "train": 1327910,
+              "calib": 303649,
+              "test": 274017
+            },
+            "temperature": 1.5577425956726074,
+            "mean_prediction_set_size": 0.9940259180999719,
+            "empty_set_count": 1637
+          },
+          "targetcold": {
+            "roc_auc": 0.9051878987404063,
+            "accuracy": 0.8470557014358344,
+            "balanced_accuracy": 0.8202636413808817,
+            "mondrian_coverage_percent": 93.25381306218225,
+            "sample_counts": {
+              "train": 1297577,
+              "calib": 250019,
+              "test": 357980
+            },
+            "temperature": 3.0182011127471924,
+            "mean_prediction_set_size": 1.2576624392424158,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.8124958825080019,
+            "accuracy": 0.7245156905815785,
+            "balanced_accuracy": 0.7299219950004515,
+            "mondrian_coverage_percent": 69.75277375476928,
+            "sample_counts": {
+              "train": 724910,
+              "calib": 127926,
+              "test": 392879
+            },
+            "temperature": 1.0704983472824097,
+            "mean_prediction_set_size": 0.938741953629489,
+            "empty_set_count": 24067
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "model_id": "fusion-v1-full-seed2-20261206T204917Z",
+        "created_utc": "2026-12-06T20:52:15+00:00",
+        "sample_caps": {
+          "train": null,
+          "calib": null,
+          "test": null
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.9848710548624773,
+            "accuracy": 0.9409101722666144,
+            "balanced_accuracy": 0.943307101208867,
+            "mondrian_coverage_percent": 90.00965588659231,
+            "sample_counts": {
+              "train": 1333906,
+              "calib": 285834,
+              "test": 285836
+            },
+            "temperature": 1.129103660583496,
+            "mean_prediction_set_size": 0.9322688534684225,
+            "empty_set_count": 19360
+          },
+          "drugcold": {
+            "roc_auc": 0.9598869602087567,
+            "accuracy": 0.8851604097555991,
+            "balanced_accuracy": 0.8937893997378479,
+            "mondrian_coverage_percent": 89.43350230095213,
+            "sample_counts": {
+              "train": 1327910,
+              "calib": 303649,
+              "test": 274017
+            },
+            "temperature": 1.6051273345947266,
+            "mean_prediction_set_size": 0.9995657203750132,
+            "empty_set_count": 119
+          },
+          "targetcold": {
+            "roc_auc": 0.902967855424079,
+            "accuracy": 0.8377786468517794,
+            "balanced_accuracy": 0.806771296770433,
+            "mondrian_coverage_percent": 93.19626794793005,
+            "sample_counts": {
+              "train": 1297577,
+              "calib": 250019,
+              "test": 357980
+            },
+            "temperature": 2.933098316192627,
+            "mean_prediction_set_size": 1.2695848930107827,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.7900485588723402,
+            "accuracy": 0.7042779074473311,
+            "balanced_accuracy": 0.7101654344906381,
+            "mondrian_coverage_percent": 68.76773764950532,
+            "sample_counts": {
+              "train": 724910,
+              "calib": 127926,
+              "test": 392879
+            },
+            "temperature": 1.0647175312042236,
+            "mean_prediction_set_size": 0.9524153747082436,
+            "empty_set_count": 18695
+          }
+        }
+      },
+      {
+        "seed": 3,
+        "model_id": "fusion-v1-full-seed3-20261206T205216Z",
+        "created_utc": "2026-12-06T20:55:40+00:00",
+        "sample_caps": {
+          "train": null,
+          "calib": null,
+          "test": null
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.984828122534087,
+            "accuracy": 0.939955079136288,
+            "balanced_accuracy": 0.9427299114717314,
+            "mondrian_coverage_percent": 89.9998600596146,
+            "sample_counts": {
+              "train": 1333906,
+              "calib": 285834,
+              "test": 285836
+            },
+            "temperature": 1.1391524076461792,
+            "mean_prediction_set_size": 0.9318525308218699,
+            "empty_set_count": 19479
+          },
+          "drugcold": {
+            "roc_auc": 0.9607297919858001,
+            "accuracy": 0.8884813715937332,
+            "balanced_accuracy": 0.8963328249355486,
+            "mondrian_coverage_percent": 89.11563881073073,
+            "sample_counts": {
+              "train": 1327910,
+              "calib": 303649,
+              "test": 274017
+            },
+            "temperature": 1.4942976236343384,
+            "mean_prediction_set_size": 0.9902414813679443,
+            "empty_set_count": 2674
+          },
+          "targetcold": {
+            "roc_auc": 0.9050940950488765,
+            "accuracy": 0.8394519246885301,
+            "balanced_accuracy": 0.8068240510233463,
+            "mondrian_coverage_percent": 93.38734007486453,
+            "sample_counts": {
+              "train": 1297577,
+              "calib": 250019,
+              "test": 357980
+            },
+            "temperature": 2.827347993850708,
+            "mean_prediction_set_size": 1.2662606849544666,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.7951059048315168,
+            "accuracy": 0.7078897064999656,
+            "balanced_accuracy": 0.7136987208022239,
+            "mondrian_coverage_percent": 68.24773021719155,
+            "sample_counts": {
+              "train": 724910,
+              "calib": 127926,
+              "test": 392879
+            },
+            "temperature": 1.0572463274002075,
+            "mean_prediction_set_size": 0.9381005347702474,
+            "empty_set_count": 24319
+          }
+        }
+      },
+      {
+        "seed": 4,
+        "model_id": "fusion-v1-full-seed4-20261206T205540Z",
+        "created_utc": "2026-12-06T20:59:03+00:00",
+        "sample_caps": {
+          "train": null,
+          "calib": null,
+          "test": null
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.9845799292392161,
+            "accuracy": 0.9394827803355771,
+            "balanced_accuracy": 0.9424228270676422,
+            "mondrian_coverage_percent": 90.08277473796163,
+            "sample_counts": {
+              "train": 1333906,
+              "calib": 285834,
+              "test": 285836
+            },
+            "temperature": 1.151559591293335,
+            "mean_prediction_set_size": 0.9339656306413467,
+            "empty_set_count": 18875
+          },
+          "drugcold": {
+            "roc_auc": 0.9628991719720424,
+            "accuracy": 0.8916162135925874,
+            "balanced_accuracy": 0.8989294168078785,
+            "mondrian_coverage_percent": 89.37146235452545,
+            "sample_counts": {
+              "train": 1327910,
+              "calib": 303649,
+              "test": 274017
+            },
+            "temperature": 1.5515409708023071,
+            "mean_prediction_set_size": 0.9906429163154111,
+            "empty_set_count": 2564
+          },
+          "targetcold": {
+            "roc_auc": 0.9005891350054249,
+            "accuracy": 0.8386222694005252,
+            "balanced_accuracy": 0.8042600574963592,
+            "mondrian_coverage_percent": 93.53176155092463,
+            "sample_counts": {
+              "train": 1297577,
+              "calib": 250019,
+              "test": 357980
+            },
+            "temperature": 3.025268316268921,
+            "mean_prediction_set_size": 1.2825074026481926,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.8111358040648051,
+            "accuracy": 0.721036247801486,
+            "balanced_accuracy": 0.72694103317491,
+            "mondrian_coverage_percent": 70.2603091537089,
+            "sample_counts": {
+              "train": 724910,
+              "calib": 127926,
+              "test": 392879
+            },
+            "temperature": 1.0562493801116943,
+            "mean_prediction_set_size": 0.9485414084234586,
+            "empty_set_count": 20217
+          }
+        }
+      },
+      {
+        "seed": 5,
+        "model_id": "fusion-v1-full-seed5-20261206T205903Z",
+        "created_utc": "2026-12-06T21:02:26+00:00",
+        "sample_caps": {
+          "train": null,
+          "calib": null,
+          "test": null
+        },
+        "splits": {
+          "random": {
+            "roc_auc": 0.9847016241355802,
+            "accuracy": 0.9403364166864916,
+            "balanced_accuracy": 0.9426081428296866,
+            "mondrian_coverage_percent": 90.11251206985824,
+            "sample_counts": {
+              "train": 1333906,
+              "calib": 285834,
+              "test": 285836
+            },
+            "temperature": 1.1206504106521606,
+            "mean_prediction_set_size": 0.9341545501616312,
+            "empty_set_count": 18821
+          },
+          "drugcold": {
+            "roc_auc": 0.9608450849079873,
+            "accuracy": 0.8866238226095461,
+            "balanced_accuracy": 0.8945416712487282,
+            "mondrian_coverage_percent": 89.17402934854407,
+            "sample_counts": {
+              "train": 1327910,
+              "calib": 303649,
+              "test": 274017
+            },
+            "temperature": 1.5821936130523682,
+            "mean_prediction_set_size": 0.9943032731545853,
+            "empty_set_count": 1561
+          },
+          "targetcold": {
+            "roc_auc": 0.8983354927355798,
+            "accuracy": 0.8372730320129617,
+            "balanced_accuracy": 0.8029915755716268,
+            "mondrian_coverage_percent": 93.34990781607911,
+            "sample_counts": {
+              "train": 1297577,
+              "calib": 250019,
+              "test": 357980
+            },
+            "temperature": 2.937354564666748,
+            "mean_prediction_set_size": 1.2837476954019778,
+            "empty_set_count": 0
+          },
+          "temporal": {
+            "roc_auc": 0.8040701104412145,
+            "accuracy": 0.720035939818621,
+            "balanced_accuracy": 0.7246405700956153,
+            "mondrian_coverage_percent": 69.34145118471591,
+            "sample_counts": {
+              "train": 724910,
+              "calib": 127926,
+              "test": 392879
+            },
+            "temperature": 1.0872482061386108,
+            "mean_prediction_set_size": 0.9442525561305135,
+            "empty_set_count": 21902
+          }
+        }
+      }
+    ]
+  },
+  "targetcold_audit": {
+    "reference_model_id": "fusion-v1-full-20261204T184537Z",
+    "reference_seed": 42,
+    "reference_best_epoch": 38,
+    "reference_best_val_auc": 0.9868304886869149,
+    "reference_test_roc_auc": 0.8920398958324951,
+    "reference_test_accuracy": 0.8325101961003408,
+    "five_seed_test_roc_auc_mean": 0.9024348953908733,
+    "five_seed_test_roc_auc_std": 0.002964217864436456,
+    "five_seed_test_roc_auc_min": 0.8983354927355798,
+    "five_seed_test_roc_auc_max": 0.9051878987404063,
+    "config_and_counts_identical": true,
+    "scaler_max_abs_mean_diff": 0.0,
+    "scaler_max_abs_scale_diff": 0.0,
+    "sampled_pairs_sha256": "e6fbfdff4bd2b34f3a5198fec084732bb912780303f936b4e71d330d52df0e85",
+    "partition_profile": {
+      "train": {
+        "rows": 1297577,
+        "unique_proteins": 1618,
+        "unique_compounds": 789456
+      },
+      "calib": {
+        "rows": 250019,
+        "unique_proteins": 347,
+        "unique_compounds": 177272
+      },
+      "test": {
+        "rows": 357980,
+        "unique_proteins": 347,
+        "unique_compounds": 276149
+      }
+    },
+    "seed_runs": [
+      {
+        "seed": 1,
+        "model_id": "fusion-v1-full-seed1-20261206T204552Z",
+        "best_epoch": 40,
+        "best_val_auc": 0.9865516408970858,
+        "test_roc_auc": 0.9051878987404063,
+        "test_accuracy": 0.8470557014358344
+      },
+      {
+        "seed": 2,
+        "model_id": "fusion-v1-full-seed2-20261206T204917Z",
+        "best_epoch": 38,
+        "best_val_auc": 0.9863000304472261,
+        "test_roc_auc": 0.902967855424079,
+        "test_accuracy": 0.8377786468517794
+      },
+      {
+        "seed": 3,
+        "model_id": "fusion-v1-full-seed3-20261206T205216Z",
+        "best_epoch": 38,
+        "best_val_auc": 0.9867066121808914,
+        "test_roc_auc": 0.9050940950488765,
+        "test_accuracy": 0.8394519246885301
+      },
+      {
+        "seed": 4,
+        "model_id": "fusion-v1-full-seed4-20261206T205540Z",
+        "best_epoch": 38,
+        "best_val_auc": 0.9867861371048053,
+        "test_roc_auc": 0.9005891350054249,
+        "test_accuracy": 0.8386222694005252
+      },
+      {
+        "seed": 5,
+        "model_id": "fusion-v1-full-seed5-20261206T205903Z",
+        "best_epoch": 40,
+        "best_val_auc": 0.9870431945718923,
+        "test_roc_auc": 0.8983354927355798,
+        "test_accuracy": 0.8372730320129617
+      }
+    ]
+  },
+  "targetcold_disjoint_val_check": {
+    "seed": 42,
+    "split": "targetcold",
+    "validation_strategy": "protein_disjoint_group_shuffle_10pct",
+    "train_rows": 1213032,
+    "val_rows": 84545,
+    "train_unique_proteins": 1456,
+    "val_unique_proteins": 162,
+    "protein_overlap": 0,
+    "best_epoch": 6,
+    "epochs_ran": 14,
+    "best_disjoint_val_auc": 0.8033897154742939,
+    "temperature": 2.2723782062530518,
+    "test_roc_auc": 0.8988049085521986,
+    "test_accuracy": 0.8308592658807754,
+    "test_balanced_accuracy": 0.8015484766056693,
+    "mondrian_coverage_percent": 93.95469020615677,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.30513727665714047,
+        "disjoint_val_auc": 0.7740552577606891,
+        "disjoint_val_log_loss": 0.6221939876333419
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.24370671331531443,
+        "disjoint_val_auc": 0.7580791276412273,
+        "disjoint_val_log_loss": 0.6694014179708851
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.22292972862402474,
+        "disjoint_val_auc": 0.7866943326767504,
+        "disjoint_val_log_loss": 0.6217146543500196
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.20934062352049437,
+        "disjoint_val_auc": 0.7843718023182722,
+        "disjoint_val_log_loss": 0.6508062512593684
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.2002154431522157,
+        "disjoint_val_auc": 0.7925684659513503,
+        "disjoint_val_log_loss": 0.6344564481922527
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.1923870778757999,
+        "disjoint_val_auc": 0.8033897154742939,
+        "disjoint_val_log_loss": 0.6350627586387083
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.18663885301438854,
+        "disjoint_val_auc": 0.7835443849510219,
+        "disjoint_val_log_loss": 0.6674540868578019
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.18089663932389638,
+        "disjoint_val_auc": 0.7869248027266057,
+        "disjoint_val_log_loss": 0.6870240218023103
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.17666390941442953,
+        "disjoint_val_auc": 0.793600770369513,
+        "disjoint_val_log_loss": 0.6610924735930866
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.17254744155653076,
+        "disjoint_val_auc": 0.788135525701622,
+        "disjoint_val_log_loss": 0.6937582162371054
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.1690520124985711,
+        "disjoint_val_auc": 0.7875302616972374,
+        "disjoint_val_log_loss": 0.7003193069981758
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.16594179999761985,
+        "disjoint_val_auc": 0.7821155295812818,
+        "disjoint_val_log_loss": 0.7354559718095113
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.16241146060871192,
+        "disjoint_val_auc": 0.7835111403966271,
+        "disjoint_val_log_loss": 0.7336806367456734
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.16058672979893795,
+        "disjoint_val_auc": 0.78437773221386,
+        "disjoint_val_log_loss": 0.7305691770608701
+      }
+    ]
+  }
+}

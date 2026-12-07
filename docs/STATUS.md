@@ -1,12 +1,75 @@
 # STATUS: current TrustDTI project state
 
-*Last updated: 2026-12-06. Detailed history is maintained in `PROJECT_LOG.md`.*
+*Last updated: 2026-12-07. Detailed history is maintained in `PROJECT_LOG.md`.*
 
 ## One-line state
 
-**TrustDTI has a validated measured DTI network, a curated protein–disease association network, a classical baseline, a row-capped ChemBERTa + ESM-2 Fusion V1 pilot, a locally retrained Fusion V1 reproduction for live pair scoring, a small human-reviewed literature pilot, and a professional read-only local Next.js + FastAPI research dashboard.** The retrieval pipeline now returns mechanistic and counter-intent candidates under a documented full-text revision, but the 48 blinded pair rows across 47 publications from the 2 December run are not yet human-annotated, so the main adaptive-retrieval hypothesis is still not established. The application operates on local curated Parquet data and is not a continuously updating knowledge graph. The Next.js + FastAPI rebuild has completed its design-foundation, local API-foundation, typed-client, page-wiring and guided-experience milestones, with Overview, the Disease explorer, Candidates,
-Router, Model evidence, Fusion V1 Scoring and About live, plus a non-gating first-visit tour and glossary. It is the sole dashboard; Streamlit was retired on 6 December under `D-028`. M5 accessibility and responsive QA now passes in Chrome and Edge with zero axe violations and no document overflow; mobile Lighthouse performance remains below the 90 target.
+**TrustDTI has a validated measured DTI network, a curated protein–disease association network, a classical baseline, a full-dataset locally trained ChemBERTa + ESM-2 Fusion V1 model, a row-capped 5k pilot and a locally retrained reproduction for provenance, a small human-reviewed literature pilot, and a professional read-only local Next.js + FastAPI research dashboard.** The retrieval pipeline now returns mechanistic and counter-intent candidates under a documented full-text revision, but the 48 blinded pair rows across 47 publications from the 2 December run are not yet human-annotated, so the main adaptive-retrieval hypothesis is still not established. The application operates on local curated Parquet data and is not a continuously updating knowledge graph. The Next.js + FastAPI rebuild has completed its design-foundation, local API-foundation, typed-client, page-wiring and guided-experience milestones. The narrative website now lives at `/`; the working prototype is the five result views at `/disease`, `/candidates`, `/router`, `/models` and `/scoring`, with `/candidates` as the default entry and a non-gating first-visit tour and glossary. Overview, About and the global boundaries dialog were moved out of the prototype under `D-029`. It is the sole dashboard; Streamlit was retired on 6 December under `D-028`. M5 accessibility and responsive QA passed in Chrome and Edge with zero axe violations and no document overflow, and the split website and five result views passed axe and responsive checks; the final browser/axe rerun for the reporting-hardening changes is complete with zero violations. Mobile Lighthouse performance remains below the 90 target.
 
+## Azure Container Apps deployment path (7 December)
+
+- Added a second backend deployment path alongside Vercel + HF Spaces: GitHub Actions stages the allowlisted runtime bundle, bakes it into `ghcr.io/acchu04/trustdti-api`, and publishes SHA-tagged images. `docs/DEPLOY_AZURE.md` covers the Azure Container Apps commands, probes, Vercel wiring and smoke tests.
+- The ACA design is `2.0 vCPU / 4 GiB`, `min-replicas 0`, `max-replicas 1`, external ingress on `7860`. Azure needs no runtime HF token because the runtime data is baked into the image. GHCR is public, so the derived data in the image is public; the staging allowlist still excludes raw data, sealed cases, embeddings and blinded outputs.
+- Cost is explicit: the monthly free grant covers about 25 active hours at this size, not 24/7. Probes target `/` rather than `/api/health` because health reads Parquet row counts. Cold start must be measured after idle; fallback is `min-replicas 1`, a smaller image, or HF Spaces.
+- Implementation is present and locally verifiable, but no Azure resources, GHCR package, Vercel environment or live image build exist yet. Owner approval was given for commit/push; live deployment remains to be executed.
+
+## Result app hierarchy and deduplication (7 December)
+
+- All five result views now use one eyebrow-free `PageHeader`: the H1 is the navigation name and the description explains the page in one sentence. Tour order is Disease, Candidates, Router, Models, Scoring.
+- Disease search is rebuilt around one panel and recent searches. Query priority is URL `?q=`, then the latest stored search, then `bilateral breast cancer`; explicit searches persist in `trustdti.disease.recent.v1` (maximum five, case-insensitive, clearable). Examples and the duplicate search loader are gone; matching rows carry a restrained blue accent.
+- Disease detail no longer repeats a disclaimer strip, `Read-only` badge, `Next step` card or separate Network 2 coverage card. Coverage is disclosed inside Evidence notes; the legend and metrics remain.
+- Candidates dropped the header `Routing policy` action and three-card how-to; Router now uses one ordered policy strip and one Boundaries card; Models merged caveats and reading guidance into "Limits and reading notes"; Scoring dropped the header `Model evidence` action and "How to read a score" section, with the key checks folded into the provenance alert.
+- Verification: `npm run verify` passes (typecheck, lint, `54 passed, 11 files`, public-text on eight routes); production build passes. Headless Chrome on the new build at 1440 and 390 px reports the expected H1 on all five views, zero horizontal overflow, zero axe WCAG 2.0/2.1 A/AA violations and zero page/console errors. Search history passed first visit, persist, URL override, reload restore and clear checks.
+- The existing `3000` server predated this pass; the build was checked on `3100`, then the public `3000` server was restarted onto it. Owner visual review remains; annotation remains PENDING. Owner approved commit/push on 7 December.
+
+## Showcase intro loader - light glass 3D first-visit screen (7 December)
+
+- `frontend/public/showcase/index.html` now has a showcase-only intro overlay: a 3D orbit visual with three rotating evidence nodes around the brand mark, `TrustDTI / Evidence observatory`, `Preparing the evidence map`, an evidence-surfaces note, a steel-to-teal progress bar and a visible `Skip intro` button.
+- `frontend/public/showcase/styles.css` styles it as light glass: translucent white gradient, `blur(20px) saturate(140%)`, a `blur(18px)` card, `#e5ebf2` progress track and a compact 520 px layout. The orbit uses CSS `perspective`, `preserve-3d`, three independently spinning rings and a slow scene tilt; no canvas or WebGL is needed. It matches the white UI rather than the two dark content panels.
+- Timing: first visit per browser session (`trustdti.intro.v1` in `sessionStorage`), 1.6 s minimum, 4 s hard cap, dismissed when `load` and `document.fonts.ready` settle. The 4 s value is a cap, not a fixed delay.
+- Accessibility and fallbacks: `role="dialog"` with `aria-modal`, `aria-busy`, labelled/described content and focus on the overlay then `main`; header, main and footer are `inert` while it is active; Skip and Escape dismiss; reduced motion and seen sessions skip it; `<noscript>` hides it without JavaScript; a 6 s fail-safe clears a stuck overlay and `inert`.
+- Verification: `npm run verify` passes (typecheck, lint, `50 passed, 10 files`, public-text on eight routes). Headless Chrome/CDP at 1440x900 and 390x844 shows the overlay on a fresh session, a 430 px/342 px card, a 156 px/138 px 3D orbit visual with `intro-hover` plus three spin animations, three `inert` regions, focus on the overlay and no horizontal overflow; after the minimum it is removed, storage is set and focus moves to `main`. Reload, reduced-motion, Skip and no-JavaScript paths were checked; axe reports zero violations both while the overlay is active and after dismissal, and the run records zero console errors or warnings.
+- Next: recheck mobile Lighthouse with the first-visit overlay; annotation remains PENDING. Owner approved commit/push on 7 December.
+
+## Showcase redesign - white release page with icon nav (6 December)
+
+- `frontend/public/showcase/index.html` is rewritten as a professional, white release page. Removed the hero "See the live surface" link and its motion, the fixed backdrop grid and the two blurred backdrop glows, plus grain and orbit decoration; flat surfaces and restrained steel/teal/amber accents replace them.
+- `frontend/public/showcase/styles.css` uses a white/light token system (`#ffffff` page, `#f4f7fa` bands, dark ink type), flat buttons, a clean metrics strip, evidence bars and responsive rules down to 390 px. Dark colour appears only in the hero evidence panel and the prototype carousel. Section content reveals on scroll with reduced-motion fallbacks.
+- Top navigation now has one outline icon per section (Overview grid, About info, System linked nodes, Evidence bars, Prototype browser, Boundaries shield) and a sticky frosted-glass header: translucent white gradient with `backdrop-filter: blur(16px) saturate(160%)`, a rounded glass nav capsule, and glass chips below 1120 px. `scroll-margin-top` keeps anchor targets clear of the bar; a solid-white fallback covers browsers without `backdrop-filter`.
+- `frontend/public/showcase/scene.js` draws a structured compound/protein/disease graph on subtle rings with slow auto-spin, drag rotation and a static reduced-motion render.
+- Section 05 is a spiral gallery of eight crisp `1440x900` (2x) viewport screenshots: disease overview, disease evidence, candidate triage, candidate detail, router policy, router simulator, model evidence and fusion scoring. The gallery sits on one deep-slate colour panel with no grid or vignette, consistent 16:10 card framing and a live `01 / 08` counter. It auto-spins every 4.2 s, pauses on drag/keys/focus, resumes after idle, and supports drag/swipe, arrows and dots. Images live in `frontend/public/showcase/screens/` with a mirror in `reports/week12/screenshots/gallery/`; the old full-page crops were removed because they showed mostly blank gutters.
+- Release facts corrected: About says `Prediction surface: Local full-dataset Fusion V1 model`; the manifest says `Full-dataset local model (available)` with the 5k pilot kept as provenance (`D-030`). Removed `Research release 02`, `12-week research release`, `Concept 01` and all mojibake glyphs; footer says `Research prototype / not a clinical tool`.
+- Accessibility: axe-core WCAG 2.0/2.1/2.2 A/AA reports zero violations on `/` at 1440 and 390 px and on all five result views at 1440 px. Fixed the pipeline `article[role="listitem"]` roles (now a labelled group of articles), raised the light-palette small-text contrast (`--muted-2` `#64727f`, `--muted` `#52616e`), and named the two complementary landmarks (`App sidebar`, `Disease context`) that collided on `/disease`.
+- Verification: `npm run verify` passes (typecheck, lint, `50 passed, 10 files`, all eight rendered public-text routes). Headless Chrome/CDP at 1440x900 and 390x844 reports zero horizontal overflow and zero console/page errors; eight gallery cards load eight `2880x1800` images, the live counter and auto-spin work, the drag gallery works, the evidence canvas draws, and all 32 scroll-reveal targets show after scroll. Header checks at 1440/1024/768/390 px show six icons, `position: sticky`, computed backdrop blur, a wrapped two-row header with scrollable chips below 1120 px, and anchor landings 104 px (desktop) or 152 px (wrapped) from the viewport top, 36-50 px below the bar. Pixel sampling of the refreshed capture confirms white page/hero, `#f4f7fa` bands, two dark panels and a light-gray footer. `/showcase` returns `200`; `/design` returns `404`. `website.png` and `website-mobile.png` were refreshed.
+- Next: mobile Lighthouse remains below `0.90`; annotation remains PENDING. Do not commit or push without owner approval.
+
+## Frontend split - website front door and result-only prototype (6 December)
+
+- `/` now serves the showcase; `/showcase` remains an alias. The old root redirect to `/overview` is removed. The root rewrite is in `beforeFiles` in `frontend/next.config.ts` so it wins over App Router files.
+- Prototype navigation is now five result views: Disease explorer, Candidate triage, Evidence router, Model evidence and Fusion scoring. `/candidates` is the default entry and brand link.
+- `/overview` redirects to `/#overview`; `/about` redirects to `/#about`. The global scientific-boundaries dialog, sidebar item and header trigger are removed from the app shell.
+- The prototype keeps one footer guardrail: the research-use disclaimer plus an "About & scientific boundaries" link to the website in a new tab. Result-specific caveats remain, and the old "Boundaries and notes" headings are now "Evidence notes".
+- The website now has a dedicated About section, a four-rule Scientific rules block, About in the nav/footer, and direct links to all five result views. The prototype preview shows the five-view app with `/candidates` active.
+- The guided tour is six steps: intro then Candidates, Disease, Router, Models and Scoring. Guide copy points scientific boundaries at the website.
+- Live API/artifact/model status is no longer shown as a prototype page; operational health remains available from `/api/health`. `/api/overview` remains available for compatibility.
+- Verification: frontend `50 passed, 10 files`; typecheck, lint and production build pass. `/` and `/showcase` return `200`; the five result routes return `200`; `/design` returns `404`; `/overview` and `/about` return `307` to the website anchors. The rendered-text check passes all eight public routes and fails on any visible `Week 10`-`Week 12`, `research 12` or `M0`-`M3` label.
+- Headless Chrome CDP at 1440, 768 and 390 px reports zero document overflow and zero page/console errors. Axe WCAG 2.0/2.1/2.2 A/AA reports zero violations on `/` and the five result routes at 1440 px, and on `/candidates`, `/disease` and `/scoring` at 390 px. The first website pass found 29 contrast failures and a brand-name mismatch; those styles are fixed and the rerun is clean.
+- The website section nav is exposed at 390 and 768 px as a compact horizontal scroller; the result app exposes its five links with the correct current page. The six-step tour auto-opens, advances to `6 / 6`, and exposes Finish.
+- Refreshed `website.png`, `website-mobile.png`, the five result-view screenshots and `disease-mobile.png`; archived the old seven-page `overview`/`about` images and the removed `/design` gallery under `reports/week12/screenshots/legacy-seven-page/`.
+- Next: human annotation remains PENDING; matched-budget evaluation and adaptive-retrieval claims remain blocked.
+
+## Frontend reporting hardening (6 December)
+
+- `/models` and `/scoring` now default to the full-dataset Fusion V1 model (`fusion-v1-full-20261204T184537Z`). Full identity, random/temporal metrics, split cards and CSV export come first; the 5k pilot and original research checkpoint remain visible under a context section (`D-030`).
+- `/scoring` switches metrics, scorer, provenance and the amber warning together. `scoringModelAgreement` and its tests assert that the selected variant agrees with the displayed metrics.
+- Full random test split: `1,333,906 / 285,834 / 285,836` train/calib/test; ROC-AUC `0.9850844521021458`, accuracy `0.9397451685581942`, average precision `0.9746007417445252`, balanced accuracy `0.9432240832790526`, Brier `0.04555318562212617`, Mondrian coverage `90.07157950712997%`, empty sets `19,201`. Full temporal accuracy `71.84%`, ROC-AUC `0.8030`.
+- Compounds now show a preferred ChEMBL name, useful synonym or ChEMBL ID; unnamed compounds use `Compound <connectivity block>` without an ellipsis, while the full InChIKey stays in `pik`.
+- Chart animation is disabled for the candidate map and model bars, and report rendering uses a longer headless virtual-time budget, so data marks no longer depend on animation timing.
+- The `/design` route was removed; component coverage remains in Storybook. `/design` now returns `404`.
+- Public-copy mappings cover internal week and milestone labels, and `scripts/qa/check_public_text.py` loads the built site in headless Chrome, strips markup and fails on visible `Week 10`-`Week 12`, `research 12` or `M0`-`M3` text. It also requires `/design` to return `404`. `npm run check:public-text` runs it; `npm run verify` chains typecheck, lint, tests and the check.
+- Verification: frontend `50 passed, 10 files`; typecheck, lint and production build pass; rendered-text check passes all eight public routes. Python `159 passed, 1 deselected`; targeted API and compound-name tests `25 passed`.
+- Decisions: `D-030` (full-dataset-first reporting) and `D-031` (AI-assisted dashboard code provenance with entrypoint headers).
+- Screenshots: refreshed the website, five result views and two mobile views after the final build; the stale `/design` image moved to `reports/week12/screenshots/legacy-seven-page/`.
 ## Network 2 coverage transparency (6 December)
 
 - Added `Network2Coverage` to the API and attached it to `DiseaseDetailData`. Counts are derived at read time from `outputs/week10/network2_validation_audit.json` and `outputs/week09_network2/opentargets_target_validation_audit.json`; there are no hardcoded display counts.
@@ -112,7 +175,7 @@ Router, Model evidence, Fusion V1 Scoring and About live, plus a non-gating firs
 
 ## Dashboard
 
-The dashboard is the Next.js app in `frontend/`, backed by the local FastAPI service in `api/`. It provides Overview, Disease explorer, Candidates, Retrieval router, Model evidence, Fusion V1 Scoring, About and the design-system gallery. Measured Network 1 edges, curated Open Targets disease associations and model predictions remain visually and textually distinct, and the scientific boundaries are available from every page. The shared read-only data layer is `src/data_access.py`; it is not a live API ingestion service or continuously updating knowledge graph.
+The web surface is split under `D-029`. The showcase is the front door at `/`; it owns the release overview, About, System, Evidence, Prototype and Boundaries narrative. The prototype is the Next.js result app at `/disease`, `/candidates`, `/router`, `/models` and `/scoring`, backed by the local FastAPI service in `api/`. Component coverage now lives in Storybook; the former `/design` route was removed and returns `404`. Measured Network 1 edges, curated Open Targets disease associations and model predictions remain visually and textually distinct. Each result page keeps its own evidence notes, and the app footer links to the website's About and scientific-boundaries sections. The shared read-only data layer is `src/data_access.py`; it is not a live API ingestion service or continuously updating knowledge graph.
 
 Run locally with:
 
@@ -138,12 +201,13 @@ Actionable remaining plan: [`docs/plans/final_completion_plan.md`](plans/final_c
 3. Broaden and balance the human-reviewed evidence set, especially mechanistic and counter-evidence records.
 4. Repeat fusion experiments with multiple seeds and evaluate modality ablations and temporal calibration.
 5. Frontend rebuild: M0 design foundation, M1 local API, M2 typed client/endpoints, M3 page wiring, M4 guided experience,
-   M5 accessibility/responsive QA and M6 cutover are complete; all seven research pages are live from the local API,
-   with a non-gating tour and glossary. Streamlit has been retired under `D-028`. Mobile Lighthouse performance remains
-   below the 90 target and optional performance work is queued. The full disease -> protein -> compound -> prediction
-   → evidence journey now has a local reproduction prediction stage, but still needs the original artifact parity check
-   and an evaluated evidence stage.
-6. Keep LLM synthesis, explainable-AI attribution and live network expansion as future work until implemented and evaluated.
+   M5 accessibility/responsive QA and M6 cutover are complete. The narrative website is at `/`; the prototype is the five
+   result views under `D-029`, with a non-gating tour and glossary. Streamlit has been retired under `D-028`. Mobile
+   Lighthouse performance remains below the 90 target and optional performance work is queued. The full disease ->
+   protein -> compound -> prediction -> evidence journey now has a local reproduction prediction stage, but still needs
+   the original artifact parity check and an evaluated evidence stage.
+6. Execute the Azure deployment path in `docs/DEPLOY_AZURE.md`: rotate the exposed HF token, add the GitHub `HF_TOKEN` secret, run the GHCR image workflow, make the package public, deploy ACA with probes and CORS, deploy Vercel with `NEXT_PUBLIC_API_BASE_URL`, then smoke-test and measure cold start. No claim of free 24/7 operation.
+7. Keep LLM synthesis, explainable-AI attribution and live network expansion as future work until implemented and evaluated.
 
 ## Repository backup
 

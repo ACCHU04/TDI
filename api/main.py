@@ -1,5 +1,8 @@
 r"""FastAPI entrypoint for the local TrustDTI dashboard.
 
+Provenance: D-031. This API surface is AI-assisted dashboard code; the
+human-authored scientific modules it imports retain their D-024 headers.
+
 Run from the repo root:
 
     .\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload

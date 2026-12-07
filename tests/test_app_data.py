@@ -4,6 +4,7 @@ import pandas as pd
 
 from src.data_access import (
     aggregate_compounds,
+    attach_compound_names,
     derive_network2_coverage,
     search_diseases,
 )
@@ -72,6 +73,56 @@ def test_aggregate_compounds_empty_frame_keeps_schema():
     assert result.empty
     assert "active_fraction" in result.columns
     assert "display_name" not in result.columns
+
+
+def test_attach_compound_names_prefers_name_synonym_and_chembl_id(monkeypatch):
+    def fake_identity(chembl_db, inchikeys, synonym_types=()):
+        return pd.DataFrame(
+            {
+                "pik": [
+                    "PIK_PREF-AAAA-BBBB-CCCC",
+                    "PIK_SYNONYM-AAAA-BBBB-CCCC",
+                    "PIK_CHEMBL-AAAA-BBBB-CCCC",
+                ],
+                "chembl_id": ["CHEMBL1", "CHEMBL2", "CHEMBL3"],
+                "pref_name": ["PFI-3", "", ""],
+                "search_terms": [["PFI-3"], ["SYNONYM-1"], []],
+            }
+        )
+
+    monkeypatch.setattr("src.data_access.load_drug_identity", fake_identity)
+    frame = pd.DataFrame(
+        {
+            "pik": [
+                "PIK_PREF-AAAA-BBBB-CCCC",
+                "PIK_SYNONYM-AAAA-BBBB-CCCC",
+                "PIK_CHEMBL-AAAA-BBBB-CCCC",
+                "PIK_UNKNOWN-AAAA-BBBB-CCCC",
+            ]
+        }
+    )
+
+    result = attach_compound_names(frame)
+    display = result.set_index("pik")["display_name"].to_dict()
+
+    assert display["PIK_PREF-AAAA-BBBB-CCCC"] == "PFI-3"
+    assert display["PIK_SYNONYM-AAAA-BBBB-CCCC"] == "SYNONYM-1"
+    assert display["PIK_CHEMBL-AAAA-BBBB-CCCC"] == "CHEMBL3"
+    assert display["PIK_UNKNOWN-AAAA-BBBB-CCCC"] == "Compound PIK_UNKNOWN"
+    assert "..." not in "".join(display.values())
+
+
+def test_attach_compound_names_falls_back_when_chembl_is_unavailable(monkeypatch):
+    def missing_identity(*args, **kwargs):
+        raise FileNotFoundError("no ChEMBL database")
+
+    monkeypatch.setattr("src.data_access.load_drug_identity", missing_identity)
+    frame = pd.DataFrame({"pik": ["INAICWLVUAKEPB-QSTFCLMHSA-N"]})
+
+    result = attach_compound_names(frame)
+
+    assert result.loc[0, "compound_name"] == ""
+    assert result.loc[0, "display_name"] == "Compound INAICWLVUAKEPB"
 
 
 def _coverage_audits() -> tuple[dict, dict]:

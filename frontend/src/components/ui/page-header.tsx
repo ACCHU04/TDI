@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export function PageHeader({
-  eyebrow,
   title,
   description,
   chips = [],
@@ -12,7 +11,6 @@ export function PageHeader({
   children,
   className,
 }: {
-  eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   chips?: string[];
@@ -29,11 +27,6 @@ export function PageHeader({
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-3xl">
-          {eyebrow ? (
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-blue">
-              {eyebrow}
-            </p>
-          ) : null}
           <h1 className="text-balance text-[28px] font-semibold leading-tight sm:text-[32px]">
             {title}
           </h1>

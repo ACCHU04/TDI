@@ -42,7 +42,8 @@ def main() -> None:
             w, h = meta(html, "size").split("x")
             dest = REPORTS / out
             subprocess.run(common + ["--force-device-scale-factor=2", f"--window-size={w},{h}",
-                                     f"--screenshot={dest}", url], check=True, capture_output=True)
+                                     "--virtual-time-budget=10000", f"--screenshot={dest}", url],
+                           check=True, capture_output=True)
             print("png ", dest.relative_to(REPORTS))
         elif out := meta(html, "pdf"):
             dest = REPORTS / out

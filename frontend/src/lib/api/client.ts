@@ -1,3 +1,4 @@
+// Provenance: D-031. AI-assisted dashboard implementation.
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];

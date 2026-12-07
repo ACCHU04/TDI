@@ -1,4 +1,8 @@
 const INTERNAL_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/original research\s+12\s+checkpoint/gi, "original research checkpoint"],
+  [/research\s+12\s+checkpoint/gi, "research checkpoint"],
+  [/research\s+12/gi, "research checkpoint"],
+  [/\bM[0-3]\b/g, "milestone"],
   [/original Week 12 checkpoint/gi, "original research checkpoint"],
   [/Week 12 execution evidence/gi, "evaluation evidence"],
   [/Week 12 model metrics/gi, "Evaluation model metrics"],

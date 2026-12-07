@@ -37,7 +37,7 @@ def test_overview_matches_evidence_contract():
         "temporal",
     ]
     assert data["retrieval"]["adaptive_benefit_claim_supported"] is False
-    assert any("PENDING" in notice for notice in data["notices"])
+    assert any("annotation" in notice.lower() for notice in data["notices"])
     assert "E:\\" not in response.text
 
 
@@ -205,7 +205,7 @@ def test_model_evidence_exposes_local_reproduction_boundary():
         "temporal",
     ]
     assert data["retrieval"]["adaptive_benefit_claim_supported"] is False
-    assert any("not original Week 12" in note for note in data["notes"])
+    assert any("original research checkpoint" in note for note in data["notes"])
     assert "E:\\" not in response.text
 
 

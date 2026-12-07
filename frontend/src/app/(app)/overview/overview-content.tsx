@@ -13,7 +13,7 @@ export function OverviewContent() {
     return (
       <div className="space-y-8">
         <OverviewHeader />
-        <ApiLoadingState label="Loading the Week 12 release" rows={6} />
+        <ApiLoadingState label="Loading the evaluation release" rows={6} />
       </div>
     );
   }

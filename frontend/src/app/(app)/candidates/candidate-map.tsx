@@ -8,12 +8,10 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  ZAxis,
 } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 import {
   candidateStateLabel,
@@ -79,7 +77,6 @@ function CandidateTooltip({
 }
 
 export function CandidateMap({ items }: { items: Candidate[] }) {
-  const reducedMotion = usePrefersReducedMotion();
   const points: CandidatePoint[] = items
     .filter(
       (candidate) =>
@@ -156,7 +153,6 @@ export function CandidateMap({ items }: { items: Candidate[] }) {
                     fontSize: 12,
                   }}
                 />
-                <ZAxis range={[90, 90]} />
                 <Tooltip
                   cursor={{ strokeDasharray: "3 3", stroke: "#b9c8d8" }}
                   content={<CandidateTooltip />}
@@ -169,8 +165,7 @@ export function CandidateMap({ items }: { items: Candidate[] }) {
                     fill={stateColors[state]}
                     stroke="#ffffff"
                     strokeWidth={2}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={320}
+                    isAnimationActive={false}
                   />
                 ))}
               </ScatterChart>
