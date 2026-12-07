@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-07T16:19:55Z",
+  "generated_at_utc": "2026-12-07T16:27:56Z",
   "blinded_sheet": "outputs/week11/retrieval_runs/20261202T064516Z/retrieval_annotation_sheet.csv",
   "blinded_sheet_sha256": "6b0c0d9e1d64a05297db95d69248b2c6fb27e900a4febcddf598430874177612",
   "n_rows": 48,
@@ -594,7 +594,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -787,10 +787,10 @@
       "source_mode": "abstract_json_only",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4864652/fullTextXML",
+          "status": 500,
+          "error": "HTTPError:500",
+          "bytes": 150,
           "ok": false,
           "path": null
         },
@@ -813,7 +813,7 @@
         }
       },
       "fetch_sha256": {
-        "xml": null,
+        "xml": "f6dcededb8014549ce8250acd9c9d689595f489d0b3145ee3927808d6e3c9656",
         "metadata": "f5d79650bd1b00dde89a02fae0ad48e320237bad4befa4333517b88508374de5"
       },
       "same_work_manual_flag": null,
@@ -2501,10 +2501,10 @@
       "source_mode": "abstract_json_only",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10034863/fullTextXML",
+          "status": 500,
+          "error": "HTTPError:500",
+          "bytes": 151,
           "ok": false,
           "path": null
         },
@@ -2527,7 +2527,7 @@
         }
       },
       "fetch_sha256": {
-        "xml": null,
+        "xml": "e47215559f376db5e68de904a09d462089e185cfe836680848b91cc31e343b27",
         "metadata": "1f504511101e0626f8163da587eb75cff5750ca90f467febafe698ee581d4af9"
       },
       "same_work_manual_flag": "USER_FLAGGED_SAME_WORK_CHECK_ROWS_12_16_DATA_ROWS_1_BASED",
@@ -3230,7 +3230,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -4759,7 +4759,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -4967,7 +4967,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -5175,7 +5175,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -6409,7 +6409,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -7428,25 +7428,35 @@
           "source": "manual_common_alias_transparent"
         }
       ],
-      "drug_total_hits": 0,
-      "drug_sections_with_hits": [],
-      "drug_matched_terms": [],
-      "gene_total_hits": 0,
-      "gene_sections_with_hits": [],
-      "gene_matched_terms": [],
-      "same_section_cooccurrence_sections": [],
-      "same_section_cooccurrence_count": 0,
-      "section_parse_confidence": "abstract_only_no_fulltext_sections",
-      "section_determination_method": "europepmc_json_title_abstract",
-      "source_mode": "abstract_json_only",
+      "drug_total_hits": 1,
+      "drug_sections_with_hits": [
+        "results_figures_tables"
+      ],
+      "drug_matched_terms": [
+        "AMINOSALICYLIC ACID"
+      ],
+      "gene_total_hits": 2,
+      "gene_sections_with_hits": [
+        "results_figures_tables"
+      ],
+      "gene_matched_terms": [
+        "HTR2A"
+      ],
+      "same_section_cooccurrence_sections": [
+        "results_figures_tables"
+      ],
+      "same_section_cooccurrence_count": 1,
+      "section_parse_confidence": "high_xml_sections",
+      "section_determination_method": "jats_xml_tags",
+      "source_mode": "full_text_xml",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
-          "ok": false,
-          "path": null
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7293190/fullTextXML",
+          "status": 200,
+          "error": null,
+          "bytes": 199475,
+          "ok": true,
+          "path": "outputs\\week11\\retrieval_runs\\20261202T064516Z\\fulltext_cache\\d8164c432ed6cf77.fulltext.xml"
         },
         "metadata": {
           "url": null,
@@ -7466,7 +7476,7 @@
         }
       },
       "fetch_sha256": {
-        "xml": null,
+        "xml": "f07377f45a7a443e992bf2eb09ba6b627a89ea503131e959b623a21b134baeef",
         "metadata": "5ee1db791a3adf25f2d70daa57ec42521752286fc4917fdc88275ff627c012ab"
       },
       "same_work_manual_flag": null,
@@ -7488,8 +7498,16 @@
           "matched_terms": []
         },
         "results_figures_tables": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 1,
+          "matched_terms": [
+            {
+              "term": "AMINOSALICYLIC ACID",
+              "source": "blinded_sheet.drug_name",
+              "count": 1,
+              "determination": "jats_xml_sec_title:Drug repurposing against SARS-CoV-2",
+              "section_title": "Drug repurposing against SARS-CoV-2"
+            }
+          ]
         },
         "discussion": {
           "hit_count_total": 0,
@@ -7522,8 +7540,16 @@
           "matched_terms": []
         },
         "results_figures_tables": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 2,
+          "matched_terms": [
+            {
+              "term": "HTR2A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_sec_title:Drug repurposing against SARS-CoV-2",
+              "section_title": "Drug repurposing against SARS-CoV-2"
+            }
+          ]
         },
         "discussion": {
           "hit_count_total": 0,
@@ -8453,7 +8479,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -8830,25 +8856,35 @@
           "source": "manual_common_alias_transparent"
         }
       ],
-      "drug_total_hits": 0,
-      "drug_sections_with_hits": [],
-      "drug_matched_terms": [],
-      "gene_total_hits": 0,
-      "gene_sections_with_hits": [],
-      "gene_matched_terms": [],
-      "same_section_cooccurrence_sections": [],
-      "same_section_cooccurrence_count": 0,
-      "section_parse_confidence": "abstract_only_no_fulltext_sections",
-      "section_determination_method": "europepmc_json_title_abstract",
-      "source_mode": "abstract_json_only",
+      "drug_total_hits": 1,
+      "drug_sections_with_hits": [
+        "results_figures_tables"
+      ],
+      "drug_matched_terms": [
+        "ALPRAZOLAM"
+      ],
+      "gene_total_hits": 2,
+      "gene_sections_with_hits": [
+        "results_figures_tables"
+      ],
+      "gene_matched_terms": [
+        "ADRA1A"
+      ],
+      "same_section_cooccurrence_sections": [
+        "results_figures_tables"
+      ],
+      "same_section_cooccurrence_count": 1,
+      "section_parse_confidence": "high_xml_sections",
+      "section_determination_method": "jats_xml_tags",
+      "source_mode": "full_text_xml",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
-          "ok": false,
-          "path": null
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11781719/fullTextXML",
+          "status": 200,
+          "error": null,
+          "bytes": 176328,
+          "ok": true,
+          "path": "outputs\\week11\\retrieval_runs\\20261202T064516Z\\fulltext_cache\\2553c97061ed5310.fulltext.xml"
         },
         "metadata": {
           "url": null,
@@ -8869,7 +8905,7 @@
         }
       },
       "fetch_sha256": {
-        "xml": null,
+        "xml": "36e8483a5d3d44ebf70bde8084a7ad6b35001f75868b026b9384992b0385624e",
         "metadata": "86cc5dc1c86db5b1191cadcfb6576a111bc19fd293414469797b9aa48ef1f239"
       },
       "same_work_manual_flag": null,
@@ -8891,8 +8927,16 @@
           "matched_terms": []
         },
         "results_figures_tables": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 1,
+          "matched_terms": [
+            {
+              "term": "ALPRAZOLAM",
+              "source": "blinded_sheet.drug_name",
+              "count": 1,
+              "determination": "jats_xml_sec_title:Noteworthy drug-protein pair analysis",
+              "section_title": "Noteworthy drug-protein pair analysis"
+            }
+          ]
         },
         "discussion": {
           "hit_count_total": 0,
@@ -8925,8 +8969,16 @@
           "matched_terms": []
         },
         "results_figures_tables": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 2,
+          "matched_terms": [
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_sec_title:Noteworthy drug-protein pair analysis",
+              "section_title": "Noteworthy drug-protein pair analysis"
+            }
+          ]
         },
         "discussion": {
           "hit_count_total": 0,
@@ -9480,25 +9532,29 @@
           "source": "manual_common_alias_transparent"
         }
       ],
-      "drug_total_hits": 0,
-      "drug_sections_with_hits": [],
-      "drug_matched_terms": [],
+      "drug_total_hits": 1,
+      "drug_sections_with_hits": [
+        "other_unparsed"
+      ],
+      "drug_matched_terms": [
+        "ALPRAZOLAM"
+      ],
       "gene_total_hits": 0,
       "gene_sections_with_hits": [],
       "gene_matched_terms": [],
       "same_section_cooccurrence_sections": [],
       "same_section_cooccurrence_count": 0,
-      "section_parse_confidence": "abstract_only_no_fulltext_sections",
-      "section_determination_method": "europepmc_json_title_abstract",
-      "source_mode": "abstract_json_only",
+      "section_parse_confidence": "high_xml_sections",
+      "section_determination_method": "jats_xml_tags",
+      "source_mode": "full_text_xml",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
-          "ok": false,
-          "path": null
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7246738/fullTextXML",
+          "status": 200,
+          "error": null,
+          "bytes": 857685,
+          "ok": true,
+          "path": "outputs\\week11\\retrieval_runs\\20261202T064516Z\\fulltext_cache\\ec37301d77bf7a59.fulltext.xml"
         },
         "metadata": {
           "url": null,
@@ -9519,7 +9575,7 @@
         }
       },
       "fetch_sha256": {
-        "xml": null,
+        "xml": "bd557a17c04e4d0a5e16d196e2d103477fad49aa3b7beb4a009e1dc4c2de3e96",
         "metadata": "802476c6a10298d5e399ebcbdff70301676010d91abd55c5b3f5f5b7e427ce2b"
       },
       "same_work_manual_flag": null,
@@ -9553,8 +9609,16 @@
           "matched_terms": []
         },
         "other_unparsed": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 1,
+          "matched_terms": [
+            {
+              "term": "ALPRAZOLAM",
+              "source": "blinded_sheet.drug_name",
+              "count": 1,
+              "determination": "jats_xml_sec_title:5.4. Sleep Disorders",
+              "section_title": "5.4. Sleep Disorders"
+            }
+          ]
         }
       },
       "gene_hits_by_section": {
@@ -9669,37 +9733,51 @@
       "drug_total_hits": 0,
       "drug_sections_with_hits": [],
       "drug_matched_terms": [],
-      "gene_total_hits": 2,
+      "gene_total_hits": 33,
       "gene_sections_with_hits": [
-        "abstract"
+        "abstract",
+        "introduction_background",
+        "methods",
+        "results_figures_tables",
+        "discussion",
+        "references"
       ],
       "gene_matched_terms": [
         "ADRA1A"
       ],
       "same_section_cooccurrence_sections": [],
       "same_section_cooccurrence_count": 0,
-      "section_parse_confidence": "sheet_title_abstract_only_no_fetch",
-      "section_determination_method": "sheet_title_abstract_only",
-      "source_mode": "sheet_title_abstract_only",
+      "section_parse_confidence": "high_xml_sections",
+      "section_determination_method": "jats_xml_tags",
+      "source_mode": "full_text_xml",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
-          "ok": false,
-          "path": null
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6704286/fullTextXML",
+          "status": 200,
+          "error": null,
+          "bytes": 106624,
+          "ok": true,
+          "path": "outputs\\week11\\retrieval_runs\\20261202T064516Z\\fulltext_cache\\30fc9868de110729.fulltext.xml"
         },
         "metadata": {
-          "ok": false,
-          "path": null,
-          "status": null,
-          "error": "cache_only_no_metadata"
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A31452791+AND+SRC%3AMED&format=json&resultType=core&pageSize=5",
+          "query": "EXT_ID:31452791 AND SRC:MED",
+          "status": 200,
+          "error": null,
+          "bytes": 6504,
+          "ok": true,
+          "path": "outputs\\week11\\retrieval_runs\\20261202T064516Z\\fulltext_cache\\30fc9868de110729.metadata.json",
+          "pmid": "31452791",
+          "pmcid": "PMC6704286",
+          "doi": "10.3892/ol.2019.10660",
+          "inEPMC": "Y",
+          "isOpenAccess": "Y",
+          "hasPDF": "Y"
         }
       },
       "fetch_sha256": {
-        "xml": null,
-        "metadata": null
+        "xml": "d808ee2e19889ad720a5376dbf273df8c0b2590ab24caafe78a78fd5b9fe0fcf",
+        "metadata": "ee0b1a4f1ae21c061c297d8e9d99a87c4083b0e009081b5349843a99c5d40d1b"
       },
       "same_work_manual_flag": null,
       "drug_hits_by_section": {
@@ -9748,30 +9826,105 @@
               "term": "ADRA1A",
               "source": "blinded_sheet.gene_symbol",
               "count": 2,
-              "determination": "sheet_csv:abstract",
+              "determination": "jats_xml_tag:abstract",
               "section_title": ""
             }
           ]
         },
         "introduction_background": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 2,
+          "matched_terms": [
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_sec_title:Introduction",
+              "section_title": "Introduction"
+            }
+          ]
         },
         "methods": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 7,
+          "matched_terms": [
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_sec_title:Patient and disease characteristics",
+              "section_title": "Patient and disease characteristics"
+            },
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 1,
+              "determination": "jats_xml_sec_title:Survival analysis",
+              "section_title": "Survival analysis"
+            },
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 4,
+              "determination": "jats_xml_sec_title:Joint-effects analysis",
+              "section_title": "Joint-effects analysis"
+            }
+          ]
         },
         "results_figures_tables": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 10,
+          "matched_terms": [
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_sec_title:Analysis of ADRA1 subfamily gene expression in GC",
+              "section_title": "Analysis of ADRA1 subfamily gene expression in GC"
+            },
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_sec_title:GO and KEGG pathway analysis of the ADRA1 subfamily",
+              "section_title": "GO and KEGG pathway analysis of the ADRA1 subfamily"
+            },
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_sec_title:Association of ADRA1 subfamily members with survival",
+              "section_title": "Association of ADRA1 subfamily members with survival"
+            },
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 4,
+              "determination": "jats_xml_sec_title:Joint-effects analysis of the ADRA1 subfamily",
+              "section_title": "Joint-effects analysis of the ADRA1 subfamily"
+            }
+          ]
         },
         "discussion": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 10,
+          "matched_terms": [
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 10,
+              "determination": "jats_xml_sec_title:Discussion",
+              "section_title": "Discussion"
+            }
+          ]
         },
         "references": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 2,
+          "matched_terms": [
+            {
+              "term": "ADRA1A",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 2,
+              "determination": "jats_xml_tag:ref/mixed-citation/element-citation",
+              "section_title": ""
+            }
+          ]
         },
         "other_unparsed": {
           "hit_count_total": 0,
@@ -9872,7 +10025,7 @@
         "xml": {
           "url": null,
           "status": null,
-          "error": "cache_only_or_no_pmcid",
+          "error": "no_pmcid_or_no_metadata",
           "bytes": 0,
           "ok": false,
           "path": null
@@ -10235,10 +10388,10 @@
       "source_mode": "abstract_json_only",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13217381/fullTextXML",
+          "status": 500,
+          "error": "HTTPError:500",
+          "bytes": 151,
           "ok": false,
           "path": null
         },
@@ -10260,7 +10413,7 @@
         }
       },
       "fetch_sha256": {
-        "xml": null,
+        "xml": "6f7cdaf044c546eaa4a159b380c0bb43e68efb790f2de13405ccbc5007dce6b4",
         "metadata": "ede1d31baf19f700c4daad415273c0789dc5928b80d692b6331ac72a9a31fad4"
       },
       "same_work_manual_flag": null,
@@ -10387,25 +10540,37 @@
           "source": "manual_common_alias_transparent"
         }
       ],
-      "drug_total_hits": 0,
-      "drug_sections_with_hits": [],
-      "drug_matched_terms": [],
-      "gene_total_hits": 0,
-      "gene_sections_with_hits": [],
-      "gene_matched_terms": [],
-      "same_section_cooccurrence_sections": [],
-      "same_section_cooccurrence_count": 0,
-      "section_parse_confidence": "abstract_only_no_fulltext_sections",
-      "section_determination_method": "europepmc_json_title_abstract",
-      "source_mode": "abstract_json_only",
+      "drug_total_hits": 1,
+      "drug_sections_with_hits": [
+        "methods"
+      ],
+      "drug_matched_terms": [
+        "MIDAZOLAM"
+      ],
+      "gene_total_hits": 5,
+      "gene_sections_with_hits": [
+        "methods",
+        "results_figures_tables",
+        "discussion"
+      ],
+      "gene_matched_terms": [
+        "MC3R"
+      ],
+      "same_section_cooccurrence_sections": [
+        "methods"
+      ],
+      "same_section_cooccurrence_count": 1,
+      "section_parse_confidence": "high_xml_sections",
+      "section_determination_method": "jats_xml_tags",
+      "source_mode": "full_text_xml",
       "fetch": {
         "xml": {
-          "url": null,
-          "status": null,
-          "error": "cache_only_or_no_pmcid",
-          "bytes": 0,
-          "ok": false,
-          "path": null
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9338090/fullTextXML",
+          "status": 200,
+          "error": null,
+          "bytes": 183740,
+          "ok": true,
+          "path": "outputs\\week11\\retrieval_runs\\20261202T064516Z\\fulltext_cache\\83946fa1d4452ccc.fulltext.xml"
         },
         "metadata": {
           "url": null,
@@ -10425,7 +10590,7 @@
         }
       },
       "fetch_sha256": {
-        "xml": null,
+        "xml": "8eadfe648f2ef5de9cbba7e5db0b591aec1407a6e6384b7608df9c430bc9d52d",
         "metadata": "253e4068bd2ff3057f6393553e524b79ff138207922db20d8cd167bd9f0aabff"
       },
       "same_work_manual_flag": null,
@@ -10443,8 +10608,16 @@
           "matched_terms": []
         },
         "methods": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 1,
+          "matched_terms": [
+            {
+              "term": "MIDAZOLAM",
+              "source": "blinded_sheet.drug_name",
+              "count": 1,
+              "determination": "jats_xml_sec_title:Stereotactic surgery for viral injection",
+              "section_title": "Stereotactic surgery for viral injection"
+            }
+          ]
         },
         "results_figures_tables": {
           "hit_count_total": 0,
@@ -10477,16 +10650,40 @@
           "matched_terms": []
         },
         "methods": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 1,
+          "matched_terms": [
+            {
+              "term": "MC3R",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 1,
+              "determination": "jats_xml_sec_title:Quantitative real-time PCR",
+              "section_title": "Quantitative real-time PCR"
+            }
+          ]
         },
         "results_figures_tables": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 1,
+          "matched_terms": [
+            {
+              "term": "MC3R",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 1,
+              "determination": "jats_xml_sec_title:Abnormal transient transcriptional profile in hippocampus of Tob KO mice and suppressed stress-induced LCN2 expression induced after fear conditioning",
+              "section_title": "Abnormal transient transcriptional profile in hippocampus of Tob KO mice and suppressed stress-induced LCN2 expression induced after fear conditioning"
+            }
+          ]
         },
         "discussion": {
-          "hit_count_total": 0,
-          "matched_terms": []
+          "hit_count_total": 3,
+          "matched_terms": [
+            {
+              "term": "MC3R",
+              "source": "blinded_sheet.gene_symbol",
+              "count": 3,
+              "determination": "jats_xml_sec_title:Discussion",
+              "section_title": "Discussion"
+            }
+          ]
         },
         "references": {
           "hit_count_total": 0,

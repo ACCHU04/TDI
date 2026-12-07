@@ -21,15 +21,15 @@ It does **not** report labels, does **not** interpret evidence, and must not be 
 - Co-occurrence: list of sections where both a drug term and a gene term have >=1 hit. Empty list means no co-occurring section was found by this mechanical pass (not a label).
 
 ## Outputs
-- CSV: `reports/week11/term_location_index.csv` (sha256 `77514d60c81e805d9c85832d344a4e46b623379ac91e1855fa25a3ca62e7c178`)
-- JSON: `reports/week11/term_location_index.json` (sha256 `693f9a450151db362e13d843d733666ea71af7241d7ca5984549940a22346167`)
+- CSV: `reports/week11/term_location_index.csv` (sha256 `d93f850e20e48c6a914e26c960ebaf93e61459f56dec97036531e3760bcfa5dd`)
+- JSON: `reports/week11/term_location_index.json` (sha256 `5adf6322478262f9b7cf98d9ca9ab50f78da0b0d60491e353c14b8dc1777d3b7`)
 - Manifest: `reports/week11/term_location_index_manifest.json`
-- Cached full texts/abstract JSON: `outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/` (82 files)
+- Cached full texts/abstract JSON: `outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/` (88 files)
 
 ## Counts
 - Rows: 48
-- Source modes: {"full_text_xml": 32, "abstract_json_only": 15, "sheet_title_abstract_only": 1}
-- Section parse confidence: {"high_xml_sections": 32, "abstract_only_no_fulltext_sections": 15, "sheet_title_abstract_only_no_fetch": 1}
+- Source modes: {"full_text_xml": 37, "abstract_json_only": 11}
+- Section parse confidence: {"high_xml_sections": 37, "abstract_only_no_fulltext_sections": 11}
 
 ## Same-work flag
 User requested a same-work flag for rows 12 and 16. The index records this as a manual flag on data rows 12 and 16 (sheet rows 13 and 17) with their record IDs/titles unchanged; it does not merge or relabel records.

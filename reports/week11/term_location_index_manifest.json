@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-07T16:19:55Z",
+  "generated_at_utc": "2026-12-07T16:27:56Z",
   "tool": "scripts/week11/build_term_location_index.py",
   "purpose": "Mechanical term-location index for Week 11 blinded annotation. Reports where drug/gene terms appear; no labels, no interpretation.",
   "inputs": {
@@ -12,21 +12,19 @@
   },
   "outputs": {
     "index_csv": "reports/week11/term_location_index.csv",
-    "index_csv_sha256": "77514d60c81e805d9c85832d344a4e46b623379ac91e1855fa25a3ca62e7c178",
+    "index_csv_sha256": "d93f850e20e48c6a914e26c960ebaf93e61459f56dec97036531e3760bcfa5dd",
     "index_json": "reports/week11/term_location_index.json",
-    "index_json_sha256": "693f9a450151db362e13d843d733666ea71af7241d7ca5984549940a22346167"
+    "index_json_sha256": "5adf6322478262f9b7cf98d9ca9ab50f78da0b0d60491e353c14b8dc1777d3b7"
   },
   "cache_dir": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache",
   "rows": 48,
   "source_modes": {
-    "full_text_xml": 32,
-    "abstract_json_only": 15,
-    "sheet_title_abstract_only": 1
+    "full_text_xml": 37,
+    "abstract_json_only": 11
   },
   "section_parse_confidence_counts": {
-    "high_xml_sections": 32,
-    "abstract_only_no_fulltext_sections": 15,
-    "sheet_title_abstract_only_no_fetch": 1
+    "high_xml_sections": 37,
+    "abstract_only_no_fulltext_sections": 11
   },
   "same_work_manual_flags": [
     {
@@ -86,6 +84,11 @@
       "bytes": 10418
     },
     {
+      "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/2553c97061ed5310.fulltext.xml",
+      "sha256": "36e8483a5d3d44ebf70bde8084a7ad6b35001f75868b026b9384992b0385624e",
+      "bytes": 176328
+    },
+    {
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/2d15077d05c38e89.fulltext.xml",
       "sha256": "59bb8d585a0eea300b6741cba11f591efc79558d5efd8cf81bb4795cf6cc658c",
       "bytes": 102554
@@ -109,6 +112,16 @@
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/30e1bfcdf75900c2.metadata.json",
       "sha256": "3a8da450d869180a9c66b6ff33d52c33ffca3870836069d2f14d097f6aa84736",
       "bytes": 5797
+    },
+    {
+      "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/30fc9868de110729.fulltext.xml",
+      "sha256": "d808ee2e19889ad720a5376dbf273df8c0b2590ab24caafe78a78fd5b9fe0fcf",
+      "bytes": 106624
+    },
+    {
+      "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/30fc9868de110729.metadata.json",
+      "sha256": "ee0b1a4f1ae21c061c297d8e9d99a87c4083b0e009081b5349843a99c5d40d1b",
+      "bytes": 6504
     },
     {
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/395f3cbb76b622d2.fulltext.xml",
@@ -174,6 +187,11 @@
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/82451075df31e375.fulltext.xml",
       "sha256": "278feedee32d71ef0fa2d4e211222bd304a7d4db9a5ce0dc9999f847573ff8f3",
       "bytes": 242307
+    },
+    {
+      "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/83946fa1d4452ccc.fulltext.xml",
+      "sha256": "8eadfe648f2ef5de9cbba7e5db0b591aec1407a6e6384b7608df9c430bc9d52d",
+      "bytes": 183740
     },
     {
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/83946fa1d4452ccc.metadata.json",
@@ -246,6 +264,11 @@
       "bytes": 198311
     },
     {
+      "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/d8164c432ed6cf77.fulltext.xml",
+      "sha256": "f07377f45a7a443e992bf2eb09ba6b627a89ea503131e959b623a21b134baeef",
+      "bytes": 199475
+    },
+    {
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/d8164c432ed6cf77.metadata.json",
       "sha256": "5ee1db791a3adf25f2d70daa57ec42521752286fc4917fdc88275ff627c012ab",
       "bytes": 5696
@@ -259,6 +282,11 @@
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/e758bcd217b4dc3f.metadata.json",
       "sha256": "ede1d31baf19f700c4daad415273c0789dc5928b80d692b6331ac72a9a31fad4",
       "bytes": 10662
+    },
+    {
+      "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/ec37301d77bf7a59.fulltext.xml",
+      "sha256": "bd557a17c04e4d0a5e16d196e2d103477fad49aa3b7beb4a009e1dc4c2de3e96",
+      "bytes": 857685
     },
     {
       "path": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/fa9e39290ca1e65f.metadata.json",

@@ -15,10 +15,14 @@ Defaults: seed 42, 3 candidates per state, maximum 9 candidates, 5 documents per
 The index is a shared, label-free location aid built from the blinded sheet only. It must not be built from the strategy key or retrieval records.
 
 ```powershell
+# Fetch missing metadata/XML, then rebuild
+python scripts/week11/build_term_location_index.py
+
+# Offline rebuild from the existing cache
 python scripts/week11/build_term_location_index.py --cache-only
 ```
 
-Outputs live under `reports/week11/`: `term_location_index.csv`, `term_location_index.json`, `term_location_index_manifest.json`, `term_location_index_methods_note.md` and `term_location_uniprot_aliases.json`. The manifest holds the input/output SHA-256 hashes, source-mode counts and the rows 12/16 same-work flag. Coverage is explicit: `full_text_xml`, `abstract_json_only` or `sheet_title_abstract_only`; abstract-only rows do not have a reliable full-text section parse.
+Outputs live under `reports/week11/`: `term_location_index.csv`, `term_location_index.json`, `term_location_index_manifest.json`, `term_location_index_methods_note.md` and `term_location_uniprot_aliases.json`. The manifest holds the input/output SHA-256 hashes, source-mode counts and the rows 12/16 same-work flag. Coverage is explicit: `full_text_xml` or `abstract_json_only`; abstract-only rows do not have a reliable full-text section parse.
 
 ## Annotate with the local tool
 
