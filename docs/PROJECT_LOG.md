@@ -1,3 +1,48 @@
+## 2026-12-07 - Public ACA + Vercel deployment live
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; local Azure CLI and Vercel CLI - **Stage / project week:** Week 12 / deployment
+
+**Done:**
+- Installed and authenticated local Azure CLI `2.94.0`; reused `trustdti-rg` in `centralus`; registered `Microsoft.App` and `Microsoft.OperationalInsights`.
+- Azure policy rejected a `centralus` ACA environment with `RequestDisallowedByAzure`. Created `trustdti-env` in `uaenorth` with `--logs-destination none`; the environment runs in Express mode.
+- Created `trustdti-api` from `ghcr.io/acchu04/trustdti-api:sha-09adfb5` with `2.0 vCPU / 4 GiB`, `min-replicas 0`, `max-replicas 1`, external ingress on `7860`, an HTTP startup probe on `/`, and TCP readiness/liveness probes on `7860`.
+- Deployed the frontend with Vercel CLI `68.6.0` to project `acchu04s-projects/trustdti`; production alias is `https://trustdti.vercel.app`.
+- Found Vercel's default `ssoProtection.deploymentType = all_except_custom_domains`, which protected the `*.vercel.app` URL. Disabled it with `vercel project protection disable trustdti --sso`; the site now returns `200` anonymously.
+- Saved `NEXT_PUBLIC_API_BASE_URL=https://trustdti-api.nicedune-ca0946fc.uaenorth.azurecontainerapps.io` for production and preview, and set the Vercel project root directory to `frontend` for future builds.
+- Updated ACA `TRUSTDTI_WEB_ORIGINS` from the placeholder to `https://trustdti.vercel.app`.
+- Updated `docs/DEPLOY_AZURE.md`, `docs/STATUS.md` and `DECISIONS.md` with the live resources, region and protection caveats.
+
+**Found:**
+- Public GHCR packages pull anonymously; `az containerapp registry set --server ghcr.io` failed because it requires username/password and was not needed.
+- Express ACA environments do not support Azure Monitor log destination, so `--logs-destination none` is required and `az containerapp logs show` may return nothing.
+- HTTP readiness/liveness probes counted as requests and kept one replica warm, so the app never reached zero. Switching those two probes to TCP restored scale-to-zero.
+- After 10 idle minutes at `0` replicas, the first `/api/health` request returned `200` in `16.475 s`; the next warm request took `372 ms`. This is well inside the 240-second ingress timeout.
+- Metrics showed continuous requests even when no browser was active, consistent with HTTP probes plus public traffic.
+- The ACA environment region must respect the subscription policy even when the resource group is in `centralus`.
+- The Vercel URL initially looked deployed but was behind Vercel Authentication. Disabling SSO protection was required for a genuinely public site.
+
+**Changed vs plan:** Region changed from `centralus` to `uaenorth`; environment is Express with no log stream; skipped GHCR registry configuration; disabled Vercel Authentication; used the Vercel CLI rather than a Git connection; switched readiness/liveness from HTTP to TCP to preserve scale-to-zero.
+
+**Decisions:** `D-032` updated with the live deployment and deviations. No new decision.
+
+**Commits:** documentation commit pending.
+
+**Verification:**
+- Backend: `/`, `/api/health` (826 bytes), `/api/diseases?q=breast&limit=1`, `/api/candidates?limit=1`, `/api/router/policy`, `/api/models/evidence` and `/api/fusion/status` all return `200`.
+- CORS: `Origin: https://trustdti.vercel.app` returns `200` and `Access-Control-Allow-Origin: https://trustdti.vercel.app`; preflight to `/api/fusion/score-candidate` returns `200` with the exact origin and `POST` allowed.
+- Scoring: `POST /api/fusion/score-candidate` returned `200` for candidate `f8d80715ce1b0b22` in `7.14 s`, model `fusion-v1-full-20261204T184537Z`, p(ACTIVE) `0.11884022349851`.
+- Frontend: `/`, `/disease`, `/candidates`, `/router`, `/models`, `/scoring`, `/about` and `/overview` return `200`; `/` renders 48,742 bytes and `/candidates` 22,390 bytes.
+- `scripts/qa/check_public_text.py --base https://trustdti.vercel.app` passes all eight routes.
+- Vercel deployment `dpl_GKFmxGuVPS8xjVH9N1cybhP8q4jM` is `Ready`; aliases include `https://trustdti.vercel.app`.
+- The production JS chunks contain the ACA API base URL.
+- Scale-to-zero: `az containerapp replica list` returned `0` after 10 idle minutes with TCP readiness/liveness. Cold `/api/health` was `200` in `16.475 s`; the next warm request was `200` in `372 ms`; CORS remained `https://trustdti.vercel.app`.
+
+**Open / next:** Create the Azure cost budget guard; commit/push the docs; rotate the exposed HF token; owner visual review remains pending. Recheck cold start if the image or startup path changes.
+
+**For the owner to understand:** the public site is genuinely public now, not hidden behind a Vercel login. The backend is healthy, CORS-correct and does scale to zero; the first request after idle takes about 16 seconds, and later requests take under half a second. HTTP probes were silently keeping one replica warm, so TCP probes are the correct setting for this cost model.
+
+---
+
 ## 2026-12-07 - ACA image build fixed and published
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI`; pushed to `origin/main` - **Stage / project week:** Week 12 / deployment

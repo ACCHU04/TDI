@@ -4,6 +4,33 @@ This is the Azure Container Apps path. The existing Hugging Face Spaces path
 remains documented in `docs/DEPLOY.md` and is still the simplest option when
 strict $0/month is more important than control over the runtime.
 
+## Live deployment (7 December 2026)
+
+This path is live:
+
+- **Frontend:** <https://trustdti.vercel.app>
+- **Backend:** <https://trustdti-api.nicedune-ca0946fc.uaenorth.azurecontainerapps.io>
+- **Image:** `ghcr.io/acchu04/trustdti-api:sha-09adfb5`
+- **Azure:** resource group `trustdti-rg` in `centralus`; environment
+  `trustdti-env` and app `trustdti-api` in `uaenorth`.
+- **CORS:** `TRUSTDTI_WEB_ORIGINS=https://trustdti.vercel.app`; the live API
+  returns that exact `Access-Control-Allow-Origin`.
+- **Vercel Authentication:** disabled for this project. The default
+  `all_except_custom_domains` setting would otherwise protect the
+  `*.vercel.app` production URL with a login.
+- **Verified:** backend `/`, `/api/health` and
+  `/api/diseases?q=breast&limit=3` return `200`; Vercel `/`, `/candidates` and
+  `/disease` return `200`; the headless public-text check passes all eight
+  routes.
+- **Cold start:** measured after 10 idle minutes at `0` replicas: first
+  `/api/health` request returned `200` in `16.475 s`; the next warm request took
+  `372 ms`. Readiness and liveness use TCP probes because HTTP probes kept the
+  app at one replica.
+
+The environment is Express mode with `--logs-destination none`, so
+`az containerapp logs show` may not return application logs. Use revision
+health and HTTP checks for this deployment.
+
 ## What this deploys
 
 - **Backend:** FastAPI + Fusion V1 in a Docker image on Azure Container Apps.
@@ -45,15 +72,17 @@ that limit, use `min-replicas 1`, reduce the image, or switch to HF Spaces.
 
 - Azure subscription with permission to create resource groups and Container
   Apps.
-- Azure Cloud Shell at <https://shell.azure.com> (no local `az` install needed).
+- Azure CLI 2.94+ installed locally or Azure Cloud Shell at
+  <https://shell.azure.com>. This deployment used the local CLI on Windows.
 - GitHub write access to `ACCHU04/TDI`.
-- Vercel account connected to the GitHub repository.
+- Vercel account and CLI. This deployment used Vercel CLI 68.6.0; Git
+  integration is optional.
 - A fresh Hugging Face **Read** token for the private runtime dataset.
 
 ## 1. Rotate the Hugging Face token
 
-Revoke the previously exposed token (`hf_hkY...`) in Hugging Face settings.
-Create a new read-only token. Add it to GitHub:
+Revoke the previously exposed token in Hugging Face settings. Create a new
+read-only token. Add it to GitHub:
 
 **Repository -> Settings -> Secrets and variables -> Actions -> New repository
 secret**
@@ -102,18 +131,27 @@ az extension add --name containerapp --upgrade
 az provider register --namespace Microsoft.App
 
 RG=trustdti-rg
-LOCATION=centralus
+LOCATION=uaenorth
 ENVIRONMENT=trustdti-env
 APP=trustdti-api
 IMAGE=ghcr.io/acchu04/trustdti-api:sha-REPLACE_WITH_COMMIT
 
-az group create --name "$RG" --location "$LOCATION"
+az group create --name "$RG" --location centralus
 
 az containerapp env create \
   --name "$ENVIRONMENT" \
   --resource-group "$RG" \
-  --location "$LOCATION"
+  --location "$LOCATION" \
+  --logs-destination none
 ```
+
+This subscription's policy rejected `centralus` with
+`RequestDisallowedByAzure`; the allowed regions are `uaenorth`,
+`indonesiacentral`, `indiasouthcentral`, `koreacentral` and `malaysiawest`.
+The resource group can stay in `centralus`, but the ACA environment must use an
+allowed region. The environment was created in Express mode, where
+`--logs-destination none` is required because Azure Monitor logs are
+unsupported. This deployment therefore has no container-app log stream.
 
 Create the app with a placeholder CORS origin. Replace the Vercel URL after the
 frontend is deployed:
@@ -133,23 +171,21 @@ az containerapp create \
   --env-vars TRUSTDTI_WEB_ORIGINS=https://REPLACE_ME.vercel.app
 ```
 
-Register GHCR even though the package is public:
-
-```bash
-az containerapp registry set \
-  --name "$APP" \
-  --resource-group "$RG" \
-  --server ghcr.io
-```
+Public GHCR packages pull anonymously, so no registry command is needed. The
+attempted `az containerapp registry set --server ghcr.io` failed with
+`Registry username and password are required if you are not using Azure
+Container Registry`, and it was not required. Configure a registry only if the
+package is private.
 
 Get the backend URL:
 
 ```bash
-az containerapp show \
+APP_FQDN=$(az containerapp show \
   --name "$APP" \
   --resource-group "$RG" \
   --query properties.configuration.ingress.fqdn \
-  -o tsv
+  -o tsv)
+echo "$APP_FQDN"
 ```
 
 ## 4. Set health probes
@@ -173,7 +209,7 @@ az containerapp show \
       },
       {
         type: "Readiness",
-        httpGet: {path: "/", port: 7860},
+        tcpSocket: {port: 7860},
         initialDelaySeconds: 5,
         periodSeconds: 10,
         timeoutSeconds: 3,
@@ -181,7 +217,7 @@ az containerapp show \
       },
       {
         type: "Liveness",
-        httpGet: {path: "/", port: 7860},
+        tcpSocket: {port: 7860},
         initialDelaySeconds: 30,
         periodSeconds: 30,
         timeoutSeconds: 3,
@@ -197,21 +233,53 @@ az containerapp update \
 rm app-with-probes.json
 ```
 
-The probes use `/` because it is a cheap JSON response. Do **not** probe
-`/api/health`: that endpoint reads Parquet row counts and is too expensive for
-a frequent liveness/readiness probe.
+The startup probe uses `/` because it is a cheap JSON response and only runs
+during startup. Readiness and liveness use TCP on `7860`: HTTP
+readiness/liveness probes count as requests and kept the app at one replica,
+preventing scale-to-zero. Do **not** probe `/api/health`: that endpoint reads
+Parquet row counts and is too expensive for a frequent probe.
 
 ## 5. Deploy the frontend on Vercel
 
-1. **Add New -> Project**, import the GitHub repository.
-2. Set **Root Directory** to `frontend`.
-3. Add environment variable:
-   - `NEXT_PUBLIC_API_BASE_URL` = the Container Apps FQDN from step 3,
-     without a trailing slash.
-4. Deploy. Note the production Vercel URL.
+This deployment used the Vercel CLI from `frontend/`, not a Git connection:
+
+```bash
+cd frontend
+vercel --prod \
+  --build-env NEXT_PUBLIC_API_BASE_URL="https://$APP_FQDN" \
+  --env NEXT_PUBLIC_API_BASE_URL="https://$APP_FQDN"
+```
+
+Persist the value for later builds and set the monorepo root directory:
+
+```bash
+vercel env add NEXT_PUBLIC_API_BASE_URL --project trustdti \
+  --environment production --value "https://$APP_FQDN" --yes
+vercel env add NEXT_PUBLIC_API_BASE_URL --project trustdti \
+  --environment preview --value "https://$APP_FQDN" --yes
+vercel project update trustdti --root-directory frontend --yes
+```
+
+If you use the dashboard instead, import the GitHub repository, set **Root
+Directory** to `frontend`, add `NEXT_PUBLIC_API_BASE_URL` without a trailing
+slash, and deploy.
 
 `NEXT_PUBLIC_API_BASE_URL` is baked into the client build, so redeploy after
 changing it.
+
+### Disable Vercel Authentication for a public URL
+
+New Vercel projects can default to deployment protection. This project had
+`ssoProtection.deploymentType = all_except_custom_domains`, so
+`https://trustdti.vercel.app` returned a login page until protection was
+disabled:
+
+```bash
+vercel project protection disable trustdti --sso
+```
+
+Recheck with an anonymous request; the production URL must return the site, not
+a Vercel login.
 
 ## 6. Allow the Vercel origin
 
@@ -250,12 +318,22 @@ Then open the Vercel site and check:
 - one candidate score request completes;
 - browser console has no CORS or mixed-content errors.
 
+Measured on 7 December: preflight to `/api/fusion/score-candidate` returned
+`200` with `POST` allowed, and scoring candidate `f8d80715ce1b0b22` returned
+`200` in `7.14 s` (`fusion-v1-full-20261204T184537Z`, p(ACTIVE)
+`0.11884022349851`).
+
 Measure the cold start after at least five idle minutes:
 
 ```bash
 sleep 360
 time curl -fsS "$APP_URL/api/health" > /dev/null
 ```
+
+Measured on 7 December: after 10 idle minutes at `0` replicas, the first
+`/api/health` request returned `200` in `16.475 s`; the next warm request took
+`372 ms`. Allow up to ~10 minutes for scale-to-zero because the last replica
+has both the scale-down and cool-down windows.
 
 If the first request fails with a 504 or takes close to 240 seconds, use
 `--min-replicas 1` (accepting the cost), reduce the image, or use the HF Spaces
@@ -283,11 +361,17 @@ Roll back to a previous SHA tag with the same command.
 
 ## Troubleshooting
 
-- **Image pull failure:** make the GHCR package public, confirm
-  `az containerapp registry set --server ghcr.io`, or add a `read:packages`
-  token.
-- **`artifact_missing` or degraded health:** inspect the revision logs; the
-  entrypoint verifies the baked runtime files before starting Uvicorn.
+- **Image pull failure:** make the GHCR package public; public packages need
+  no registry secret. For a private package, add a `read:packages` token
+  instead of retrying `az containerapp registry set` without credentials.
+- **`artifact_missing` or degraded health:** the entrypoint verifies the baked
+  runtime files before starting Uvicorn. This Express environment has no log
+  stream, so check revision health, replica state and HTTP responses.
+- **App never scales to zero:** HTTP readiness/liveness probes count as
+  requests. Use TCP probes for readiness/liveness and keep HTTP only for the
+  startup probe.
+- **Vercel URL asks for login:** disable Vercel Authentication with
+  `vercel project protection disable trustdti --sso`, then retry anonymously.
 - **First request 504:** cold start exceeded the ingress timeout. Set
   `min-replicas 1`, reduce image size, or use HF Spaces.
 - **CORS failure:** the browser origin must match `TRUSTDTI_WEB_ORIGINS`
