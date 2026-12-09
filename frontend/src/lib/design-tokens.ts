@@ -20,9 +20,10 @@ export const semanticColours = [
 ] as const;
 
 export const typeScale = [
-  { name: "Display", size: 40, className: "text-[40px] leading-[1.1]", sample: "TrustDTI" },
-  { name: "H1", size: 32, className: "text-[32px] leading-[1.15]", sample: "Evidence overview" },
+  { name: "Display", size: 42, className: "text-[42px] leading-[1.1]", sample: "TrustDTI" },
+  { name: "H1", size: 40, className: "text-[40px] leading-[1.15]", sample: "Evidence overview" },
   { name: "H2", size: 24, className: "text-2xl leading-tight", sample: "Candidate triage" },
+  { name: "Subhead", size: 20, className: "text-[20px] leading-snug", sample: "Candidate evidence" },
   { name: "H3", size: 18, className: "text-lg leading-snug", sample: "Provenance summary" },
   { name: "Body", size: 16, className: "text-base leading-7", sample: "Separate measured, curated, and predicted evidence." },
   { name: "Small", size: 14, className: "text-sm leading-6", sample: "Updated from the local release manifest." },

@@ -15,14 +15,17 @@ It does **not** report labels, does **not** interpret evidence, and must not be 
 
 ## Method
 - Drug terms: blinded-sheet drug name + Week 10 candidate search terms + mechanical name variants.
-- Gene terms: blinded-sheet gene symbol + UniProt gene names/synonyms + UniProt protein/alternative names + a small transparent manual alias list (e.g. 5-HT2B, hERG, KOR).
-- Matching: case-insensitive boundary-aware regex over section text; counted per section.
+- Gene terms: blinded-sheet gene symbol + UniProt gene names/synonyms + UniProt protein/alternative names + a small transparent manual alias list (e.g. 5-HT2B, hERG, KOR). The manual additions are stored under `manual_common_aliases` in `reports/week11/term_location_uniprot_aliases.json` (for example ACVRL1 `ALK-1`; ADRA1A alpha-1A names); they are a documented convenience list, not UniProt synonyms.
+- Matching: case-insensitive boundary-aware regex over normalized document text; every hit is retained with its character offsets and source subsection.
 - Section source: Europe PMC full-text JATS XML when available (`jats_xml_tags` / `jats_xml_body_only`), else Europe PMC abstract JSON (`europepmc_json:*`), else sheet title/abstract only.
-- Co-occurrence: list of sections where both a drug term and a gene term have >=1 hit. Empty list means no co-occurring section was found by this mechanical pass (not a label).
+- Document offsets: section texts are joined in document order with two newlines; offsets refer to that normalized document string.
+- Subsection co-occurrence: list of subsections where both a drug term and a gene term have >=1 hit. Empty list means no co-occurring subsection was found by this mechanical pass (not a label).
+- Distance: `nearest_drug_gene_char_distance` is the gap between the nearest drug and gene hit edges; `0` means overlapping spans and `null` means one side has no hits.
+- Snippets: the committed index stores offsets only. The local annotation tool generates 200 characters either side of every hit, in document order, without filtering or ranking; raw snippets are not stored in this artifact.
 
 ## Outputs
-- CSV: `reports/week11/term_location_index.csv` (sha256 `d93f850e20e48c6a914e26c960ebaf93e61459f56dec97036531e3760bcfa5dd`)
-- JSON: `reports/week11/term_location_index.json` (sha256 `5adf6322478262f9b7cf98d9ca9ab50f78da0b0d60491e353c14b8dc1777d3b7`)
+- CSV: `reports/week11/term_location_index.csv` (sha256 `49469b716f7846d15904ffb5fcb53df831877fe9d0ca3cef3c50efd9a22420a0`)
+- JSON: `reports/week11/term_location_index.json` (sha256 `c2d9614ee501280ec827ff87b6774629242a643723560a39a2596be3f41fb187`)
 - Manifest: `reports/week11/term_location_index_manifest.json`
 - Cached full texts/abstract JSON: `outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache/` (88 files)
 

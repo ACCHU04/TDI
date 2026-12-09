@@ -275,14 +275,16 @@ class FusionMetricsData(BaseModel):
 
 class FusionScoreRequest(BaseModel):
     split: Literal["random", "drugcold", "targetcold", "temporal"] = "random"
-    variant: Literal["reproduction", "full"] = "reproduction"
+    variant: Literal["reproduction", "full", "walkforward"] = "reproduction"
+    year: int | None = Field(default=None, ge=1, le=9999)
     smiles: str = Field(min_length=1, max_length=4096)
     sequence: str = Field(min_length=1, max_length=20000)
 
 
 class FusionScoreCandidateRequest(BaseModel):
     split: Literal["random", "drugcold", "targetcold", "temporal"] = "random"
-    variant: Literal["reproduction", "full"] = "reproduction"
+    variant: Literal["reproduction", "full", "walkforward"] = "reproduction"
+    year: int | None = Field(default=None, ge=1, le=9999)
     candidate_id: str = Field(min_length=1, max_length=64)
 
 
@@ -296,6 +298,9 @@ class FusionScoreData(BaseModel):
     p_active: float
     predicted_label: str
     temperature: float
+    calibration_policy: str | None = None
+    calibration_year: int | None = None
+    conformal_score: str | None = None
     marginal: str
     class_conditional: str
     marginal_included: list[bool]

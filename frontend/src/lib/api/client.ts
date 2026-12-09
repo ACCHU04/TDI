@@ -88,19 +88,48 @@ function isErrorPayload(value: unknown): value is ErrorPayload {
   return typeof value === "object" && value !== null && "error" in value;
 }
 
+type RequestOptions = RequestInit & { timeoutMs?: number };
+
 async function request<T>(
   path: string,
-  init: RequestInit = {},
+  init: RequestOptions = {},
 ): Promise<ApiEnvelope<T>> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      Accept: "application/json",
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...init.headers,
-    },
-    cache: "no-store",
-  });
+  const { timeoutMs = 30_000, signal, ...rest } = init;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const abortFromCaller = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      controller.abort();
+    } else {
+      signal.addEventListener("abort", abortFromCaller, { once: true });
+    }
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...rest,
+      headers: {
+        Accept: "application/json",
+        ...(rest.body ? { "Content-Type": "application/json" } : {}),
+        ...rest.headers,
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (controller.signal.aborted && !signal?.aborted) {
+      throw new ApiError(
+        `The local API did not respond within ${Math.round(timeoutMs / 1000)} seconds.`,
+        { status: 0, code: "request_timeout" },
+      );
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
+  }
 
   const payload: unknown = await response.json().catch(() => null);
 
@@ -171,11 +200,13 @@ export const api = {
     request<FusionScoreData>("/api/fusion/score", {
       method: "POST",
       body: JSON.stringify(body),
+      timeoutMs: 60_000,
     }),
 
   fusionScoreCandidate: (body: FusionScoreCandidateRequest) =>
     request<FusionScoreData>("/api/fusion/score-candidate", {
       method: "POST",
       body: JSON.stringify(body),
+      timeoutMs: 60_000,
     }),
 };

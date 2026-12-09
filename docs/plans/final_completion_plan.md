@@ -8,7 +8,7 @@
 - Data, Network 1, Network 2, baseline, router, retrieval run and the local Fusion V1 reproduction are complete.
 - The Next.js + FastAPI dashboard has seven research pages; Streamlit has been retired. The full fast suite passes: **157 passed, 1 deselected**.
 - The independent annotation handoff passed read-only preflight: **48 owner rows, 48 annotator rows, 20-row fallback, 47 distinct works, 0 errors**.
-- Both blinded annotation sheets are still **PENDING**. There is no final gold sheet and no matched-budget result yet.
+- Annotation is in progress and not locked. There is no final gold sheet and no matched-budget result yet.
 - The existing Week 12 report is a report pack, but its human-evidence and matched-policy result sections cannot be finalised until the labels are frozen.
 
 ## The four remaining work packages

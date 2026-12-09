@@ -1,0 +1,208 @@
+{
+  "generated_utc": "2026-12-09T03:27:37+00:00",
+  "protocol": {
+    "train": "temporal split_temporal=train and year<2019",
+    "validation": "clean 2019 confirm-run predictions",
+    "test_2020_plus_used": false,
+    "compound_cold_definition": "validation pik not present in pre-2019 train",
+    "target_conditioned_similarity": "max ECFP4 Tanimoto to same-target train actives/inactives",
+    "fingerprint_bits": 2048,
+    "train_rows": 668830,
+    "validation_rows": 56080,
+    "dropped_train_rows_invalid_smiles": 9,
+    "dropped_validation_rows_invalid_smiles": 0,
+    "compound_cold_rows": 53841,
+    "validation_prevalence": 0.7367510699001426,
+    "compound_cold_prevalence": 0.7412566631377575,
+    "confirm_predictions": "E:\\Project\\Trust_DTI\\outputs\\fusion_v1_tuning\\runs\\confirm\\temporal\\confirm_h512_d0.2_lr0.001_wd0.0001_seed1\\predictions.npz"
+  },
+  "models": {
+    "ecfp_logreg": {
+      "all_2019": {
+        "n": 56080,
+        "prevalence": 0.7367510699001426,
+        "accuracy": 0.7320256776034236,
+        "majority_floor": 0.7367510699001426,
+        "accuracy_lift_over_floor": -0.004725392296718978,
+        "balanced_accuracy": 0.6056275808958214,
+        "roc_auc": 0.6884279805614595,
+        "brier_score": 0.1846851474632058,
+        "mean_score": 0.7143373461508533
+      },
+      "compound_cold_2019": {
+        "n": 53841,
+        "prevalence": 0.7412566631377575,
+        "accuracy": 0.7335116361137423,
+        "majority_floor": 0.7412566631377575,
+        "accuracy_lift_over_floor": -0.00774502702401525,
+        "balanced_accuracy": 0.6043248033076216,
+        "roc_auc": 0.6886527887085545,
+        "brier_score": 0.18337257546561433,
+        "mean_score": 0.7143881510158545
+      }
+    },
+    "ecfp_target_context_logreg": {
+      "all_2019": {
+        "n": 56080,
+        "prevalence": 0.7367510699001426,
+        "accuracy": 0.7764087018544936,
+        "majority_floor": 0.7367510699001426,
+        "accuracy_lift_over_floor": 0.039657631954351014,
+        "balanced_accuracy": 0.694758416697137,
+        "roc_auc": 0.7838714866629972,
+        "brier_score": 0.16125387162353452,
+        "mean_score": 0.7005024039319822
+      },
+      "compound_cold_2019": {
+        "n": 53841,
+        "prevalence": 0.7412566631377575,
+        "accuracy": 0.7758771196671681,
+        "majority_floor": 0.7412566631377575,
+        "accuracy_lift_over_floor": 0.03462045652941059,
+        "balanced_accuracy": 0.6901876514167501,
+        "roc_auc": 0.7798595975968541,
+        "brier_score": 0.16172629045946965,
+        "mean_score": 0.7033868528586226
+      }
+    },
+    "target_tanimoto_rule": {
+      "all_2019": {
+        "n": 56080,
+        "prevalence": 0.7367510699001426,
+        "accuracy": 0.308256062767475,
+        "majority_floor": 0.7367510699001426,
+        "accuracy_lift_over_floor": -0.4284950071326676,
+        "balanced_accuracy": 0.5299566217367352,
+        "roc_auc": 0.8546052387506715,
+        "brier_score": 0.5060841623771282,
+        "mean_score": 0.11985601859818878
+      },
+      "compound_cold_2019": {
+        "n": 53841,
+        "prevalence": 0.7412566631377575,
+        "accuracy": 0.3038019353280957,
+        "majority_floor": 0.7412566631377575,
+        "accuracy_lift_over_floor": -0.4374547278096618,
+        "balanced_accuracy": 0.5298093103783995,
+        "roc_auc": 0.849793955321302,
+        "brier_score": 0.5119498510408187,
+        "mean_score": 0.12019000181345381
+      }
+    },
+    "target_tanimoto_rule_prob": {
+      "all_2019": {
+        "n": 56080,
+        "prevalence": 0.7367510699001426,
+        "accuracy": 0.7936162624821683,
+        "majority_floor": 0.7367510699001426,
+        "accuracy_lift_over_floor": 0.056865192582025714,
+        "balanced_accuracy": 0.7395003375541526,
+        "roc_auc": 0.8546051871081839,
+        "brier_score": 0.1895824181892085,
+        "mean_score": 0.5599280092301918
+      },
+      "compound_cold_2019": {
+        "n": 53841,
+        "prevalence": 0.7412566631377575,
+        "accuracy": 0.7918315038725136,
+        "majority_floor": 0.7412566631377575,
+        "accuracy_lift_over_floor": 0.050574840734756044,
+        "balanced_accuracy": 0.7344986182301176,
+        "roc_auc": 0.8497938914707974,
+        "brier_score": 0.19043059899270695,
+        "mean_score": 0.5600950008456835
+      }
+    },
+    "ecfp_plus_rule_rank": {
+      "all_2019": {
+        "n": 56080,
+        "prevalence": 0.7367510699001426,
+        "accuracy": 0.6958630527817403,
+        "majority_floor": 0.7367510699001426,
+        "accuracy_lift_over_floor": -0.04088801711840229,
+        "balanced_accuracy": 0.7471235277860052,
+        "roc_auc": 0.8403882373358427,
+        "brier_score": 0.1963813423663103,
+        "mean_score": 0.5
+      },
+      "compound_cold_2019": {
+        "n": 53841,
+        "prevalence": 0.7412566631377575,
+        "accuracy": 0.6916104827176316,
+        "majority_floor": 0.7412566631377575,
+        "accuracy_lift_over_floor": -0.04964618042012592,
+        "balanced_accuracy": 0.744157919852005,
+        "roc_auc": 0.8380560275047109,
+        "brier_score": 0.19822272985851286,
+        "mean_score": 0.4997964778464981
+      }
+    },
+    "target_context_plus_rule_rank": {
+      "all_2019": {
+        "n": 56080,
+        "prevalence": 0.7367510699001426,
+        "accuracy": 0.7210592011412268,
+        "majority_floor": 0.7367510699001426,
+        "accuracy_lift_over_floor": -0.015691868758915817,
+        "balanced_accuracy": 0.7695123831561872,
+        "roc_auc": 0.8590483116471528,
+        "brier_score": 0.18979578554669924,
+        "mean_score": 0.5
+      },
+      "compound_cold_2019": {
+        "n": 53841,
+        "prevalence": 0.7412566631377575,
+        "accuracy": 0.7163685667056704,
+        "majority_floor": 0.7412566631377575,
+        "accuracy_lift_over_floor": -0.024888096432087115,
+        "balanced_accuracy": 0.7652502370517427,
+        "roc_auc": 0.8548960836636577,
+        "brier_score": 0.19194233661835902,
+        "mean_score": 0.5010792695797011
+      }
+    },
+    "frozen_transformer": {
+      "all_2019": {
+        "n": 56080,
+        "prevalence": 0.7367510699001426,
+        "accuracy": 0.7867154065620542,
+        "majority_floor": 0.7367510699001426,
+        "accuracy_lift_over_floor": 0.04996433666191158,
+        "balanced_accuracy": 0.7536671695218642,
+        "roc_auc": 0.8413302389351498,
+        "brier_score": 0.157744452711363,
+        "mean_score": 0.6733589710947286
+      },
+      "compound_cold_2019": {
+        "n": 53841,
+        "prevalence": 0.7412566631377575,
+        "accuracy": 0.7853308816701027,
+        "majority_floor": 0.7412566631377575,
+        "accuracy_lift_over_floor": 0.044074218532345166,
+        "balanced_accuracy": 0.750976901927118,
+        "roc_auc": 0.8399208849082787,
+        "brier_score": 0.15807248716797817,
+        "mean_score": 0.674977686785409
+      }
+    }
+  },
+  "rule_feature_summary": {
+    "mean_max_active": 0.42209550738334656,
+    "mean_max_inactive": 0.30223947763442993,
+    "mean_rule": 0.11985601484775543,
+    "n_with_active_support": 54634,
+    "n_with_inactive_support": 54823
+  },
+  "ranking_only_models": [
+    "target_tanimoto_rule",
+    "ecfp_plus_rule_rank",
+    "target_context_plus_rule_rank"
+  ],
+  "notes": [
+    "No transformer embeddings are used by the ECFP or rule baselines.",
+    "The target Tanimoto rule uses pre-2019 training labels only.",
+    "No 2020+ test rows are loaded or scored.",
+    "The compound-cold split is the deployment-shaped subset.",
+    "Ranking-only rows are not calibrated probabilities; ignore their 0.5-threshold accuracy."
+  ]
+}

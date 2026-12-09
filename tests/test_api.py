@@ -242,7 +242,7 @@ def test_fusion_status_and_metrics_are_readable():
 
 def test_fusion_score_endpoint_uses_local_reproduction_contract(monkeypatch):
     class FakeScorer:
-        def score(self, smiles: str, sequence: str) -> dict:
+        def score(self, smiles: str, sequence: str, year: int | None = None) -> dict:
             return {
                 "split": "random",
                 "model_id": "fusion-v1-reproduction-test",
@@ -280,6 +280,70 @@ def test_fusion_score_endpoint_uses_local_reproduction_contract(monkeypatch):
     assert invalid.status_code == 422
 
 
+def test_fusion_walkforward_score_passes_explicit_year(monkeypatch):
+    class FakeScorer:
+        def __init__(self):
+            self.years = []
+
+        def score(self, smiles: str, sequence: str, year: int | None = None) -> dict:
+            self.years.append(year)
+            resolved = year or 2025
+            return {
+                "split": "temporal",
+                "model_id": "fusion-v1-walkforward-test",
+                "smiles": smiles.strip(),
+                "sequence_length": len(sequence.strip()),
+                "p_inactive": 0.3,
+                "p_active": 0.7,
+                "predicted_label": "ACTIVE",
+                "temperature": 2.5,
+                "calibration_policy": "walkforward_aps_mondrian",
+                "calibration_year": resolved,
+                "conformal_score": "aps",
+                "marginal": "ACTIVE",
+                "class_conditional": "ACTIVE or INACTIVE",
+                "marginal_included": [False, True],
+                "class_conditional_included": [True, True],
+                "marginal_quantile": 0.8,
+                "class_conditional_quantiles": [0.8, 0.8],
+            }
+
+    scorer = FakeScorer()
+    monkeypatch.setattr(
+        "api.services._cached_walkforward_scorer", lambda split: scorer
+    )
+    response = client.post(
+        "/api/fusion/score",
+        json={
+            "split": "temporal",
+            "variant": "walkforward",
+            "year": 2020,
+            "smiles": "CCO",
+            "sequence": "MKTAYI",
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert scorer.years == [2020]
+    assert data["calibration_year"] == 2020
+    assert data["calibration_policy"] == "walkforward_aps_mondrian"
+    assert data["conformal_score"] == "aps"
+    assert any("Temporal calibration year: 2020" in note for note in data["notes"])
+
+    invalid = client.post(
+        "/api/fusion/score",
+        json={
+            "split": "temporal",
+            "variant": "walkforward",
+            "year": 0,
+            "smiles": "CCO",
+            "sequence": "MKTAYI",
+        },
+    )
+    assert invalid.status_code == 422
+
+
 def test_fusion_candidate_scoring_reports_missing_candidate():
     response = client.post(
         "/api/fusion/score-candidate",
@@ -300,3 +364,20 @@ def test_fusion_full_variant_status_and_validation():
     invalid = client.get("/api/fusion/status", params={"variant": "unknown"})
     assert invalid.status_code == 422
     assert invalid.json()["error"]["code"] == "validation_error"
+
+
+def test_fusion_walkforward_variant_status_and_metrics():
+    status = client.get("/api/fusion/status", params={"variant": "walkforward"})
+    assert status.status_code == 200
+    data = status.json()["data"]
+    assert data["variant"] == "walkforward"
+    assert data["available"] is True
+    assert "walkforward" in data["model_id"]
+
+    metrics = client.get(
+        "/api/fusion/metrics/temporal", params={"variant": "walkforward"}
+    )
+    assert metrics.status_code == 200
+    body = metrics.json()["data"]["metrics"]
+    assert body["calibration_policy"] == "walkforward_aps_mondrian"
+    assert body["walkforward_conformal"]["overall"]["empirical_coverage_percent"] > 80

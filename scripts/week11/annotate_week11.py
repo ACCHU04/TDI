@@ -34,9 +34,11 @@ from scripts.week11.build_term_location_index import (  # noqa: E402
     BLINDED_SHEET,
     OUT_JSON,
     PROJECT_ROOT as INDEX_PROJECT_ROOT,
-    SECTION_ORDER,
+    build_document,
+    extract_sections_from_abstract_json,
     extract_sections_from_jats,
     norm_space,
+    snippet_for_hit,
 )
 
 DIRECTION_LABELS = ["SUPPORT", "CONTRADICT", "UNKNOWN"]
@@ -151,8 +153,8 @@ class AnnotationTool:
             labels.append(label)
         return labels
 
-    def _sections_for(self, row: dict[str, str], index_row: dict) -> list[dict[str, str]]:
-        sections: list[dict[str, str]] = []
+    def _document_for(self, row: dict[str, str], index_row: dict) -> tuple[str, list[dict[str, str]]]:
+        sections: list[dict] = []
         fetch = index_row.get("fetch") or {}
         xml = fetch.get("xml") or {}
         xml_path = xml.get("path")
@@ -164,38 +166,93 @@ class AnnotationTool:
                 except Exception:
                     sections = []
         if not sections:
+            metadata = fetch.get("metadata") or {}
+            metadata_path = metadata.get("path")
+            if metadata_path:
+                path = INDEX_PROJECT_ROOT / metadata_path
+                if path.exists():
+                    try:
+                        sections, _ = extract_sections_from_abstract_json(path.read_bytes())
+                    except Exception:
+                        sections = []
+        if not sections:
             title = strip_tags(row.get("title", ""))
             abstract = strip_tags(row.get("abstract", ""))
             if title:
-                sections.append({"section": "title", "text": title, "determination": "sheet_csv:title"})
+                sections.append({
+                    "section": "title",
+                    "text": title,
+                    "determination": "sheet_csv:title",
+                    "section_id": "title",
+                    "section_title": "",
+                    "section_path": ["Title"],
+                    "section_display": "Title",
+                })
             if abstract:
-                sections.append({"section": "abstract", "text": abstract, "determination": "sheet_csv:abstract"})
-        seen: set[tuple[str, str]] = set()
+                sections.append({
+                    "section": "abstract",
+                    "text": abstract,
+                    "determination": "sheet_csv:abstract",
+                    "section_id": "abstract",
+                    "section_title": "",
+                    "section_path": ["Abstract"],
+                    "section_display": "Abstract",
+                })
+        doc_text, sections = build_document(sections)
         out: list[dict[str, str]] = []
         for section in sections:
             name = section.get("section", "other_unparsed")
-            text = strip_tags(section.get("text", ""))
+            text = section.get("text", "")
             if not text:
                 continue
-            key = (name, text)
-            if key in seen:
-                continue
-            seen.add(key)
             out.append({
                 "section": name,
                 "label": SECTION_LABELS.get(name, name),
+                "display": section.get("section_display") or section.get("section_title") or SECTION_LABELS.get(name, name),
                 "text": text,
                 "determination": section.get("determination", ""),
                 "section_title": section.get("section_title", ""),
+                "section_id": section.get("section_id", ""),
+                "section_path": section.get("section_path", []),
+                "char_start": section.get("char_start"),
+                "char_end": section.get("char_end"),
             })
-        order = {name: i for i, name in enumerate(SECTION_ORDER)}
-        out.sort(key=lambda item: order.get(item["section"], len(SECTION_ORDER)))
+        return doc_text, out
+
+    def _snippets(self, index_row: dict, doc_text: str) -> list[dict]:
+        out: list[dict] = []
+        for kind, key in (("drug", "drug_hits"), ("gene", "gene_hits")):
+            for hit in index_row.get(key, []) or []:
+                try:
+                    start = int(hit["start"])
+                    end = int(hit["end"])
+                except Exception:
+                    continue
+                snippet = snippet_for_hit(doc_text, {**hit, "start": start, "end": end})
+                out.append({
+                    "kind": kind,
+                    "term": hit.get("term", ""),
+                    "source": hit.get("source", ""),
+                    "start": start,
+                    "end": end,
+                    "hit_index": hit.get("hit_index"),
+                    "section": hit.get("section", ""),
+                    "section_id": hit.get("section_id", ""),
+                    "section_title": hit.get("section_title", ""),
+                    "section_path": hit.get("section_path", []),
+                    "section_display": hit.get("section_display", ""),
+                    **snippet,
+                })
+        out.sort(key=lambda hit: (hit["start"], hit["end"], hit.get("term", "").lower()))
+        for i, hit in enumerate(out, 1):
+            hit["document_order_index"] = i
         return out
 
     def row_payload(self, idx: int) -> dict:
         row = self.rows[idx]
         index_row = self.index_by_pair.get(row["pair_id"], {})
         label = self.labels[idx]
+        doc_text, sections = self._document_for(row, index_row)
         return {
             "idx": idx,
             "total": len(self.rows),
@@ -210,18 +267,26 @@ class AnnotationTool:
             "source_url": row.get("source_url", ""),
             "title": strip_tags(row.get("title", "")),
             "abstract": strip_tags(row.get("abstract", "")),
-            "sections": self._sections_for(row, index_row),
+            "sections": sections,
+            "snippets": self._snippets(index_row, doc_text),
             "index": {
                 "source_mode": index_row.get("source_mode", ""),
                 "section_parse_confidence": index_row.get("section_parse_confidence", ""),
+                "document_char_length": index_row.get("document_char_length"),
                 "drug_total_hits": index_row.get("drug_total_hits", 0),
                 "drug_sections_with_hits": index_row.get("drug_sections_with_hits", []),
+                "drug_subsections_with_hits": index_row.get("drug_subsections_with_hits", []),
                 "drug_matched_terms": index_row.get("drug_matched_terms", []),
                 "gene_total_hits": index_row.get("gene_total_hits", 0),
                 "gene_sections_with_hits": index_row.get("gene_sections_with_hits", []),
+                "gene_subsections_with_hits": index_row.get("gene_subsections_with_hits", []),
                 "gene_matched_terms": index_row.get("gene_matched_terms", []),
-                "same_section_cooccurrence_sections": index_row.get("same_section_cooccurrence_sections", []),
-                "same_section_cooccurrence_count": index_row.get("same_section_cooccurrence_count", 0),
+                "same_subsection_cooccurrence": index_row.get("same_subsection_cooccurrence", []),
+                "same_subsection_cooccurrence_count": index_row.get("same_subsection_cooccurrence_count", 0),
+                "nearest_drug_gene_char_distance": index_row.get("nearest_drug_gene_char_distance"),
+                "nearest_drug_gene_pair": index_row.get("nearest_drug_gene_pair"),
+                "nearest_drug_gene_distance_basis": index_row.get("nearest_drug_gene_distance_basis", ""),
+                "hit_snippet_radius_chars": index_row.get("hit_snippet_radius_chars"),
                 "drug_terms_searched": index_row.get("drug_terms_searched", []),
                 "gene_terms_searched": index_row.get("gene_terms_searched", []),
                 "same_work_manual_flag": index_row.get("same_work_manual_flag", ""),
@@ -373,6 +438,12 @@ input{background:#0d1117;color:var(--text);border:1px solid var(--line);border-r
 #sections .section{border-top:1px solid var(--line);padding:10px 0 16px}
 #sections .text{white-space:pre-wrap;font-size:14.5px}
 #sections .section.refs .text{color:#93a0b4;font-size:13px}
+#snippets .hit{border-top:1px solid var(--line);padding:10px 0 12px}
+#snippets .hit:first-child{border-top:0}
+#snippets .hitmeta{font-size:12px;color:var(--muted);margin-bottom:5px}
+#snippets .hitmeta b{color:var(--text)}
+#snippets .snippet{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:8px;color:#d6deea}
+.nearest{color:var(--accent)}
 details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
 summary{cursor:pointer;color:#cbd5e1;font-size:13px}
 .small{font-size:12px;color:var(--muted)}
@@ -430,6 +501,10 @@ a{color:var(--accent)}
   <section id="document">
     <div class="meta" id="docMeta"></div>
     <h1 id="docTitle"></h1>
+    <h2>All hit snippets (document order, raw)</h2>
+    <div class="meta" id="snippetMeta"></div>
+    <div id="snippets"></div>
+    <h2>Full text</h2>
     <div id="sections"></div>
   </section>
 </main>
@@ -532,15 +607,56 @@ function renderTermPills(){
 function renderTermSummary(){
   const ix = state.row.index || {};
   const list = (v) => Array.isArray(v) && v.length ? v.join(", ") : "[]";
+  const subs = (v) => Array.isArray(v) && v.length
+    ? v.map(s => `${s.section_display || s.section_id || "unknown"} (${s.hit_count_total ?? 0})`).join(" | ")
+    : "[]";
+  const co = (v) => Array.isArray(v) && v.length
+    ? v.map(s => typeof s === "string" ? s : (s.section_display || s.section_id || "unknown")).join(" | ")
+    : "[]";
+  const nearest = ix.nearest_drug_gene_pair;
+  const nearestText = nearest
+    ? `drug "${nearest.drug_term}" (${nearest.drug_section_display}) to gene "${nearest.gene_term}" (${nearest.gene_section_display}); ${nearest.order}`
+    : "no drug/gene hit pair";
   $("termSummary").innerHTML = `
-    <div><b>source:</b> ${escapeHtml(ix.source_mode || "")} · <b>parse:</b> ${escapeHtml(ix.section_parse_confidence || "")}</div>
-    <div><b>drug hits:</b> ${ix.drug_total_hits ?? 0} · sections: ${escapeHtml(list(ix.drug_sections_with_hits))}</div>
-    <div><b>gene hits:</b> ${ix.gene_total_hits ?? 0} · sections: ${escapeHtml(list(ix.gene_sections_with_hits))}</div>
-    <div><b>co-occurrence sections:</b> ${escapeHtml(list(ix.same_section_cooccurrence_sections))}</div>
+    <div><b>source:</b> ${escapeHtml(ix.source_mode || "")} | <b>parse:</b> ${escapeHtml(ix.section_parse_confidence || "")}</div>
+    <div><b>drug hits:</b> ${ix.drug_total_hits ?? 0} | sections: ${escapeHtml(list(ix.drug_sections_with_hits))}</div>
+    <div><b>drug subsections:</b> ${escapeHtml(subs(ix.drug_subsections_with_hits))}</div>
+    <div><b>gene hits:</b> ${ix.gene_total_hits ?? 0} | sections: ${escapeHtml(list(ix.gene_sections_with_hits))}</div>
+    <div><b>gene subsections:</b> ${escapeHtml(subs(ix.gene_subsections_with_hits))}</div>
+    <div><b>same-subsection co-occurrence:</b> ${escapeHtml(co(ix.same_subsection_cooccurrence))}</div>
+    <div><b>nearest drug-gene distance:</b> <span class="nearest">${ix.nearest_drug_gene_char_distance ?? "null"} chars</span> | ${escapeHtml(nearestText)}</div>
+    <div><b>distance basis:</b> ${escapeHtml(ix.nearest_drug_gene_distance_basis || "")}</div>
     <div><b>drug terms searched:</b> ${escapeHtml((ix.drug_terms_searched||[]).join(" | "))}</div>
     <div><b>gene terms searched:</b> ${escapeHtml((ix.gene_terms_searched||[]).join(" | "))}</div>
     ${ix.same_work_manual_flag ? `<div><b>manual flag:</b> ${escapeHtml(ix.same_work_manual_flag)}</div>` : ""}
   `;
+}
+
+function renderSnippets(){
+  const row = state.row;
+  const container = $("snippets");
+  const snippets = row.snippets || [];
+  const docLen = row.index?.document_char_length;
+  const radius = row.index?.hit_snippet_radius_chars ?? 200;
+  const nearest = row.index?.nearest_drug_gene_pair;
+  const nearestText = nearest
+    ? `Nearest drug/gene gap: ${row.index?.nearest_drug_gene_char_distance ?? "null"} chars (drug "${nearest.drug_term}" to gene "${nearest.gene_term}").`
+    : "Nearest drug/gene gap: null (one side has no hits).";
+  $("snippetMeta").textContent = `${snippets.length} hits in document order; ${radius} characters either side; unfiltered and unranked. ${nearestText}`;
+  if (!snippets.length) {
+    container.innerHTML = `<div class="small">No drug/gene hits in the cached text for this row.</div>`;
+    return;
+  }
+  container.innerHTML = snippets.map(hit => {
+    const cls = hit.kind === "gene" ? "gene" : "drug";
+    const before = (hit.snippet_start ?? 0) > 0 ? "\u2026" : "";
+    const after = docLen != null && (hit.snippet_end ?? 0) < docLen ? "\u2026" : "";
+    return `<div class="hit">
+      <div class="hitmeta"><span class="pill ${cls}">${escapeHtml(hit.kind)}</span> <b>${escapeHtml(hit.term || "")}</b>
+        <span class="small">source: ${escapeHtml(hit.source || "")} | chars ${hit.start}-${hit.end} | ${escapeHtml(hit.section_display || hit.section || "unknown")}</span></div>
+      <div class="snippet">${before}${escapeHtml(hit.snippet || "")}${after}</div>
+    </div>`;
+  }).join("");
 }
 
 function renderSections(){
@@ -554,7 +670,7 @@ function renderSections(){
     wrap.className = "section" + (sec.section === "references" ? " refs" : "");
     const h = document.createElement("h2");
     const base = SECTION_LABELS[sec.section] || sec.section;
-    h.textContent = sec.section_title ? `${base} — ${sec.section_title}` : base;
+    h.textContent = sec.display || (sec.section_title ? `${base} \u2014 ${sec.section_title}` : base);
     const text = document.createElement("div");
     text.className = "text";
     text.innerHTML = highlight(sec.text, drugTerms, geneTerms);
@@ -575,7 +691,7 @@ function render(){
     <div>${escapeHtml(row.drug_name)} → <span class="gene">${escapeHtml(row.gene_symbol)}</span> · ${escapeHtml(row.disease_name)}</div>
     <div class="small">${escapeHtml(row.publication_year || "")} ${escapeHtml(row.journal || "")}</div>
   `;
-  $("docMeta").textContent = `${row.record_id} · ${row.publication_year || ""} ${row.journal || ""}`;
+  $("docMeta").textContent = `${row.record_id} · ${row.publication_year || ""} ${row.journal || ""} \u2014 nearest drug-gene gap: ${row.index?.nearest_drug_gene_char_distance ?? "null"} chars`;
   $("docTitle").textContent = row.title || "(no title)";
   $("sourceLink").href = row.source_url || "#";
   $("cachePath").textContent = row.index?.fulltext_xml_cached_path ? "cached: " + row.index.fulltext_xml_cached_path : "no cached full-text XML (abstract/title only)";
@@ -585,6 +701,7 @@ function render(){
   renderLabelButtons();
   renderFulltextButtons();
   renderTermSummary();
+  renderSnippets();
   renderSections();
   setStatus(isComplete(row.labels) ? "Complete" : "Incomplete");
 }

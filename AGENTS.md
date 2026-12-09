@@ -28,7 +28,7 @@
 4. Commit with a message that says what changed and why, then push to `main`.
 
 ## Working environment
-- Open the folder `C:\Users\91701\code\Trust_DTI`. The copy in OneDrive is an old backup with no data. Do not work there.
+- Open the folder `E:\Project\Trust_DTI`. The copy in OneDrive is an old backup with no data. Do not work there.
 - Python 3.12 virtual environment at `.venv` (Windows: `.venv\Scripts\activate`). Install: `pip install -r requirements.txt`.
 - Tests: `pytest` (fast, about 2 s). `pytest -m slow` is a ~1 hour full-database check, run only before a data-version change.
 - Raw data are in `data/raw/` (gitignored). How they were obtained and verified: `data/MANIFEST.md`. No GPU on this laptop; heavy embedding jobs go to Colab/Kaggle/HPC (`DECISIONS.md` D-003).

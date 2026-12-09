@@ -20,6 +20,7 @@ export function MetricCard({
   icon: Icon,
   tone = "neutral",
   trend,
+  emphasis = false,
   className,
 }: {
   label: string;
@@ -28,6 +29,7 @@ export function MetricCard({
   icon?: LucideIcon;
   tone?: keyof typeof toneAccent;
   trend?: { direction: "up" | "down" | "flat"; label: string };
+  emphasis?: boolean;
   className?: string;
 }) {
   const TrendIcon =
@@ -58,7 +60,14 @@ export function MetricCard({
         ) : null}
       </div>
       <div>
-        <p className="text-[28px] font-semibold leading-none tracking-tight text-ink tabular-nums sm:text-[32px]">
+        <p
+          className={cn(
+            "font-semibold leading-none tracking-tight text-ink tabular-nums",
+            emphasis
+              ? "text-[36px] sm:text-[40px]"
+              : "text-[28px] sm:text-[32px]",
+          )}
+        >
           {value}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">

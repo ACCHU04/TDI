@@ -27,7 +27,7 @@ export function PageHeader({
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-3xl">
-          <h1 className="text-balance text-[28px] font-semibold leading-tight sm:text-[32px]">
+          <h1 className="text-balance font-serif text-[36px] font-normal leading-[1.08] tracking-[-0.015em] sm:text-[40px]">
             {title}
           </h1>
           {description ? (

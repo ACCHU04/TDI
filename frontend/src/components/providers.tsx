@@ -15,6 +15,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
             staleTime: 30_000,
             refetchOnWindowFocus: false,
             retry: (failureCount, error) => {
+              if (
+                error instanceof ApiError &&
+                error.code === "request_timeout" &&
+                failureCount < 1
+              ) {
+                return true;
+              }
               if (error instanceof ApiError && error.status < 500) {
                 return false;
               }

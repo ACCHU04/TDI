@@ -59,5 +59,11 @@ outputs/fusion_v1_full_seeds/
 models/fusion_v1_pilot_seeds/
 outputs/fusion_v1_pilot_seeds/
 
+# Tuned/walk-forward experimental artifacts, local tuning runs and exports stay local
+models/fusion_v1_full_tuned_*/
+models/fusion_v1_full_walkforward_*/
+outputs/fusion_v1_tuning/
+exports/
+
 # Locally rendered completion-plan PDF supplied outside the source tree
 docs/plans/final_completion_plan.pdf

@@ -8,6 +8,7 @@ No labels, no verdicts, no strategy files.
 """
 
 import argparse
+import bisect
 import csv
 import hashlib
 import json
@@ -34,6 +35,7 @@ OUT_METHODS_NOTE = PROJECT_ROOT / "reports/week11/term_location_index_methods_no
 
 SECTION_ORDER = ["title", "abstract", "introduction_background", "methods", "results_figures_tables", "discussion", "references", "other_unparsed"]
 USER_AGENT = "trustdti-term-index/1.0 (mechanical location index; no labels)"
+SNIPPET_RADIUS_CHARS = 200
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -54,6 +56,44 @@ def relpath(p: Path | str) -> str:
 
 def norm_space(s: str) -> str:
     return re.sub(r"\s+", " ", (s or "")).strip()
+
+
+def build_document(sections: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
+    """Join normalized sections in document order and record character spans.
+
+    The offsets are in this normalized document string, not in the original XML.
+    Sections are separated by two newlines; the separators are part of the
+    document length but not part of any section span.
+    """
+    chunks: list[str] = []
+    out: list[dict[str, Any]] = []
+    pos = 0
+    for section in sections:
+        text = norm_space(section.get("text", ""))
+        if not text:
+            continue
+        if chunks:
+            pos += 2
+        start = pos
+        chunks.append(text)
+        pos += len(text)
+        item = dict(section)
+        item["text"] = text
+        item["char_start"] = start
+        item["char_end"] = pos
+        out.append(item)
+    return "\n\n".join(chunks), out
+
+
+def snippet_for_hit(doc_text: str, hit: dict[str, Any], radius: int = SNIPPET_RADIUS_CHARS) -> dict[str, Any]:
+    start = max(0, int(hit["start"]) - radius)
+    end = min(len(doc_text), int(hit["end"]) + radius)
+    return {
+        "snippet": doc_text[start:end],
+        "snippet_start": start,
+        "snippet_end": end,
+        "snippet_radius_chars": radius,
+    }
 
 
 def load_blinded_rows() -> list[dict[str, str]]:
@@ -284,14 +324,30 @@ def fetch_europe_pmc_xml(record_id: str, pmcid: str) -> dict[str, Any]:
     return out
 
 
-def sections_from_meta(meta: dict[str, Any]) -> tuple[list[dict[str, str]], dict[str, Any]]:
-    sections: list[dict[str, str]] = []
+def sections_from_meta(meta: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    sections: list[dict[str, Any]] = []
     title = norm_space(meta.get("title") or "")
     abstract = norm_space(meta.get("abstractText") or "")
     if title:
-        sections.append({"section": "title", "text": title, "determination": "europepmc_json:title"})
+        sections.append({
+            "section": "title",
+            "text": title,
+            "determination": "europepmc_json:title",
+            "section_id": "title",
+            "section_title": "",
+            "section_path": ["Title"],
+            "section_display": "Title",
+        })
     if abstract:
-        sections.append({"section": "abstract", "text": abstract, "determination": "europepmc_json:abstractText"})
+        sections.append({
+            "section": "abstract",
+            "text": abstract,
+            "determination": "europepmc_json:abstractText",
+            "section_id": "abstract",
+            "section_title": "",
+            "section_path": ["Abstract"],
+            "section_display": "Abstract",
+        })
     return sections, {
         "section_determination_method": "europepmc_json_title_abstract",
         "pmcid": meta.get("pmcid"),
@@ -360,8 +416,8 @@ def _direct_child_text(sec: ET.Element, tag_name: str) -> str:
     return ""
 
 
-def extract_sections_from_jats(xml_bytes: bytes) -> tuple[list[dict[str, str]], dict[str, Any]]:
-    sections: list[dict[str, str]] = []
+def extract_sections_from_jats(xml_bytes: bytes) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    sections: list[dict[str, Any]] = []
     meta: dict[str, Any] = {"section_determination_method": "none", "xml_parse_ok": False, "section_count": 0}
     try:
         root = ET.fromstring(xml_bytes)
@@ -375,7 +431,15 @@ def extract_sections_from_jats(xml_bytes: bytes) -> tuple[list[dict[str, str]], 
         if local_name(el.tag) == "article-title" and article_title is None:
             article_title = text_of(el)
     if article_title:
-        sections.append({"section": "title", "text": article_title, "determination": "jats_xml_tag:article-title"})
+        sections.append({
+            "section": "title",
+            "text": article_title,
+            "determination": "jats_xml_tag:article-title",
+            "section_id": "title",
+            "section_title": "",
+            "section_path": ["Title"],
+            "section_display": "Title",
+        })
 
     abs_count = 0
     for el in root.iter():
@@ -383,7 +447,73 @@ def extract_sections_from_jats(xml_bytes: bytes) -> tuple[list[dict[str, str]], 
             abs_count += 1
             txt = text_of(el)
             if txt:
-                sections.append({"section": "abstract", "text": txt, "determination": "jats_xml_tag:abstract"})
+                section_id = f"abstract_{abs_count}"
+                sections.append({
+                    "section": "abstract",
+                    "text": txt,
+                    "determination": "jats_xml_tag:abstract",
+                    "section_id": section_id,
+                    "section_title": "",
+                    "section_path": ["Abstract"],
+                    "section_display": "Abstract",
+                })
+
+    body = None
+    for el in root.iter():
+        if local_name(el.tag) == "body":
+            body = el
+            break
+
+    body_sections: list[dict[str, Any]] = []
+    sec_count = 0
+
+    def walk_node(node: ET.Element, parent_label: str, parent_titles: list[str]) -> None:
+        nonlocal sec_count
+        if local_name(node.tag) == "sec":
+            sec_count += 1
+            title = _direct_child_text(node, "title")
+            label = classify_sec_title(title)
+            if label == "other_unparsed":
+                label = parent_label or "other_unparsed"
+            path = parent_titles + ([title] if title else [f"Untitled section {sec_count}"])
+            display = " \u2014 ".join(path) if path else title or label
+            direct = _text_without_sections(node)
+            if direct:
+                body_sections.append({
+                    "section": label,
+                    "text": direct,
+                    "determination": f"jats_xml_sec_title:{title}" if title else "jats_xml_sec_no_title",
+                    "section_id": f"sec_{sec_count}",
+                    "section_title": title or "",
+                    "section_path": path,
+                    "section_display": display,
+                })
+            for child in node:
+                walk_node(child, label, path)
+        else:
+            for child in node:
+                walk_node(child, parent_label, parent_titles)
+
+    loose_parts: list[str] = []
+    if body is not None:
+        walk_node(body, "other_unparsed", [])
+        for child in body:
+            if local_name(child.tag) == "p":
+                txt = text_of(child)
+                if txt:
+                    loose_parts.append(txt)
+
+    if loose_parts:
+        sections.append({
+            "section": "other_unparsed",
+            "text": "\n\n".join(loose_parts),
+            "determination": "jats_xml_body_paragraphs_no_sec",
+            "section_id": "body_loose",
+            "section_title": "",
+            "section_path": ["Other / Unparsed"],
+            "section_display": "Other / Unparsed",
+        })
+    sections.extend(body_sections)
 
     ref_texts: list[str] = []
     for el in root.iter():
@@ -396,52 +526,11 @@ def extract_sections_from_jats(xml_bytes: bytes) -> tuple[list[dict[str, str]], 
             "section": "references",
             "text": "\n".join(ref_texts[:500]),
             "determination": "jats_xml_tag:ref/mixed-citation/element-citation",
+            "section_id": "references",
+            "section_title": "",
+            "section_path": ["References"],
+            "section_display": "References",
         })
-
-    body = None
-    for el in root.iter():
-        if local_name(el.tag) == "body":
-            body = el
-            break
-
-    sec_count = 0
-
-    def walk_node(node: ET.Element, parent_label: str) -> None:
-        nonlocal sec_count
-        if local_name(node.tag) == "sec":
-            sec_count += 1
-            title = _direct_child_text(node, "title")
-            label = classify_sec_title(title)
-            if label == "other_unparsed":
-                label = parent_label or "other_unparsed"
-            direct = _text_without_sections(node)
-            if direct:
-                sections.append({
-                    "section": label,
-                    "text": direct,
-                    "determination": f"jats_xml_sec_title:{title}" if title else "jats_xml_sec_no_title",
-                    "section_title": title or "",
-                })
-            for child in node:
-                walk_node(child, label)
-        else:
-            for child in node:
-                walk_node(child, parent_label)
-
-    if body is not None:
-        walk_node(body, "other_unparsed")
-        loose_parts: list[str] = []
-        for child in body:
-            if local_name(child.tag) == "p":
-                txt = text_of(child)
-                if txt:
-                    loose_parts.append(txt)
-        if loose_parts:
-            sections.append({
-                "section": "other_unparsed",
-                "text": "\n\n".join(loose_parts),
-                "determination": "jats_xml_body_paragraphs_no_sec",
-            })
 
     meta["section_count"] = sec_count
     if sec_count > 0 or abs_count > 0 or article_title:
@@ -451,9 +540,9 @@ def extract_sections_from_jats(xml_bytes: bytes) -> tuple[list[dict[str, str]], 
     return sections, meta
 
 
-def extract_sections_from_abstract_json(json_bytes: bytes) -> tuple[list[dict[str, str]], dict[str, Any]]:
+def extract_sections_from_abstract_json(json_bytes: bytes) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     meta = {"section_determination_method": "europepmc_abstract_json_only", "json_parse_ok": False}
-    sections: list[dict[str, str]] = []
+    sections: list[dict[str, Any]] = []
     try:
         data = json.loads(json_bytes.decode("utf-8"))
     except Exception as e:
@@ -473,9 +562,25 @@ def extract_sections_from_abstract_json(json_bytes: bytes) -> tuple[list[dict[st
     title = norm_space(result.get("title") or "")
     abstract = norm_space(result.get("abstractText") or "")
     if title:
-        sections.append({"section": "title", "text": title, "determination": "europepmc_json:title"})
+        sections.append({
+            "section": "title",
+            "text": title,
+            "determination": "europepmc_json:title",
+            "section_id": "title",
+            "section_title": "",
+            "section_path": ["Title"],
+            "section_display": "Title",
+        })
     if abstract:
-        sections.append({"section": "abstract", "text": abstract, "determination": "europepmc_json:abstractText"})
+        sections.append({
+            "section": "abstract",
+            "text": abstract,
+            "determination": "europepmc_json:abstractText",
+            "section_id": "abstract",
+            "section_title": "",
+            "section_path": ["Abstract"],
+            "section_display": "Abstract",
+        })
     meta["pmcid"] = result.get("pmcid")
     meta["doi"] = result.get("doi")
     meta["isOpenAccess"] = result.get("isOpenAccess")
@@ -499,58 +604,150 @@ def compile_patterns(terms: list[dict[str, str]]) -> list[dict[str, Any]]:
     return pats
 
 
-def find_hits(text: str, patterns: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    hits = []
+def find_hit_spans(text: str, patterns: list[dict[str, Any]], sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    starts = [int(s["char_start"]) for s in sections]
+    hits: list[dict[str, Any]] = []
     for p in patterns:
-        count = 0
-        examples = []
         for m in p["pattern"].finditer(text or ""):
-            count += 1
-            if len(examples) < 3:
-                start = max(0, m.start() - 60)
-                end = min(len(text), m.end() + 60)
-                snippet = norm_space(text[start:end])
-                examples.append(snippet)
-        if count:
-            hits.append({"term": p["term"], "source": p["source"], "count": count, "examples": examples})
+            idx = bisect.bisect_right(starts, m.start()) - 1
+            if idx < 0:
+                continue
+            while idx + 1 < len(sections) and m.start() >= int(sections[idx]["char_end"]):
+                idx += 1
+            while idx > 0 and m.start() < int(sections[idx]["char_start"]):
+                idx -= 1
+            sec = sections[idx]
+            sname = sec.get("section", "other_unparsed")
+            if sname not in SECTION_ORDER:
+                sname = "other_unparsed"
+            display = sec.get("section_display") or sec.get("section_title") or sname
+            hits.append({
+                "term": p["term"],
+                "source": p["source"],
+                "start": m.start(),
+                "end": m.end(),
+                "section": sname,
+                "section_id": sec.get("section_id") or sname,
+                "section_title": sec.get("section_title", ""),
+                "section_path": sec.get("section_path", []),
+                "section_display": display,
+                "determination": sec.get("determination"),
+            })
+    hits.sort(key=lambda h: (h["start"], h["end"], h["term"].lower()))
+    for i, hit in enumerate(hits, 1):
+        hit["hit_index"] = i
     return hits
 
 
-def section_hit_summary(sections: list[dict[str, str]], patterns: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize_hits(hits: list[dict[str, Any]]) -> dict[str, Any]:
     by_section: dict[str, dict[str, Any]] = {s: {"hit_count_total": 0, "matched_terms": []} for s in SECTION_ORDER}
-    all_hits = []
-    for sec in sections:
-        sname = sec.get("section", "other_unparsed")
-        if sname not in by_section:
-            sname = "other_unparsed"
-        hits = find_hits(sec.get("text", ""), patterns)
-        for h in hits:
-            by_section[sname]["hit_count_total"] += h["count"]
-            by_section[sname]["matched_terms"].append({
-                "term": h["term"],
-                "source": h["source"],
-                "count": h["count"],
-                "determination": sec.get("determination"),
-                "section_title": sec.get("section_title", ""),
-                "examples": h["examples"],
-            })
-            all_hits.append({"section": sname, **h})
-    present_sections = [s for s in SECTION_ORDER if by_section[s]["hit_count_total"] > 0]
-    matched_terms = sorted({h["term"] for h in all_hits})
+    section_terms: dict[str, dict[tuple[str, str], dict[str, Any]]] = {s: {} for s in SECTION_ORDER}
+    subsection_data: dict[str, dict[str, Any]] = {}
+    for hit in hits:
+        sname = hit["section"]
+        by_section[sname]["hit_count_total"] += 1
+        term_key = (hit["term"], hit["source"])
+        if term_key not in section_terms[sname]:
+            section_terms[sname][term_key] = {
+                "term": hit["term"],
+                "source": hit["source"],
+                "count": 0,
+                "determination": hit["determination"],
+                "section_title": hit["section_title"],
+                "section_path": hit["section_path"],
+            }
+        section_terms[sname][term_key]["count"] += 1
+
+        sid = hit["section_id"]
+        if sid not in subsection_data:
+            subsection_data[sid] = {
+                "section": sname,
+                "section_id": sid,
+                "section_title": hit["section_title"],
+                "section_path": hit["section_path"],
+                "section_display": hit["section_display"],
+                "hit_count_total": 0,
+                "matched_terms": [],
+                "_terms": {},
+            }
+        sub = subsection_data[sid]
+        sub["hit_count_total"] += 1
+        if term_key not in sub["_terms"]:
+            sub["_terms"][term_key] = {
+                "term": hit["term"],
+                "source": hit["source"],
+                "count": 0,
+                "determination": hit["determination"],
+            }
+        sub["_terms"][term_key]["count"] += 1
+
+    for sname in SECTION_ORDER:
+        by_section[sname]["matched_terms"] = list(section_terms[sname].values())
+    subsections = []
+    for sub in subsection_data.values():
+        sub["matched_terms"] = list(sub.pop("_terms").values())
+        subsections.append(sub)
+
     return {
-        "total_hits": sum(h["count"] for h in all_hits),
-        "sections_with_hits": present_sections,
-        "matched_terms": matched_terms,
+        "total_hits": len(hits),
+        "sections_with_hits": [s for s in SECTION_ORDER if by_section[s]["hit_count_total"] > 0],
+        "subsections_with_hits": subsections,
+        "matched_terms": sorted({h["term"] for h in hits}),
         "by_section": by_section,
     }
 
 
-def cooccurring_sections(drug_by_section: dict[str, Any], gene_by_section: dict[str, Any]) -> list[str]:
-    out = []
-    for s in SECTION_ORDER:
-        if drug_by_section[s]["hit_count_total"] > 0 and gene_by_section[s]["hit_count_total"] > 0:
-            out.append(s)
+def cooccurring_subsections(drug_hits: list[dict[str, Any]], gene_hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    drug_ids = {h["section_id"] for h in drug_hits}
+    gene_ids = {h["section_id"] for h in gene_hits}
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for hit in sorted(drug_hits + gene_hits, key=lambda h: (h["start"], h["end"], h["term"].lower())):
+        sid = hit["section_id"]
+        if sid in drug_ids and sid in gene_ids and sid not in seen:
+            seen.add(sid)
+            out.append({
+                "section_id": sid,
+                "section": hit["section"],
+                "section_title": hit["section_title"],
+                "section_path": hit["section_path"],
+                "section_display": hit["section_display"],
+            })
     return out
+
+
+def nearest_hit_pair(drug_hits: list[dict[str, Any]], gene_hits: list[dict[str, Any]]) -> dict[str, Any] | None:
+    best: dict[str, Any] | None = None
+    best_key: tuple[int, int, int, int, int] | None = None
+    for d in drug_hits:
+        for g in gene_hits:
+            if d["end"] <= g["start"]:
+                distance = g["start"] - d["end"]
+                order = "drug_before_gene"
+            elif g["end"] <= d["start"]:
+                distance = d["start"] - g["end"]
+                order = "gene_before_drug"
+            else:
+                distance = 0
+                order = "overlap"
+            key = (distance, min(d["start"], g["start"]), max(d["start"], g["start"]), d["start"], g["start"])
+            if best_key is None or key < best_key:
+                best_key = key
+                best = {
+                    "distance_char": distance,
+                    "order": order,
+                    "drug_term": d["term"],
+                    "gene_term": g["term"],
+                    "drug_hit_index": d["hit_index"],
+                    "gene_hit_index": g["hit_index"],
+                    "drug_section_display": d["section_display"],
+                    "gene_section_display": g["section_display"],
+                    "drug_start": d["start"],
+                    "drug_end": d["end"],
+                    "gene_start": g["start"],
+                    "gene_end": g["end"],
+                }
+    return best
 
 
 def build_row(row: dict[str, str], candidates: dict[str, dict[str, Any]], aliases: dict[str, dict[str, Any]], cache: dict[str, Any]) -> dict[str, Any]:
@@ -559,7 +756,7 @@ def build_row(row: dict[str, str], candidates: dict[str, dict[str, Any]], aliase
     meta_info = entry.get("meta") or {}
     xml_info = entry.get("xml") or {"ok": False, "path": None, "status": None, "url": None, "error": "not_fetched", "bytes": 0, "sha256": None}
 
-    sections: list[dict[str, str]] = []
+    sections: list[dict[str, Any]] = []
     section_meta: dict[str, Any] = {}
     source_mode = None
     if xml_info.get("ok") and xml_info.get("path"):
@@ -575,19 +772,39 @@ def build_row(row: dict[str, str], candidates: dict[str, dict[str, Any]], aliase
         title = norm_space(row.get("title") or "")
         abstract = norm_space(row.get("abstract") or "")
         if title:
-            sections.append({"section": "title", "text": title, "determination": "sheet_csv:title"})
+            sections.append({
+                "section": "title",
+                "text": title,
+                "determination": "sheet_csv:title",
+                "section_id": "title",
+                "section_title": "",
+                "section_path": ["Title"],
+                "section_display": "Title",
+            })
         if abstract:
-            sections.append({"section": "abstract", "text": abstract, "determination": "sheet_csv:abstract"})
+            sections.append({
+                "section": "abstract",
+                "text": abstract,
+                "determination": "sheet_csv:abstract",
+                "section_id": "abstract",
+                "section_title": "",
+                "section_path": ["Abstract"],
+                "section_display": "Abstract",
+            })
         source_mode = "sheet_title_abstract_only"
         section_meta = {**section_meta, "section_determination_method": "sheet_title_abstract_only"}
 
+    doc_text, sections = build_document(sections)
     drug_terms = drug_terms_for(row, candidates)
     gene_terms = gene_terms_for(row, aliases)
     drug_patterns = compile_patterns(drug_terms)
     gene_patterns = compile_patterns(gene_terms)
-    drug_hits = section_hit_summary(sections, drug_patterns)
-    gene_hits = section_hit_summary(sections, gene_patterns)
-    co = cooccurring_sections(drug_hits["by_section"], gene_hits["by_section"])
+    drug_hit_list = find_hit_spans(doc_text, drug_patterns, sections)
+    gene_hit_list = find_hit_spans(doc_text, gene_patterns, sections)
+    drug_hits = summarize_hits(drug_hit_list)
+    gene_hits = summarize_hits(gene_hit_list)
+    co = cooccurring_subsections(drug_hit_list, gene_hit_list)
+    nearest = nearest_hit_pair(drug_hit_list, gene_hit_list)
 
     # section parse confidence flag (factual)
     method = section_meta.get("section_determination_method")
@@ -623,23 +840,40 @@ def build_row(row: dict[str, str], candidates: dict[str, dict[str, Any]], aliase
         "drug_term_sources": drug_terms,
         "gene_terms_searched": [t["term"] for t in gene_terms],
         "gene_term_sources": gene_terms,
+        "document_char_length": len(doc_text),
         "drug_total_hits": drug_hits["total_hits"],
         "drug_sections_with_hits": drug_hits["sections_with_hits"],
+        "drug_subsections_with_hits": [
+            {"section_id": s["section_id"], "section_display": s["section_display"], "hit_count_total": s["hit_count_total"]}
+            for s in drug_hits["subsections_with_hits"]
+        ],
         "drug_matched_terms": drug_hits["matched_terms"],
         "gene_total_hits": gene_hits["total_hits"],
         "gene_sections_with_hits": gene_hits["sections_with_hits"],
+        "gene_subsections_with_hits": [
+            {"section_id": s["section_id"], "section_display": s["section_display"], "hit_count_total": s["hit_count_total"]}
+            for s in gene_hits["subsections_with_hits"]
+        ],
         "gene_matched_terms": gene_hits["matched_terms"],
-        "same_section_cooccurrence_sections": co,
-        "same_section_cooccurrence_count": len(co),
+        "same_subsection_cooccurrence": co,
+        "same_subsection_cooccurrence_count": len(co),
+        "nearest_drug_gene_char_distance": nearest["distance_char"] if nearest else None,
+        "nearest_drug_gene_pair": nearest,
+        "nearest_drug_gene_distance_basis": "gap_between_nearest_edges_in_normalized_document_text; 0=overlap; null=one_side_has_no_hits",
+        "hit_snippet_radius_chars": SNIPPET_RADIUS_CHARS,
         "section_parse_confidence": parse_confidence,
         "section_determination_method": method,
         "source_mode": source_mode,
         "fetch": {"xml": {k:v for k,v in xml_info.items() if k!='sha256'}, "metadata": {k:v for k,v in meta_info.items() if k not in ('sha256', 'result', 'fullTextUrlList', 'abstractText', 'title', 'authorString')}},
         "fetch_sha256": {"xml": xml_info.get("sha256"), "metadata": meta_info.get("sha256")},
         "same_work_manual_flag": same_work_note,
-        "drug_hits_by_section": {s: {"hit_count_total": drug_hits["by_section"][s]["hit_count_total"], "matched_terms":[{k:v for k,v in m.items() if k!='examples'} for m in drug_hits["by_section"][s]["matched_terms"]]} for s in SECTION_ORDER},
-        "gene_hits_by_section": {s: {"hit_count_total": gene_hits["by_section"][s]["hit_count_total"], "matched_terms":[{k:v for k,v in m.items() if k!='examples'} for m in gene_hits["by_section"][s]["matched_terms"]]} for s in SECTION_ORDER},
-        "notes": "Mechanical term-location index only. No labels. No interpretation.",
+        "drug_hits": drug_hit_list,
+        "gene_hits": gene_hit_list,
+        "drug_hits_by_section": {s: {"hit_count_total": drug_hits["by_section"][s]["hit_count_total"], "matched_terms": drug_hits["by_section"][s]["matched_terms"]} for s in SECTION_ORDER},
+        "gene_hits_by_section": {s: {"hit_count_total": gene_hits["by_section"][s]["hit_count_total"], "matched_terms": gene_hits["by_section"][s]["matched_terms"]} for s in SECTION_ORDER},
+        "drug_hits_by_subsection": drug_hits["subsections_with_hits"],
+        "gene_hits_by_subsection": gene_hits["subsections_with_hits"],
+        "notes": "Mechanical term-location index only. No labels. No interpretation. Hit offsets are in normalized document text; snippets are generated by the local tool, not stored here.",
     }
 
 
@@ -725,15 +959,23 @@ def main() -> int:
     for i, row in enumerate(rows, 1):
         res = build_row(row, candidates, aliases, cache)
         results.append(res)
-        print(f"[index {i}/{len(rows)}] {res['record_id']} mode={res['source_mode']} drug_hits={res['drug_total_hits']} gene_hits={res['gene_total_hits']} cooccur_sections={res['same_section_cooccurrence_sections']}", flush=True)
+        print(f"[index {i}/{len(rows)}] {res['record_id']} mode={res['source_mode']} drug_hits={res['drug_total_hits']} gene_hits={res['gene_total_hits']} nearest_char={res['nearest_drug_gene_char_distance']} cooccur_subsections={res['same_subsection_cooccurrence_count']}", flush=True)
 
     # CSV (flat)
+    def fmt_subs(items: list[dict[str, Any]]) -> str:
+        return " | ".join(f"{i['section_display']} ({i['hit_count_total']})" for i in items)
+
+    def fmt_co(items: list[dict[str, Any]]) -> str:
+        return " | ".join(i["section_display"] for i in items)
+
     fieldnames = [
         "pair_id","candidate_id","drug_name","gene_symbol","disease_name","record_id","source_url",
-        "sheet_row_number","data_row_number_1_based",
-        "drug_terms_searched","drug_total_hits","drug_sections_with_hits","drug_matched_terms",
-        "gene_terms_searched","gene_total_hits","gene_sections_with_hits","gene_matched_terms",
-        "same_section_cooccurrence_sections","same_section_cooccurrence_count",
+        "sheet_row_number","data_row_number_1_based","document_char_length",
+        "drug_terms_searched","drug_total_hits","drug_sections_with_hits","drug_subsections_with_hits","drug_matched_terms",
+        "gene_terms_searched","gene_total_hits","gene_sections_with_hits","gene_subsections_with_hits","gene_matched_terms",
+        "same_subsection_cooccurrence","same_subsection_cooccurrence_count",
+        "nearest_drug_gene_char_distance","nearest_drug_gene_pair","nearest_drug_gene_distance_basis",
+        "hit_snippet_radius_chars",
         "section_parse_confidence","section_determination_method","source_mode",
         "fulltext_xml_cached_path","fulltext_xml_status","metadata_cached_path","metadata_status",
         "same_work_manual_flag","notes"
@@ -753,16 +995,23 @@ def main() -> int:
                 "source_url": r["source_url"],
                 "sheet_row_number": r["sheet_row_number"],
                 "data_row_number_1_based": r["data_row_number_1_based"],
+                "document_char_length": r["document_char_length"],
                 "drug_terms_searched": " | ".join(r["drug_terms_searched"]),
                 "drug_total_hits": r["drug_total_hits"],
                 "drug_sections_with_hits": " | ".join(r["drug_sections_with_hits"]),
+                "drug_subsections_with_hits": fmt_subs(r["drug_subsections_with_hits"]),
                 "drug_matched_terms": " | ".join(r["drug_matched_terms"]),
                 "gene_terms_searched": " | ".join(r["gene_terms_searched"]),
                 "gene_total_hits": r["gene_total_hits"],
                 "gene_sections_with_hits": " | ".join(r["gene_sections_with_hits"]),
+                "gene_subsections_with_hits": fmt_subs(r["gene_subsections_with_hits"]),
                 "gene_matched_terms": " | ".join(r["gene_matched_terms"]),
-                "same_section_cooccurrence_sections": " | ".join(r["same_section_cooccurrence_sections"]),
-                "same_section_cooccurrence_count": r["same_section_cooccurrence_count"],
+                "same_subsection_cooccurrence": fmt_co(r["same_subsection_cooccurrence"]),
+                "same_subsection_cooccurrence_count": r["same_subsection_cooccurrence_count"],
+                "nearest_drug_gene_char_distance": r["nearest_drug_gene_char_distance"] if r["nearest_drug_gene_char_distance"] is not None else "",
+                "nearest_drug_gene_pair": json.dumps(r["nearest_drug_gene_pair"], ensure_ascii=False) if r["nearest_drug_gene_pair"] else "",
+                "nearest_drug_gene_distance_basis": r["nearest_drug_gene_distance_basis"],
+                "hit_snippet_radius_chars": r["hit_snippet_radius_chars"],
                 "section_parse_confidence": r["section_parse_confidence"],
                 "section_determination_method": r["section_determination_method"] or "",
                 "source_mode": r["source_mode"],
@@ -786,6 +1035,9 @@ def main() -> int:
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tool": "scripts/week11/build_term_location_index.py",
         "purpose": "Mechanical term-location index for Week 11 blinded annotation. Reports where drug/gene terms appear; no labels, no interpretation.",
+        "schema_version": 2,
+        "hit_snippet_radius_chars": SNIPPET_RADIUS_CHARS,
+        "hit_distance_basis": "gap between nearest drug/gene hit edges in normalized document text; 0=overlap",
         "inputs": {
             "blinded_sheet": str(BLINDED_SHEET.relative_to(PROJECT_ROOT)).replace("\\","/"),
             "blinded_sheet_sha256": sha256_file(BLINDED_SHEET),
@@ -839,9 +1091,12 @@ It does **not** report labels, does **not** interpret evidence, and must not be 
 ## Method
 - Drug terms: blinded-sheet drug name + Week 10 candidate search terms + mechanical name variants.
 - Gene terms: blinded-sheet gene symbol + UniProt gene names/synonyms + UniProt protein/alternative names + a small transparent manual alias list (e.g. 5-HT2B, hERG, KOR).
-- Matching: case-insensitive boundary-aware regex over section text; counted per section.
+- Matching: case-insensitive boundary-aware regex over normalized document text; every hit is retained with its character offsets and source subsection.
 - Section source: Europe PMC full-text JATS XML when available (`jats_xml_tags` / `jats_xml_body_only`), else Europe PMC abstract JSON (`europepmc_json:*`), else sheet title/abstract only.
-- Co-occurrence: list of sections where both a drug term and a gene term have >=1 hit. Empty list means no co-occurring section was found by this mechanical pass (not a label).
+- Document offsets: section texts are joined in document order with two newlines; offsets refer to that normalized document string.
+- Subsection co-occurrence: list of subsections where both a drug term and a gene term have >=1 hit. Empty list means no co-occurring subsection was found by this mechanical pass (not a label).
+- Distance: `nearest_drug_gene_char_distance` is the gap between the nearest drug and gene hit edges; `0` means overlapping spans and `null` means one side has no hits.
+- Snippets: the committed index stores offsets only. The local annotation tool generates {SNIPPET_RADIUS_CHARS} characters either side of every hit, in document order, without filtering or ranking; raw snippets are not stored in this artifact.
 
 ## Outputs
 - CSV: `{manifest['outputs']['index_csv']}` (sha256 `{manifest['outputs']['index_csv_sha256']}`)

@@ -53,6 +53,7 @@ import type {
   FusionStatusData,
   ModelEvidenceData,
 } from "@/lib/api/client";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 import {
   asRecord,
@@ -193,9 +194,10 @@ export function ModelsView({
         <MetricCard
           label="Full Fusion V1 random ROC-AUC"
           value={formatAuc(fullRandomRoc)}
-          note="Full dataset · one local run"
+          note="Full dataset · seed-42 reference run"
           icon={Gauge}
           tone="purple"
+          emphasis
         />
         <MetricCard
           label="Full random accuracy"
@@ -371,6 +373,7 @@ function SplitChart({
   splits: ModelEvidenceData["splits"];
   workLabel: string;
 }) {
+  const reducedMotion = usePrefersReducedMotion();
   const data = splits.map((split) => ({
     label: splitLabel(split.split),
     baseline: split.baseline_roc_auc,
@@ -447,7 +450,8 @@ function SplitChart({
                     fill="#2876b9"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={30}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={320}
                   />
                   <Bar
                     dataKey="fusion"
@@ -455,7 +459,8 @@ function SplitChart({
                     fill="#7856a6"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={30}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={320}
                   />
                 </BarChart>
               </ResponsiveContainer>

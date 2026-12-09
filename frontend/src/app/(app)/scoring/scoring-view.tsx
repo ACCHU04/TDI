@@ -280,6 +280,7 @@ export function ScoringView({
             }
             icon={Gauge}
             tone="purple"
+            emphasis
           />
           <MetricCard
             label="Average precision"

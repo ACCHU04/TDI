@@ -1,0 +1,407 @@
+{
+  "generated_utc": "2026-12-09T02:25:30+00:00",
+  "artifact_dir": "E:\\Project\\Trust_DTI\\models\\fusion_v1_full_tuned_20261208T223122Z",
+  "calibration_subset": "calib_year == 2019 (recent_1y policy)",
+  "alpha": 0.1,
+  "methods": {
+    "mondrian_1p": {
+      "quantiles": [
+        0.6573688246625473,
+        0.3151326081174457
+      ]
+    },
+    "marginal_1p": {
+      "quantile": 0.4134201176385235
+    },
+    "aps_marginal": {
+      "quantile": 0.49986683492060635
+    },
+    "aps_mondrian": {
+      "quantiles": [
+        0.8286844123312737,
+        0.4997496059541514
+      ]
+    }
+  },
+  "calibration_2019": {
+    "mondrian_1p": {
+      "empirical_coverage_percent": 90.04436191065717,
+      "active_coverage_percent": 90.02657714365645,
+      "inactive_coverage_percent": 90.09433962264151,
+      "mean_prediction_set_size": 0.9913339523367378,
+      "empty_set_count": 84,
+      "singleton_set_count": 9609,
+      "two_label_set_count": 0,
+      "n_samples": 9693,
+      "label_included_rate": 0.9004436191065718
+    },
+    "marginal_1p": {
+      "empirical_coverage_percent": 90.02372846383989,
+      "active_coverage_percent": 92.78220730172052,
+      "inactive_coverage_percent": 82.27201257861635,
+      "mean_prediction_set_size": 0.9615186216857526,
+      "empty_set_count": 373,
+      "singleton_set_count": 9320,
+      "two_label_set_count": 0,
+      "n_samples": 9693,
+      "label_included_rate": 0.9002372846383988
+    },
+    "aps_marginal": {
+      "empirical_coverage_percent": 90.02372846383989,
+      "active_coverage_percent": 92.2506644285914,
+      "inactive_coverage_percent": 83.76572327044025,
+      "mean_prediction_set_size": 0.9781285463736717,
+      "empty_set_count": 212,
+      "singleton_set_count": 9481,
+      "two_label_set_count": 0,
+      "n_samples": 9693,
+      "label_included_rate": 0.9002372846383988
+    },
+    "aps_mondrian": {
+      "empirical_coverage_percent": 90.04436191065717,
+      "active_coverage_percent": 90.02657714365645,
+      "inactive_coverage_percent": 90.09433962264151,
+      "mean_prediction_set_size": 1.0053646961724956,
+      "empty_set_count": 334,
+      "singleton_set_count": 8973,
+      "two_label_set_count": 386,
+      "n_samples": 9693,
+      "label_included_rate": 0.9004436191065718
+    }
+  },
+  "test_by_method": {
+    "mondrian_1p": {
+      "overall": {
+        "empirical_coverage_percent": 72.58188908035298,
+        "active_coverage_percent": 72.07383726925853,
+        "inactive_coverage_percent": 73.03054122970148,
+        "mean_prediction_set_size": 0.9847255770860749,
+        "empty_set_count": 6001,
+        "singleton_set_count": 386878,
+        "two_label_set_count": 0,
+        "n_samples": 392879,
+        "label_included_rate": 0.7258188908035298
+      },
+      "by_year": {
+        "2020": {
+          "empirical_coverage_percent": 77.5843823543348,
+          "active_coverage_percent": 78.55967678114001,
+          "inactive_coverage_percent": 74.5227510460251,
+          "mean_prediction_set_size": 0.9860850062388451,
+          "empty_set_count": 881,
+          "singleton_set_count": 62432,
+          "two_label_set_count": 0,
+          "n_samples": 63313,
+          "label_included_rate": 0.7758438235433481
+        },
+        "2021": {
+          "empirical_coverage_percent": 69.52967048558153,
+          "active_coverage_percent": 73.75991309071156,
+          "inactive_coverage_percent": 66.61273165835169,
+          "mean_prediction_set_size": 0.9841982052282482,
+          "empty_set_count": 1782,
+          "singleton_set_count": 110990,
+          "two_label_set_count": 0,
+          "n_samples": 112772,
+          "label_included_rate": 0.6952967048558153
+        },
+        "2022": {
+          "empirical_coverage_percent": 68.35212868257715,
+          "active_coverage_percent": 68.82348766235302,
+          "inactive_coverage_percent": 67.01728527401849,
+          "mean_prediction_set_size": 0.9852434653378792,
+          "empty_set_count": 844,
+          "singleton_set_count": 56351,
+          "two_label_set_count": 0,
+          "n_samples": 57195,
+          "label_included_rate": 0.6835212868257715
+        },
+        "2023": {
+          "empirical_coverage_percent": 76.99243374192834,
+          "active_coverage_percent": 67.88333333333333,
+          "inactive_coverage_percent": 79.3373448745589,
+          "mean_prediction_set_size": 0.9848333631889176,
+          "empty_set_count": 1778,
+          "singleton_set_count": 115453,
+          "two_label_set_count": 0,
+          "n_samples": 117231,
+          "label_included_rate": 0.7699243374192833
+        },
+        "2024": {
+          "empirical_coverage_percent": 66.1518578352181,
+          "active_coverage_percent": 65.94016838836806,
+          "inactive_coverage_percent": 66.40146447933535,
+          "mean_prediction_set_size": 0.9827463651050081,
+          "empty_set_count": 534,
+          "singleton_set_count": 30416,
+          "two_label_set_count": 0,
+          "n_samples": 30950,
+          "label_included_rate": 0.661518578352181
+        },
+        "2025": {
+          "empirical_coverage_percent": 68.32194780171659,
+          "active_coverage_percent": 65.34446764091858,
+          "inactive_coverage_percent": 73.37585636664305,
+          "mean_prediction_set_size": 0.9840602557365563,
+          "empty_set_count": 182,
+          "singleton_set_count": 11236,
+          "two_label_set_count": 0,
+          "n_samples": 11418,
+          "label_included_rate": 0.6832194780171659
+        }
+      }
+    },
+    "marginal_1p": {
+      "overall": {
+        "empirical_coverage_percent": 67.47955477386168,
+        "active_coverage_percent": 77.06615719457456,
+        "inactive_coverage_percent": 59.013784773481085,
+        "mean_prediction_set_size": 0.9147243807889961,
+        "empty_set_count": 33503,
+        "singleton_set_count": 359376,
+        "two_label_set_count": 0,
+        "n_samples": 392879,
+        "label_included_rate": 0.6747955477386167
+      },
+      "by_year": {
+        "2020": {
+          "empirical_coverage_percent": 77.86710470203592,
+          "active_coverage_percent": 82.96436678676302,
+          "inactive_coverage_percent": 61.86584728033473,
+          "mean_prediction_set_size": 0.9380380016742217,
+          "empty_set_count": 3923,
+          "singleton_set_count": 59390,
+          "two_label_set_count": 0,
+          "n_samples": 63313,
+          "label_included_rate": 0.7786710470203592
+        },
+        "2021": {
+          "empirical_coverage_percent": 62.81169084524527,
+          "active_coverage_percent": 78.55296034763715,
+          "inactive_coverage_percent": 51.95739134343117,
+          "mean_prediction_set_size": 0.9102614124073352,
+          "empty_set_count": 10120,
+          "singleton_set_count": 102652,
+          "two_label_set_count": 0,
+          "n_samples": 112772,
+          "label_included_rate": 0.6281169084524527
+        },
+        "2022": {
+          "empirical_coverage_percent": 68.77873940029723,
+          "active_coverage_percent": 73.58347725283303,
+          "inactive_coverage_percent": 55.17218276832373,
+          "mean_prediction_set_size": 0.9299414284465425,
+          "empty_set_count": 4007,
+          "singleton_set_count": 53188,
+          "two_label_set_count": 0,
+          "n_samples": 57195,
+          "label_included_rate": 0.6877873940029723
+        },
+        "2023": {
+          "empirical_coverage_percent": 67.11791249754756,
+          "active_coverage_percent": 74.33333333333333,
+          "inactive_coverage_percent": 65.26048202850983,
+          "mean_prediction_set_size": 0.9006747362045875,
+          "empty_set_count": 11644,
+          "singleton_set_count": 105587,
+          "two_label_set_count": 0,
+          "n_samples": 117231,
+          "label_included_rate": 0.6711791249754757
+        },
+        "2024": {
+          "empirical_coverage_percent": 62.32633279483038,
+          "active_coverage_percent": 71.23066817937541,
+          "inactive_coverage_percent": 51.82707878617193,
+          "mean_prediction_set_size": 0.9083683360258481,
+          "empty_set_count": 2836,
+          "singleton_set_count": 28114,
+          "two_label_set_count": 0,
+          "n_samples": 30950,
+          "label_included_rate": 0.6232633279483037
+        },
+        "2025": {
+          "empirical_coverage_percent": 67.15712033631108,
+          "active_coverage_percent": 71.34307585247043,
+          "inactive_coverage_percent": 60.05197259626742,
+          "mean_prediction_set_size": 0.9147836748992818,
+          "empty_set_count": 973,
+          "singleton_set_count": 10445,
+          "two_label_set_count": 0,
+          "n_samples": 11418,
+          "label_included_rate": 0.6715712033631108
+        }
+      }
+    },
+    "aps_marginal": {
+      "overall": {
+        "empirical_coverage_percent": 70.89765551225695,
+        "active_coverage_percent": 79.69855028413562,
+        "inactive_coverage_percent": 63.12573093809314,
+        "mean_prediction_set_size": 0.9893147763051728,
+        "empty_set_count": 4198,
+        "singleton_set_count": 388681,
+        "two_label_set_count": 0,
+        "n_samples": 392879,
+        "label_included_rate": 0.7089765551225695
+      },
+      "by_year": {
+        "2020": {
+          "empirical_coverage_percent": 80.01674221723817,
+          "active_coverage_percent": 84.83870295936856,
+          "inactive_coverage_percent": 64.8797071129707,
+          "mean_prediction_set_size": 0.9879803515865621,
+          "empty_set_count": 761,
+          "singleton_set_count": 62552,
+          "two_label_set_count": 0,
+          "n_samples": 63313,
+          "label_included_rate": 0.8001674221723817
+        },
+        "2021": {
+          "empirical_coverage_percent": 66.70095413755188,
+          "active_coverage_percent": 81.34709397066811,
+          "inactive_coverage_percent": 56.601794837221156,
+          "mean_prediction_set_size": 0.992888305607775,
+          "empty_set_count": 802,
+          "singleton_set_count": 111970,
+          "two_label_set_count": 0,
+          "n_samples": 112772,
+          "label_included_rate": 0.6670095413755187
+        },
+        "2022": {
+          "empirical_coverage_percent": 71.11635632485357,
+          "active_coverage_percent": 75.6464548487071,
+          "inactive_coverage_percent": 58.28755192281923,
+          "mean_prediction_set_size": 0.98601276335344,
+          "empty_set_count": 800,
+          "singleton_set_count": 56395,
+          "two_label_set_count": 0,
+          "n_samples": 57195,
+          "label_included_rate": 0.7111635632485357
+        },
+        "2023": {
+          "empirical_coverage_percent": 71.18936117579821,
+          "active_coverage_percent": 78.10000000000001,
+          "inactive_coverage_percent": 69.41038924821143,
+          "mean_prediction_set_size": 0.9880321757896802,
+          "empty_set_count": 1403,
+          "singleton_set_count": 115828,
+          "two_label_set_count": 0,
+          "n_samples": 117231,
+          "label_included_rate": 0.7118936117579822
+        },
+        "2024": {
+          "empirical_coverage_percent": 66.1389337641357,
+          "active_coverage_percent": 74.91491013315817,
+          "inactive_coverage_percent": 55.791030064070966,
+          "mean_prediction_set_size": 0.9909208400646203,
+          "empty_set_count": 281,
+          "singleton_set_count": 30669,
+          "two_label_set_count": 0,
+          "n_samples": 30950,
+          "label_included_rate": 0.661389337641357
+        },
+        "2025": {
+          "empirical_coverage_percent": 70.59029602382203,
+          "active_coverage_percent": 75.11482254697286,
+          "inactive_coverage_percent": 62.910465390975666,
+          "mean_prediction_set_size": 0.986775267122088,
+          "empty_set_count": 151,
+          "singleton_set_count": 11267,
+          "two_label_set_count": 0,
+          "n_samples": 11418,
+          "label_included_rate": 0.7059029602382203
+        }
+      }
+    },
+    "aps_mondrian": {
+      "overall": {
+        "empirical_coverage_percent": 75.7490219635053,
+        "active_coverage_percent": 78.82741813800253,
+        "inactive_coverage_percent": 73.03054122970148,
+        "mean_prediction_set_size": 1.0708716933203353,
+        "empty_set_count": 3643,
+        "singleton_set_count": 357749,
+        "two_label_set_count": 31487,
+        "n_samples": 392879,
+        "label_included_rate": 0.757490219635053
+      },
+      "by_year": {
+        "2020": {
+          "empirical_coverage_percent": 81.58829940138676,
+          "active_coverage_percent": 83.8390570006456,
+          "inactive_coverage_percent": 74.5227510460251,
+          "mean_prediction_set_size": 1.0488209372482744,
+          "empty_set_count": 1022,
+          "singleton_set_count": 58178,
+          "two_label_set_count": 4113,
+          "n_samples": 63313,
+          "label_included_rate": 0.8158829940138677
+        },
+        "2021": {
+          "empirical_coverage_percent": 72.30340864753663,
+          "active_coverage_percent": 80.55621944595327,
+          "inactive_coverage_percent": 66.61273165835169,
+          "mean_prediction_set_size": 1.076933990706913,
+          "empty_set_count": 785,
+          "singleton_set_count": 102526,
+          "two_label_set_count": 9461,
+          "n_samples": 112772,
+          "label_included_rate": 0.7230340864753663
+        },
+        "2022": {
+          "empirical_coverage_percent": 72.57452574525746,
+          "active_coverage_percent": 74.53689465092621,
+          "inactive_coverage_percent": 67.01728527401849,
+          "mean_prediction_set_size": 1.0505114083398899,
+          "empty_set_count": 1125,
+          "singleton_set_count": 52056,
+          "two_label_set_count": 4014,
+          "n_samples": 57195,
+          "label_included_rate": 0.7257452574525746
+        },
+        "2023": {
+          "empirical_coverage_percent": 78.95437213706272,
+          "active_coverage_percent": 77.46666666666667,
+          "inactive_coverage_percent": 79.3373448745589,
+          "mean_prediction_set_size": 1.0837662393053031,
+          "empty_set_count": 347,
+          "singleton_set_count": 106717,
+          "two_label_set_count": 10167,
+          "n_samples": 117231,
+          "label_included_rate": 0.7895437213706272
+        },
+        "2024": {
+          "empirical_coverage_percent": 70.7011308562197,
+          "active_coverage_percent": 74.34764435421269,
+          "inactive_coverage_percent": 66.40146447933535,
+          "mean_prediction_set_size": 1.080064620355412,
+          "empty_set_count": 237,
+          "singleton_set_count": 27998,
+          "two_label_set_count": 2715,
+          "n_samples": 30950,
+          "label_included_rate": 0.7070113085621971
+        },
+        "2025": {
+          "empirical_coverage_percent": 74.07602031879489,
+          "active_coverage_percent": 74.48851774530272,
+          "inactive_coverage_percent": 73.37585636664305,
+          "mean_prediction_set_size": 1.0779471010684885,
+          "empty_set_count": 127,
+          "singleton_set_count": 10274,
+          "two_label_set_count": 1017,
+          "n_samples": 11418,
+          "label_included_rate": 0.7407602031879489
+        }
+      }
+    }
+  },
+  "test_rows": 392879,
+  "test_years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ]
+}

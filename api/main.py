@@ -271,17 +271,30 @@ def create_app() -> FastAPI:
     @router.post("/fusion/score", response_model=Envelope[FusionScoreData], tags=["fusion"])
     def fusion_score(request: Request, payload: Annotated[FusionScoreRequest, Body()]):
         data = services.fusion_score(
-            payload.split, payload.smiles, payload.sequence, variant=payload.variant
+            payload.split,
+            payload.smiles,
+            payload.sequence,
+            variant=payload.variant,
+            year=payload.year,
         )
-        folder = "fusion_v1_full" if payload.variant == "full" else "fusion_v1_reproduction"
+        folder = {
+            "full": "fusion_v1_full",
+            "walkforward": "fusion_v1_full_walkforward",
+        }.get(payload.variant, "fusion_v1_reproduction")
         return Envelope(data=data, meta=_meta(request, f"local {folder} scorer"))
 
     @router.post("/fusion/score-candidate", response_model=Envelope[FusionScoreData], tags=["fusion"])
     def fusion_score_candidate(request: Request, payload: Annotated[FusionScoreCandidateRequest, Body()]):
         data = services.fusion_score_candidate(
-            payload.split, payload.candidate_id, variant=payload.variant
+            payload.split,
+            payload.candidate_id,
+            variant=payload.variant,
+            year=payload.year,
         )
-        folder = "fusion_v1_full" if payload.variant == "full" else "fusion_v1_reproduction"
+        folder = {
+            "full": "fusion_v1_full",
+            "walkforward": "fusion_v1_full_walkforward",
+        }.get(payload.variant, "fusion_v1_reproduction")
         return Envelope(data=data, meta=_meta(request, f"local {folder} scorer + week10 candidate inputs"))
 
     application.include_router(router)

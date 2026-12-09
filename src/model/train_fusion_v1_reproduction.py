@@ -34,7 +34,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GroupShuffleSplit, train_test_split
 from sklearn.preprocessing import StandardScaler
 
 from src import config
@@ -116,7 +116,14 @@ def load_pairs(
 ) -> tuple[pd.DataFrame, dict[str, str], dict[str, str]]:
     """Join measured pairs to SMILES/sequences and sample or keep full partitions."""
     active_caps = caps if caps is not None else SAMPLE_CAPS
-    required = ["pik", "accession", "label", *SPLIT_COLUMNS.values()]
+    required = [
+        "pik",
+        "accession",
+        "label",
+        "scaffold_group",
+        "year",
+        *SPLIT_COLUMNS.values(),
+    ]
     network = pd.read_parquet(NETWORK1, columns=required)
 
     if prevalidated_piks is not None and prevalidated_accs is not None:
@@ -165,7 +172,10 @@ def load_pairs(
     frames = []
     for split, column in SPLIT_COLUMNS.items():
         for partition, cap in active_caps.items():
-            part = network.loc[network[column].eq(partition), ["pik", "accession", "label"]]
+            part = network.loc[
+                network[column].eq(partition),
+                ["pik", "accession", "label", "scaffold_group", "year"],
+            ]
             if part.empty:
                 raise RuntimeError(f"{split}/{partition} is empty.")
             if cap and cap > 0:
@@ -185,6 +195,26 @@ def load_pairs(
         used_accs = set(pairs["accession"].astype(str).unique())
         sequence_by_key = {k: v for k, v in sequence_by_key.items() if k in used_accs}
     return pairs, smiles_by_key, sequence_by_key
+
+
+def attach_pair_metadata(pairs: pd.DataFrame) -> pd.DataFrame:
+    """Add scaffold/year grouping columns to an existing cached pairs table."""
+    missing = [col for col in ("scaffold_group", "year") if col not in pairs.columns]
+    if not missing:
+        return pairs
+    metadata = pd.read_parquet(
+        NETWORK1, columns=["pik", "accession", *missing]
+    )
+    before = len(pairs)
+    joined = pairs.merge(
+        metadata,
+        on=["pik", "accession"],
+        how="left",
+        validate="many_to_one",
+    )
+    if len(joined) != before:
+        raise RuntimeError("Pair metadata join changed the row count.")
+    return joined
 
 
 def _load_npz(path: Path) -> dict[str, np.ndarray]:
@@ -426,7 +456,117 @@ def _probabilities(logits: np.ndarray, temperature: float) -> np.ndarray:
     return exp / exp.sum(axis=1, keepdims=True)
 
 
-def train_head_indexed(
+def make_validation_split(
+    split: str,
+    train_df: pd.DataFrame,
+    labels: np.ndarray,
+    seed: int,
+    *,
+    strategy: str = "auto",
+    val_fraction: float = 0.1,
+    temporal_val_year: int | None = None,
+) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Build a split-appropriate validation fold without touching calib/test."""
+    active = split if strategy in (None, "auto") else strategy
+    n = len(train_df)
+    if n != len(labels):
+        raise ValueError("train_df and labels length mismatch.")
+    if n == 0:
+        raise ValueError("Empty training frame.")
+
+    group_name: str | None = None
+    groups: np.ndarray | None = None
+    temporal_year: int | None = None
+
+    if active == "random":
+        train_pos, val_pos = train_test_split(
+            np.arange(n),
+            test_size=val_fraction,
+            random_state=seed,
+            stratify=labels,
+        )
+    elif active in {"targetcold", "drugcold"}:
+        group_name = "accession" if active == "targetcold" else "scaffold_group"
+        if group_name not in train_df.columns:
+            raise ValueError(f"{group_name} is required for {active} validation.")
+        groups = train_df[group_name].astype(str).to_numpy()
+        if pd.isna(train_df[group_name]).any():
+            raise ValueError(f"{group_name} contains missing groups.")
+        last_error: str | None = None
+        for offset in range(20):
+            splitter = GroupShuffleSplit(
+                n_splits=1, test_size=val_fraction, random_state=seed + offset
+            )
+            candidate_train, candidate_val = next(
+                splitter.split(np.zeros(n), labels, groups=groups)
+            )
+            if (
+                len(np.unique(labels[candidate_train])) == 2
+                and len(np.unique(labels[candidate_val])) == 2
+            ):
+                train_pos, val_pos = candidate_train, candidate_val
+                break
+            last_error = "group split lacks a class in train or validation"
+        else:
+            raise ValueError(
+                f"Could not build a class-balanced {active} validation split: "
+                f"{last_error}"
+            )
+    elif active == "temporal":
+        if "year" not in train_df.columns:
+            raise ValueError("year is required for temporal validation.")
+        years = pd.to_numeric(train_df["year"], errors="coerce").to_numpy()
+        if np.isnan(years).any():
+            raise ValueError("Temporal train rows contain missing years.")
+        temporal_year = (
+            int(temporal_val_year)
+            if temporal_val_year is not None
+            else int(np.nanmax(years))
+        )
+        train_pos = np.flatnonzero(years < temporal_year)
+        val_pos = np.flatnonzero(years == temporal_year)
+        groups = years.astype(np.int64)
+        group_name = "year"
+    else:
+        raise ValueError(f"Unknown validation strategy: {active}")
+
+    if len(train_pos) == 0 or len(val_pos) == 0:
+        raise ValueError(f"{active} validation produced an empty partition.")
+    for name, positions in (("train", train_pos), ("validation", val_pos)):
+        if len(np.unique(labels[positions])) < 2:
+            raise ValueError(f"{active} {name} partition lacks a class.")
+
+    metadata = {
+        "strategy": active,
+        "val_fraction": float(val_fraction),
+        "train_rows": int(len(train_pos)),
+        "val_rows": int(len(val_pos)),
+        "train_active_rate": float(np.mean(labels[train_pos])),
+        "val_active_rate": float(np.mean(labels[val_pos])),
+    }
+    if group_name == "year":
+        metadata["val_year"] = int(temporal_year)
+        metadata["train_years"] = [
+            int(value) for value in np.unique(groups[train_pos]).tolist()
+        ]
+        metadata["val_years"] = [int(temporal_year)]
+        metadata["group_overlap"] = 0
+    elif groups is not None:
+        train_groups = set(groups[train_pos].tolist())
+        val_groups = set(groups[val_pos].tolist())
+        overlap = train_groups & val_groups
+        if overlap:
+            raise RuntimeError(
+                f"{group_name} overlap between train and validation: {len(overlap)}"
+            )
+        metadata["group_column"] = group_name
+        metadata["train_groups"] = int(len(train_groups))
+        metadata["val_groups"] = int(len(val_groups))
+        metadata["group_overlap"] = 0
+    return train_pos, val_pos, metadata
+
+
+def _train_head_epochs(
     c_idx: np.ndarray,
     p_idx: np.ndarray,
     labels: np.ndarray,
@@ -435,35 +575,41 @@ def train_head_indexed(
     scaler: StandardScaler,
     seed: int,
     device,
-    batch_size: int = BATCH_SIZE,
+    *,
+    train_pos: np.ndarray,
+    val_pos: np.ndarray | None,
+    epochs: int,
+    patience: int | None,
+    batch_size: int,
+    hidden_dim: int,
+    dropout: float,
+    lr: float,
+    weight_decay: float,
+    verbose: bool = False,
 ) -> tuple[object, dict]:
     torch = fv._require_torch()
     nn = torch.nn
     torch.manual_seed(seed)
     np.random.seed(seed)
 
-    train_pos, val_pos = train_test_split(
-        np.arange(len(labels)),
-        test_size=0.1,
-        random_state=seed,
-        stratify=labels,
-    )
     train_c = torch.from_numpy(c_idx[train_pos]).to(device)
     train_p = torch.from_numpy(p_idx[train_pos]).to(device)
     train_y_np = labels[train_pos]
     train_y = torch.from_numpy(train_y_np).to(device)
-    val_c = c_idx[val_pos]
-    val_p = p_idx[val_pos]
-    val_y = labels[val_pos]
+    val_c = c_idx[val_pos] if val_pos is not None else None
+    val_p = p_idx[val_pos] if val_pos is not None else None
+    val_y = labels[val_pos] if val_pos is not None else None
 
     mean_t, scale_t = _scaler_tensors(scaler, device)
-    model = fv.build_head().to(device)
+    model = fv.build_head(hidden_dim=hidden_dim, dropout=dropout).to(device)
     counts = np.bincount(train_y_np, minlength=2).astype(float)
     weights = torch.tensor(
         len(train_y_np) / (2.0 * np.maximum(counts, 1.0)), dtype=torch.float32
     ).to(device)
     criterion = nn.CrossEntropyLoss(weight=weights)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=float(lr), weight_decay=float(weight_decay)
+    )
 
     best_state = copy.deepcopy(model.state_dict())
     best_score = -np.inf
@@ -471,7 +617,7 @@ def train_head_indexed(
     stale = 0
     history = []
     n_train = len(train_y_np)
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, epochs + 1):
         model.train()
         total_loss = 0.0
         perm = torch.randperm(n_train, device=device)
@@ -488,49 +634,213 @@ def train_head_indexed(
             optimizer.step()
             total_loss += float(loss.item()) * len(idx)
 
-        val_logits = _predict_logits_indexed(
-            model, val_c, val_p, compound_tensor, protein_tensor, mean_t, scale_t, device
-        )
-        val_probs = _probabilities(val_logits, 1.0)[:, 1]
-        try:
-            val_auc = float(roc_auc_score(val_y, val_probs))
-        except ValueError:
-            val_auc = float("nan")
-        val_loss = float(log_loss(val_y, val_probs, labels=[0, 1]))
-        score = val_auc if np.isfinite(val_auc) else -val_loss
-        history.append(
-            {
-                "epoch": epoch,
-                "train_loss": total_loss / max(n_train, 1),
-                "val_auc": val_auc,
-                "val_log_loss": val_loss,
-            }
-        )
-        print(
-            f"epoch {epoch:02d} train_loss={history[-1]['train_loss']:.4f} "
-            f"val_auc={val_auc:.4f} val_log_loss={val_loss:.4f}"
-        )
-        if score > best_score + 1e-5:
-            best_score = score
-            best_epoch = epoch
-            best_state = copy.deepcopy(model.state_dict())
-            stale = 0
-        else:
-            stale += 1
-            if stale >= PATIENCE:
-                print(f"Early stop at epoch {epoch}; best epoch {best_epoch}.")
-                break
+        record = {
+            "epoch": epoch,
+            "train_loss": total_loss / max(n_train, 1),
+            "val_auc": float("nan"),
+            "val_log_loss": float("nan"),
+            "val_average_precision": float("nan"),
+            "val_balanced_accuracy": float("nan"),
+            "val_brier_score": float("nan"),
+        }
+        if val_pos is not None:
+            val_logits = _predict_logits_indexed(
+                model,
+                val_c,
+                val_p,
+                compound_tensor,
+                protein_tensor,
+                mean_t,
+                scale_t,
+                device,
+            )
+            val_probs = _probabilities(val_logits, 1.0)
+            val_active = val_probs[:, 1]
+            try:
+                val_auc = float(roc_auc_score(val_y, val_active))
+            except ValueError:
+                val_auc = float("nan")
+            record.update(
+                {
+                    "val_auc": val_auc,
+                    "val_log_loss": float(
+                        log_loss(val_y, val_active, labels=[0, 1])
+                    ),
+                    "val_average_precision": float(
+                        average_precision_score(val_y, val_active)
+                    ),
+                    "val_balanced_accuracy": float(
+                        balanced_accuracy_score(val_y, np.argmax(val_probs, axis=1))
+                    ),
+                    "val_brier_score": float(brier_score_loss(val_y, val_active)),
+                }
+            )
+        history.append(record)
+        if verbose:
+            print(
+                f"epoch {epoch:02d} train_loss={record['train_loss']:.4f} "
+                f"val_auc={record['val_auc']:.4f} "
+                f"val_log_loss={record['val_log_loss']:.4f}"
+            )
+        if val_pos is not None and patience and patience > 0:
+            score = (
+                record["val_auc"]
+                if np.isfinite(record["val_auc"])
+                else -record["val_log_loss"]
+            )
+            if score > best_score + 1e-5:
+                best_score = score
+                best_epoch = epoch
+                best_state = copy.deepcopy(model.state_dict())
+                stale = 0
+            else:
+                stale += 1
+                if stale >= patience:
+                    if verbose:
+                        print(
+                            f"Early stop at epoch {epoch}; best epoch {best_epoch}."
+                        )
+                    break
 
-    model.load_state_dict(best_state)
+    if val_pos is not None and patience and patience > 0:
+        model.load_state_dict(best_state)
+    elif val_pos is None or not patience or patience <= 0:
+        best_epoch = epochs
     model.eval()
     return model, {
-        "best_epoch": best_epoch,
-        "best_validation_score": best_score,
+        "best_epoch": int(best_epoch),
+        "best_validation_score": float(best_score),
         "epochs_ran": len(history),
         "history": history,
         "class_counts_train": counts.astype(int).tolist(),
         "class_weights": weights.detach().cpu().numpy().tolist(),
+        "hidden_dim": int(hidden_dim),
+        "dropout": float(dropout),
+        "lr": float(lr),
+        "weight_decay": float(weight_decay),
+        "batch_size": int(batch_size),
     }
+
+
+def train_head_indexed(
+    c_idx: np.ndarray,
+    p_idx: np.ndarray,
+    labels: np.ndarray,
+    compound_tensor,
+    protein_tensor,
+    scaler: StandardScaler,
+    seed: int,
+    device,
+    batch_size: int = BATCH_SIZE,
+) -> tuple[object, dict]:
+    """Backward-compatible random-validation wrapper."""
+    train_pos, val_pos = train_test_split(
+        np.arange(len(labels)),
+        test_size=0.1,
+        random_state=seed,
+        stratify=labels,
+    )
+    return _train_head_epochs(
+        c_idx,
+        p_idx,
+        labels,
+        compound_tensor,
+        protein_tensor,
+        scaler,
+        seed,
+        device,
+        train_pos=train_pos,
+        val_pos=val_pos,
+        epochs=EPOCHS,
+        patience=PATIENCE,
+        batch_size=batch_size,
+        hidden_dim=fv.HIDDEN_DIM,
+        dropout=fv.DROPOUT,
+        lr=1e-3,
+        weight_decay=1e-4,
+        verbose=True,
+    )
+
+
+def train_head_indexed_validated(
+    c_idx: np.ndarray,
+    p_idx: np.ndarray,
+    labels: np.ndarray,
+    compound_tensor,
+    protein_tensor,
+    scaler: StandardScaler,
+    seed: int,
+    device,
+    *,
+    train_pos: np.ndarray,
+    val_pos: np.ndarray,
+    validation_metadata: dict | None = None,
+    hidden_dim: int = fv.HIDDEN_DIM,
+    dropout: float = fv.DROPOUT,
+    lr: float = 1e-3,
+    weight_decay: float = 1e-4,
+    epochs: int = EPOCHS,
+    patience: int = PATIENCE,
+    batch_size: int = BATCH_SIZE,
+    refit_full_train: bool = False,
+    refit_scaler: StandardScaler | None = None,
+    verbose: bool = False,
+) -> tuple[object, dict]:
+    """Train with an explicit validation fold and optional full-train refit."""
+    model, training = _train_head_epochs(
+        c_idx,
+        p_idx,
+        labels,
+        compound_tensor,
+        protein_tensor,
+        scaler,
+        seed,
+        device,
+        train_pos=train_pos,
+        val_pos=val_pos,
+        epochs=epochs,
+        patience=patience,
+        batch_size=batch_size,
+        hidden_dim=hidden_dim,
+        dropout=dropout,
+        lr=lr,
+        weight_decay=weight_decay,
+        verbose=verbose,
+    )
+    if validation_metadata is not None:
+        training["validation"] = dict(validation_metadata)
+    training["pre_refit_best_epoch"] = int(training["best_epoch"])
+    training["pre_refit_best_validation_score"] = float(
+        training["best_validation_score"]
+    )
+    training["refit_full_train"] = bool(refit_full_train)
+    if refit_full_train:
+        refit_epochs = max(1, int(training["pre_refit_best_epoch"]))
+        refit_model, refit_training = _train_head_epochs(
+            c_idx,
+            p_idx,
+            labels,
+            compound_tensor,
+            protein_tensor,
+            refit_scaler or scaler,
+            seed,
+            device,
+            train_pos=np.arange(len(labels)),
+            val_pos=None,
+            epochs=refit_epochs,
+            patience=0,
+            batch_size=batch_size,
+            hidden_dim=hidden_dim,
+            dropout=dropout,
+            lr=lr,
+            weight_decay=weight_decay,
+            verbose=verbose,
+        )
+        training["refit_epochs"] = int(refit_epochs)
+        training["refit_class_counts_train"] = refit_training["class_counts_train"]
+        training["refit_class_weights"] = refit_training["class_weights"]
+        model = refit_model
+    return model, training
 
 
 def train_head(

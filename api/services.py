@@ -55,7 +55,7 @@ OPTIONAL_ARTIFACTS = {
     "ChEMBL 37 SQLite": data_access.config.CHEMBL_DB,
 }
 SPLITS = ("random", "drugcold", "targetcold", "temporal")
-VALID_FUSION_VARIANTS = ("reproduction", "full")
+VALID_FUSION_VARIANTS = ("reproduction", "full", "walkforward")
 VALID_STATES = ("ACTIVE_ONLY", "UNCERTAIN", "INACTIVE_ONLY")
 VALID_TIERS = ("STRONG", "MODERATE", "WEAK", "NONE")
 
@@ -755,7 +755,11 @@ def _fusion_variant(variant: str) -> str:
 
 def _fusion_artifact_dir(fv, variant: str):
     variant_norm = _fusion_variant(variant)
-    return fv.FULL_ARTIFACT_DIR if variant_norm == "full" else fv.ARTIFACT_DIR
+    if variant_norm == "full":
+        return fv.FULL_ARTIFACT_DIR
+    if variant_norm == "walkforward":
+        return fv.WALKFORWARD_ARTIFACT_DIR
+    return fv.ARTIFACT_DIR
 
 
 def fusion_status(variant: str = "reproduction") -> dict:
@@ -764,17 +768,21 @@ def fusion_status(variant: str = "reproduction") -> dict:
     artifact_dir = _fusion_artifact_dir(fv, variant_norm)
     status = fv.artifact_status(artifact_dir)
     manifest = status.manifest or {}
-    notes = (
-        [
+    if variant_norm == "full":
+        notes = [
             "Full-dataset Fusion V1 model trained on all valid Network 1 pairs (not the original research checkpoint).",
             "Temporal conformal coverage reflects pre-2020 vs. post-2020 distribution shift.",
         ]
-        if variant_norm == "full"
-        else [
+    elif variant_norm == "walkforward":
+        notes = [
+            "Walk-forward Fusion V1 keeps the tuned heads fixed and updates temporal calibration from prior-year labels.",
+            "Scoring without an explicit year uses the latest saved temporal calibration year.",
+        ]
+    else:
+        notes = [
             "Fusion V1 is a local reproduction trained on a row-capped pilot sample.",
             "Unavailable status is expected when reproduction artifacts are missing.",
         ]
-    )
     return {
         "available": status.available,
         "variant": variant_norm,
@@ -825,6 +833,23 @@ def _cached_scorer(split: str):
 
 
 @lru_cache(maxsize=4)
+def _cached_walkforward_scorer(split: str):
+    fv = _fusion_module()
+    status = fv.artifact_status(fv.WALKFORWARD_ARTIFACT_DIR)
+    if not status.available:
+        raise FileNotFoundError(
+            "Fusion V1 walk-forward artifacts are incomplete: "
+            + ", ".join(status.missing)
+        )
+    try:
+        return fv.FusionV1Scorer(split, artifact_dir=fv.WALKFORWARD_ARTIFACT_DIR)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail={"code": "artifact_missing", "message": "Fusion V1 walk-forward scorer artifacts are unavailable.", "details": {"split": split}}) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "model_unavailable", "message": "Fusion V1 walk-forward scorer could not be loaded.", "details": {"split": split, "error": str(exc)}}) from exc
+
+
+@lru_cache(maxsize=4)
 def _cached_full_scorer(split: str):
     fv = _fusion_module()
     status = fv.artifact_status(fv.FULL_ARTIFACT_DIR)
@@ -845,14 +870,20 @@ def fusion_score(
     candidate_id: str | None = None,
     pair_label: str | None = None,
     variant: str = "reproduction",
+    year: int | None = None,
 ) -> dict:
     variant_norm = _fusion_variant(variant)
     split_norm = str(split).strip().lower()
     if split_norm not in SPLITS:
         raise HTTPException(status_code=422, detail={"code": "validation_error", "message": f"Unsupported split: {split}"})
-    scorer = _cached_full_scorer(split_norm) if variant_norm == "full" else _cached_scorer(split_norm)
+    if variant_norm == "full":
+        scorer = _cached_full_scorer(split_norm)
+    elif variant_norm == "walkforward":
+        scorer = _cached_walkforward_scorer(split_norm)
+    else:
+        scorer = _cached_scorer(split_norm)
     try:
-        result = scorer.score(smiles, sequence)
+        result = scorer.score(smiles, sequence, year=year)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "validation_error", "message": str(exc)}) from exc
     except Exception as exc:
@@ -860,14 +891,19 @@ def fusion_score(
     result["variant"] = variant_norm
     result["candidate_id"] = candidate_id
     result["pair_label"] = pair_label
-    result["notes"] = [
+    notes = [
         (
             "Full-dataset local Fusion V1 score; not the missing original research checkpoint."
             if variant_norm == "full"
+            else "Walk-forward calibrated local Fusion V1 score; not the missing original research checkpoint."
+            if variant_norm == "walkforward"
             else "Local reproduction score; not the missing original research checkpoint."
         ),
         "This is a prioritisation signal, not evidence of activity, efficacy, safety, or causality.",
     ]
+    if variant_norm == "walkforward":
+        notes.append(f"Temporal calibration year: {result.get('calibration_year')}.")
+    result["notes"] = notes
     return _strip_paths(result)
 
 
@@ -881,7 +917,12 @@ def _candidate_lookup() -> dict[str, dict]:
     return out
 
 
-def fusion_score_candidate(split: str, candidate_id: str, variant: str = "reproduction") -> dict:
+def fusion_score_candidate(
+    split: str,
+    candidate_id: str,
+    variant: str = "reproduction",
+    year: int | None = None,
+) -> dict:
     lookup = _candidate_lookup()
     item = lookup.get(candidate_id)
     if not item:
@@ -900,4 +941,12 @@ def fusion_score_candidate(split: str, candidate_id: str, variant: str = "reprod
             },
         )
     label = f"{_text(item.get('drug_name')) or pik} / {_text(item.get('gene_symbol')) or accession}"
-    return fusion_score(split, smiles, sequence, candidate_id=candidate_id, pair_label=label, variant=variant)
+    return fusion_score(
+        split,
+        smiles,
+        sequence,
+        candidate_id=candidate_id,
+        pair_label=label,
+        variant=variant,
+        year=year,
+    )

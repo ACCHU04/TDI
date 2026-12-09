@@ -1,0 +1,362 @@
+{
+  "generated_utc": "2026-12-09T02:33:36+00:00",
+  "artifact_dir": "E:\\Project\\Trust_DTI\\models\\fusion_v1_full_tuned_20261208T223122Z",
+  "fixed_temperature": 1.0603501796722412,
+  "alpha": 0.1,
+  "by_year": {
+    "2020": {
+      "n_samples": 63313,
+      "pool_rows": 9693,
+      "temperature_refit": 1.0488253831863403,
+      "aps_marginal_quantile": 0.4998783469194645,
+      "aps_quantiles": [
+        0.8294898278545654,
+        0.49976965507149756
+      ],
+      "one_minus_p_quantiles": [
+        0.6589796557091308,
+        0.3132946551603455
+      ],
+      "current_mondrian_1p": {
+        "empirical_coverage_percent": 77.55595217411906,
+        "active_coverage_percent": 78.553428993898,
+        "inactive_coverage_percent": 74.42468619246861,
+        "mean_prediction_set_size": 0.9851689226541153,
+        "empty_set_count": 939,
+        "singleton_set_count": 62374,
+        "two_label_set_count": 0,
+        "n_samples": 63313
+      },
+      "wf_aps_mondrian_fixedT": {
+        "empirical_coverage_percent": 81.58829940138676,
+        "active_coverage_percent": 83.8390570006456,
+        "inactive_coverage_percent": 74.5227510460251,
+        "mean_prediction_set_size": 1.0488209372482744,
+        "empty_set_count": 1022,
+        "singleton_set_count": 58178,
+        "two_label_set_count": 4113,
+        "n_samples": 63313
+      },
+      "wf_aps_mondrian_refitT": {
+        "empirical_coverage_percent": 81.58829940138676,
+        "active_coverage_percent": 83.8390570006456,
+        "inactive_coverage_percent": 74.5227510460251,
+        "mean_prediction_set_size": 1.0488209372482744,
+        "empty_set_count": 1022,
+        "singleton_set_count": 58178,
+        "two_label_set_count": 4113,
+        "n_samples": 63313
+      },
+      "wf_mondrian_1p_refitT": {
+        "empirical_coverage_percent": 77.5843823543348,
+        "active_coverage_percent": 78.55967678114001,
+        "inactive_coverage_percent": 74.5227510460251,
+        "mean_prediction_set_size": 0.9860850062388451,
+        "empty_set_count": 881,
+        "singleton_set_count": 62432,
+        "two_label_set_count": 0,
+        "n_samples": 63313
+      }
+    },
+    "2021": {
+      "n_samples": 112772,
+      "pool_rows": 73006,
+      "temperature_refit": 1.6689993143081665,
+      "aps_marginal_quantile": 0.8317596492200108,
+      "aps_quantiles": [
+        0.9011233650579636,
+        0.7870560151395785
+      ],
+      "one_minus_p_quantiles": [
+        0.8022467301159273,
+        0.574112030279157
+      ],
+      "current_mondrian_1p": {
+        "empirical_coverage_percent": 69.46937182988685,
+        "active_coverage_percent": 73.75774035850081,
+        "inactive_coverage_percent": 66.5123526150988,
+        "mean_prediction_set_size": 0.9832316532472599,
+        "empty_set_count": 1891,
+        "singleton_set_count": 110881,
+        "two_label_set_count": 0,
+        "n_samples": 112772
+      },
+      "wf_aps_mondrian_fixedT": {
+        "empirical_coverage_percent": 85.16830418898309,
+        "active_coverage_percent": 86.2270505160239,
+        "inactive_coverage_percent": 84.43825190645272,
+        "mean_prediction_set_size": 1.3376813393395524,
+        "empty_set_count": 0,
+        "singleton_set_count": 74691,
+        "two_label_set_count": 38081,
+        "n_samples": 112772
+      },
+      "wf_aps_mondrian_refitT": {
+        "empirical_coverage_percent": 85.16830418898309,
+        "active_coverage_percent": 86.2270505160239,
+        "inactive_coverage_percent": 84.43825190645272,
+        "mean_prediction_set_size": 1.3376813393395524,
+        "empty_set_count": 0,
+        "singleton_set_count": 74691,
+        "two_label_set_count": 38081,
+        "n_samples": 112772
+      },
+      "wf_mondrian_1p_refitT": {
+        "empirical_coverage_percent": 85.16830418898309,
+        "active_coverage_percent": 86.2270505160239,
+        "inactive_coverage_percent": 84.43825190645272,
+        "mean_prediction_set_size": 1.3376813393395524,
+        "empty_set_count": 0,
+        "singleton_set_count": 74691,
+        "two_label_set_count": 38081,
+        "n_samples": 112772
+      }
+    },
+    "2022": {
+      "n_samples": 57195,
+      "pool_rows": 185778,
+      "temperature_refit": 2.4963510036468506,
+      "aps_marginal_quantile": 0.8495775042811131,
+      "aps_quantiles": [
+        0.8827666491823969,
+        0.7903473578842711
+      ],
+      "one_minus_p_quantiles": [
+        0.7655332983647937,
+        0.5806947157685423
+      ],
+      "current_mondrian_1p": {
+        "empirical_coverage_percent": 68.32939942302649,
+        "active_coverage_percent": 68.81639026236722,
+        "inactive_coverage_percent": 66.9502880879003,
+        "mean_prediction_set_size": 0.9845615875513594,
+        "empty_set_count": 883,
+        "singleton_set_count": 56312,
+        "two_label_set_count": 0,
+        "n_samples": 57195
+      },
+      "wf_aps_mondrian_fixedT": {
+        "empirical_coverage_percent": 84.37275985663082,
+        "active_coverage_percent": 83.39918143320165,
+        "inactive_coverage_percent": 87.12984054669704,
+        "mean_prediction_set_size": 1.4158580295480374,
+        "empty_set_count": 0,
+        "singleton_set_count": 33410,
+        "two_label_set_count": 23785,
+        "n_samples": 57195
+      },
+      "wf_aps_mondrian_refitT": {
+        "empirical_coverage_percent": 84.37275985663082,
+        "active_coverage_percent": 83.39918143320165,
+        "inactive_coverage_percent": 87.12984054669704,
+        "mean_prediction_set_size": 1.4158580295480374,
+        "empty_set_count": 0,
+        "singleton_set_count": 33410,
+        "two_label_set_count": 23785,
+        "n_samples": 57195
+      },
+      "wf_mondrian_1p_refitT": {
+        "empirical_coverage_percent": 84.37275985663082,
+        "active_coverage_percent": 83.39918143320165,
+        "inactive_coverage_percent": 87.12984054669704,
+        "mean_prediction_set_size": 1.4158580295480374,
+        "empty_set_count": 0,
+        "singleton_set_count": 33410,
+        "two_label_set_count": 23785,
+        "n_samples": 57195
+      }
+    },
+    "2023": {
+      "n_samples": 117231,
+      "pool_rows": 242973,
+      "temperature_refit": 2.620267629623413,
+      "aps_marginal_quantile": 0.8492732253569523,
+      "aps_quantiles": [
+        0.880101730926379,
+        0.8048719558260249
+      ],
+      "one_minus_p_quantiles": [
+        0.7602034618527581,
+        0.6097439116520498
+      ],
+      "current_mondrian_1p": {
+        "empirical_coverage_percent": 76.93186955668723,
+        "active_coverage_percent": 67.88333333333333,
+        "inactive_coverage_percent": 79.26118994754964,
+        "mean_prediction_set_size": 0.9840144671631224,
+        "empty_set_count": 1874,
+        "singleton_set_count": 115357,
+        "two_label_set_count": 0,
+        "n_samples": 117231
+      },
+      "wf_aps_mondrian_fixedT": {
+        "empirical_coverage_percent": 94.21569380112768,
+        "active_coverage_percent": 89.41666666666667,
+        "inactive_coverage_percent": 95.45108386695412,
+        "mean_prediction_set_size": 1.449352133821259,
+        "empty_set_count": 0,
+        "singleton_set_count": 64553,
+        "two_label_set_count": 52678,
+        "n_samples": 117231
+      },
+      "wf_aps_mondrian_refitT": {
+        "empirical_coverage_percent": 94.21569380112768,
+        "active_coverage_percent": 89.41666666666667,
+        "inactive_coverage_percent": 95.45108386695412,
+        "mean_prediction_set_size": 1.449352133821259,
+        "empty_set_count": 0,
+        "singleton_set_count": 64553,
+        "two_label_set_count": 52678,
+        "n_samples": 117231
+      },
+      "wf_mondrian_1p_refitT": {
+        "empirical_coverage_percent": 94.21569380112768,
+        "active_coverage_percent": 89.41666666666667,
+        "inactive_coverage_percent": 95.45108386695412,
+        "mean_prediction_set_size": 1.449352133821259,
+        "empty_set_count": 0,
+        "singleton_set_count": 64553,
+        "two_label_set_count": 52678,
+        "n_samples": 117231
+      }
+    },
+    "2024": {
+      "n_samples": 30950,
+      "pool_rows": 360204,
+      "temperature_refit": 2.5287463665008545,
+      "aps_marginal_quantile": 0.8468723869224102,
+      "aps_quantiles": [
+        0.8659398300038326,
+        0.8075557788728311
+      ],
+      "one_minus_p_quantiles": [
+        0.7318796600076651,
+        0.6151115577456623
+      ],
+      "current_mondrian_1p": {
+        "empirical_coverage_percent": 66.07108239095315,
+        "active_coverage_percent": 65.93419716964233,
+        "inactive_coverage_percent": 66.23248609448707,
+        "mean_prediction_set_size": 0.981389337641357,
+        "empty_set_count": 576,
+        "singleton_set_count": 30374,
+        "two_label_set_count": 0,
+        "n_samples": 30950
+      },
+      "wf_aps_mondrian_fixedT": {
+        "empirical_coverage_percent": 86.78513731825525,
+        "active_coverage_percent": 86.55878664835492,
+        "inactive_coverage_percent": 87.05203126100119,
+        "mean_prediction_set_size": 1.4565751211631663,
+        "empty_set_count": 0,
+        "singleton_set_count": 16819,
+        "two_label_set_count": 14131,
+        "n_samples": 30950
+      },
+      "wf_aps_mondrian_refitT": {
+        "empirical_coverage_percent": 86.78513731825525,
+        "active_coverage_percent": 86.55878664835492,
+        "inactive_coverage_percent": 87.05203126100119,
+        "mean_prediction_set_size": 1.4565751211631663,
+        "empty_set_count": 0,
+        "singleton_set_count": 16819,
+        "two_label_set_count": 14131,
+        "n_samples": 30950
+      },
+      "wf_mondrian_1p_refitT": {
+        "empirical_coverage_percent": 86.78513731825525,
+        "active_coverage_percent": 86.55878664835492,
+        "inactive_coverage_percent": 87.05203126100119,
+        "mean_prediction_set_size": 1.4565751211631663,
+        "empty_set_count": 0,
+        "singleton_set_count": 16819,
+        "two_label_set_count": 14131,
+        "n_samples": 30950
+      }
+    },
+    "2025": {
+      "n_samples": 11418,
+      "pool_rows": 391154,
+      "temperature_refit": 2.5754244327545166,
+      "aps_marginal_quantile": 0.8465390930694535,
+      "aps_quantiles": [
+        0.8653862386068873,
+        0.8094006552607085
+      ],
+      "one_minus_p_quantiles": [
+        0.7307724772137747,
+        0.618801310521417
+      ],
+      "current_mondrian_1p": {
+        "empirical_coverage_percent": 68.26939919425469,
+        "active_coverage_percent": 65.34446764091858,
+        "inactive_coverage_percent": 73.23411292227735,
+        "mean_prediction_set_size": 0.9830092835873183,
+        "empty_set_count": 194,
+        "singleton_set_count": 11224,
+        "two_label_set_count": 0,
+        "n_samples": 11418
+      },
+      "wf_aps_mondrian_fixedT": {
+        "empirical_coverage_percent": 87.86127167630057,
+        "active_coverage_percent": 86.40222686151705,
+        "inactive_coverage_percent": 90.33782187573824,
+        "mean_prediction_set_size": 1.443335084953582,
+        "empty_set_count": 0,
+        "singleton_set_count": 6356,
+        "two_label_set_count": 5062,
+        "n_samples": 11418
+      },
+      "wf_aps_mondrian_refitT": {
+        "empirical_coverage_percent": 87.86127167630057,
+        "active_coverage_percent": 86.40222686151705,
+        "inactive_coverage_percent": 90.33782187573824,
+        "mean_prediction_set_size": 1.443335084953582,
+        "empty_set_count": 0,
+        "singleton_set_count": 6356,
+        "two_label_set_count": 5062,
+        "n_samples": 11418
+      },
+      "wf_mondrian_1p_refitT": {
+        "empirical_coverage_percent": 87.86127167630057,
+        "active_coverage_percent": 86.40222686151705,
+        "inactive_coverage_percent": 90.33782187573824,
+        "mean_prediction_set_size": 1.443335084953582,
+        "empty_set_count": 0,
+        "singleton_set_count": 6356,
+        "two_label_set_count": 5062,
+        "n_samples": 11418
+      }
+    }
+  },
+  "overall": {
+    "current_mondrian_1p": {
+      "n_samples": 392879,
+      "empirical_coverage_percent": 72.53072829038966,
+      "mean_prediction_set_size": 0.9838194456817494,
+      "empty_set_count": 6357,
+      "two_label_set_count": 0
+    },
+    "wf_aps_mondrian_fixedT": {
+      "n_samples": 392879,
+      "empirical_coverage_percent": 87.3808475383006,
+      "mean_prediction_set_size": 1.3482700780647476,
+      "empty_set_count": 1022,
+      "two_label_set_count": 137850
+    },
+    "wf_aps_mondrian_refitT": {
+      "n_samples": 392879,
+      "empirical_coverage_percent": 87.3808475383006,
+      "mean_prediction_set_size": 1.3482700780647476,
+      "empty_set_count": 1022,
+      "two_label_set_count": 137850
+    },
+    "wf_mondrian_1p_refitT": {
+      "n_samples": 392879,
+      "empirical_coverage_percent": 86.7356107096587,
+      "mean_prediction_set_size": 1.3381600950928911,
+      "empty_set_count": 881,
+      "two_label_set_count": 133737
+    }
+  }
+}

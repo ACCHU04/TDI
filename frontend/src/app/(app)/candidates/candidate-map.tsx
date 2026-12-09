@@ -12,6 +12,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 
 import {
   candidateStateLabel,
@@ -77,6 +78,7 @@ function CandidateTooltip({
 }
 
 export function CandidateMap({ items }: { items: Candidate[] }) {
+  const reducedMotion = usePrefersReducedMotion();
   const points: CandidatePoint[] = items
     .filter(
       (candidate) =>
@@ -165,7 +167,8 @@ export function CandidateMap({ items }: { items: Candidate[] }) {
                     fill={stateColors[state]}
                     stroke="#ffffff"
                     strokeWidth={2}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={320}
                   />
                 ))}
               </ScatterChart>

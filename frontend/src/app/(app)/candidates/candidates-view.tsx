@@ -177,6 +177,7 @@ export function CandidatesView({
             note="Label-blind review aids"
             icon={FlaskConical}
             tone="blue"
+            emphasis
           />
           <MetricCard
             label="ACTIVE only"
@@ -541,6 +542,9 @@ function CandidateDetail({ candidate }: { candidate?: Candidate }) {
   const policy = candidatePolicy(candidate);
   const stateLabel = candidateStateLabel(candidate.conformal_state);
   const setLabel = setLabels[candidateStateSet(candidate.conformal_state)];
+  const isGwasTrait =
+    candidate.disease_id === "EFO_0004875" ||
+    candidate.disease_id === "EFO_0011011";
 
   return (
     <Card className="overflow-hidden">
@@ -561,6 +565,13 @@ function CandidateDetail({ candidate }: { candidate?: Candidate }) {
           {candidate.disease_name} ·{" "}
           <span className="font-mono text-xs">{candidate.disease_id}</span>
         </p>
+        {isGwasTrait ? (
+          <p className="mt-2 rounded-md border border-amber/30 bg-amber-soft px-3 py-2 text-xs leading-5 text-[#7c521a]">
+            This Open Targets label is a GWAS-style trait, not a clinical
+            diagnosis. The candidate is retained unchanged in the frozen review
+            set.
+          </p>
+        ) : null}
       </div>
 
       <div className="space-y-5 p-5">
@@ -696,7 +707,7 @@ function DetailItem({
 }) {
   return (
     <div className={className}>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
+      <dt className="text-xs font-medium text-muted">
         {label}
       </dt>
       <dd
@@ -783,21 +794,29 @@ function CandidateNotes({ notes }: { notes: string[] }) {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-border/80 px-5 py-4">
-        <ShieldCheck className="size-4 text-purple" aria-hidden />
-        <h2 className="text-base font-semibold">Evidence notes</h2>
-      </div>
-      <ul className="grid gap-3 p-5 text-sm leading-6 text-muted md:grid-cols-2">
-        {notes.map((note) => (
-          <li key={note} className="flex gap-2">
-            <span
-              aria-hidden
-              className="mt-2 size-1.5 shrink-0 rounded-full bg-purple"
-            />
-            <span>{publicText(note)}</span>
-          </li>
-        ))}
-      </ul>
+      <h2 className="sr-only">Evidence notes</h2>
+      <details open>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 border-b border-border/80 px-5 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2 text-base font-semibold">
+            <ShieldCheck className="size-4 text-purple" aria-hidden />
+            Evidence notes
+          </span>
+          <span className="text-xs font-normal text-muted">
+            {notes.length} notes
+          </span>
+        </summary>
+        <ul className="grid gap-3 p-5 text-sm leading-6 text-muted md:grid-cols-2">
+          {notes.map((note) => (
+            <li key={note} className="flex gap-2">
+              <span
+                aria-hidden
+                className="mt-2 size-1.5 shrink-0 rounded-full bg-purple"
+              />
+              <span>{publicText(note)}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </Card>
   );
 }

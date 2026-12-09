@@ -153,10 +153,11 @@ export function OverviewSections({
           {evaluationScopeLine}
         </p>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {overview.metrics.map((metric) => (
+          {overview.metrics.map((metric, index) => (
             <MetricCard
               key={metric.key}
               label={metric.label}
+              emphasis={index === 0}
               value={metric.value == null ? "—" : formatCount(metric.value)}
               note={
                 <span className="inline-flex flex-wrap items-center gap-1.5">

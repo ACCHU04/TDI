@@ -28,6 +28,14 @@ from src import config
 
 ARTIFACT_DIR = config.ROOT / "models" / "fusion_v1_reproduction"
 FULL_ARTIFACT_DIR = config.ROOT / "models" / "fusion_v1_full"
+
+
+def _latest_walkforward_artifact() -> Path:
+    paths = sorted((config.ROOT / "models").glob("fusion_v1_full_walkforward_*"))
+    return paths[-1] if paths else config.ROOT / "models" / "fusion_v1_full_walkforward"
+
+
+WALKFORWARD_ARTIFACT_DIR = _latest_walkforward_artifact()
 CACHE_DIR = config.ROOT / "outputs" / "fusion_v1_reproduction"
 
 CHEMBERTA_NAME = "DeepChem/ChemBERTa-77M-MLM"
@@ -319,20 +327,89 @@ def _set_label(included: Sequence[bool], labels: Sequence[str] = LABELS) -> str:
     return "|".join(selected)
 
 
-def conformal_sets(probabilities: Sequence[float], calibration: dict) -> dict:
-    """Return marginal and class-conditional sets from saved calibration quantiles."""
+def _aps_scores(probabilities: np.ndarray, u: float = 0.5) -> np.ndarray:
+    """Adaptive prediction-set scores for a binary probability vector."""
+    other = 1.0 - probabilities
+    return np.where(probabilities >= other, u * probabilities, other + u * probabilities)
+
+
+def select_calibration(calibration: dict, year: int | float | None = None) -> dict:
+    """Resolve a year-specific walk-forward calibration when one is present.
+
+    Without a ``walkforward`` block this returns the input unchanged. For a
+    walk-forward artifact, ``year=None`` uses the latest saved schedule, a
+    pre-2020 year falls back to the fixed calibration, and later years use the
+    latest saved year.
+    """
+    schedule = calibration.get("walkforward")
+    if not isinstance(schedule, dict):
+        return calibration
+    years = schedule.get("years")
+    if not isinstance(years, dict) or not years:
+        return calibration
+
+    effective_year = None
+    entry = None
+    if year is None:
+        entry = schedule.get("latest")
+        effective_year = schedule.get("latest_year")
+    else:
+        target = int(year)
+        entry = years.get(str(target))
+        if entry is None:
+            known = sorted(int(y) for y in years)
+            if target < known[0]:
+                return calibration
+            entry = schedule.get("latest")
+            effective_year = schedule.get("latest_year")
+        else:
+            effective_year = target
+    if not isinstance(entry, dict):
+        return calibration
+
+    resolved = dict(calibration)
+    resolved.update(
+        {
+            "temperature": float(entry.get("temperature", calibration.get("temperature", 1.0))),
+            "marginal": {"quantile": float(entry["marginal_quantile"])},
+            "mondrian": {"quantiles": list(entry["mondrian_quantiles"])},
+            "score": str(schedule.get("score", "aps")),
+            "aps_u": float(schedule.get("aps_u", 0.5)),
+            "calibration_policy": str(schedule.get("policy", "walkforward_aps_mondrian")),
+            "calibration_year": effective_year,
+        }
+    )
+    return resolved
+
+
+def conformal_sets(
+    probabilities: Sequence[float], calibration: dict, year: int | float | None = None
+) -> dict:
+    """Return marginal and class-conditional sets from saved calibration quantiles.
+
+    ``year`` selects a walk-forward calibration when the calibration JSON
+    contains a ``walkforward`` schedule. Older artifacts without that block keep
+    the original one-minus-probability behaviour.
+    """
+    resolved = select_calibration(calibration, year)
     p = np.asarray(probabilities, dtype=float).reshape(-1)
     if p.shape != (2,) or not np.isfinite(p).all():
         raise ValueError("probabilities must be a finite length-2 vector")
-    marginal_q = float(calibration["marginal"]["quantile"])
-    class_q = calibration["mondrian"]["quantiles"]
+    marginal_q = float(resolved["marginal"]["quantile"])
+    class_q = resolved["mondrian"]["quantiles"]
     if isinstance(class_q, dict):
         class_q = [class_q.get("0", class_q.get(0)), class_q.get("1", class_q.get(1))]
     class_q = np.asarray(class_q, dtype=float).reshape(-1)
     if class_q.shape != (2,) or not np.isfinite(class_q).all():
         raise ValueError("class-conditional quantiles must be a finite length-2 vector")
-    marginal_included = (1.0 - p) <= marginal_q + 1e-12
-    class_included = (1.0 - p) <= class_q + 1e-12
+    score = str(resolved.get("score", "one_minus_p"))
+    if score == "aps":
+        scores = _aps_scores(p, float(resolved.get("aps_u", 0.5)))
+        marginal_included = scores <= marginal_q + 1e-12
+        class_included = scores <= class_q + 1e-12
+    else:
+        marginal_included = (1.0 - p) <= marginal_q + 1e-12
+        class_included = (1.0 - p) <= class_q + 1e-12
     return {
         "marginal": _set_label(marginal_included),
         "class_conditional": _set_label(class_included),
@@ -340,6 +417,8 @@ def conformal_sets(probabilities: Sequence[float], calibration: dict) -> dict:
         "class_conditional_included": class_included.tolist(),
         "marginal_quantile": marginal_q,
         "class_conditional_quantiles": class_q.tolist(),
+        "conformal_score": score,
+        "calibration_year": resolved.get("calibration_year"),
     }
 
 
@@ -371,7 +450,7 @@ class FusionV1Scorer:
         self.temperature = float(self.calibration.get("temperature", 1.0))
         self.device = device
 
-    def score(self, smiles: str, sequence: str) -> dict:
+    def score(self, smiles: str, sequence: str, year: int | float | None = None) -> dict:
         cleaned_smiles = canonicalize_smiles(smiles)
         cleaned_sequence = validate_sequence(sequence)
         compound = self.encoder.encode_compounds([cleaned_smiles])
@@ -379,15 +458,17 @@ class FusionV1Scorer:
         features = np.concatenate([compound[0], protein[0]]).reshape(1, -1)
         scaled = self.scaler.transform(features).astype(np.float32)
 
+        calibration = select_calibration(self.calibration, year)
+        temperature = float(calibration.get("temperature", self.temperature))
         torch = _require_torch()
         with torch.inference_mode():
             tensor = torch.from_numpy(scaled)
             if self.device and self.device != "cpu":
                 tensor = tensor.to(self.device)
             logits = self.head(tensor).detach().cpu().numpy()[0]
-        probabilities = _softmax(logits / max(self.temperature, 1e-6))
+        probabilities = _softmax(logits / max(temperature, 1e-6))
         predicted_index = int(np.argmax(probabilities))
-        sets = conformal_sets(probabilities, self.calibration)
+        sets = conformal_sets(probabilities, calibration)
         return {
             "split": self.split,
             "model_id": self.manifest.get("model_id", "fusion-v1-reproduction"),
@@ -396,6 +477,8 @@ class FusionV1Scorer:
             "p_inactive": float(probabilities[0]),
             "p_active": float(probabilities[1]),
             "predicted_label": LABELS[predicted_index],
-            "temperature": self.temperature,
+            "temperature": temperature,
+            "calibration_policy": calibration.get("calibration_policy"),
+            "calibration_year": calibration.get("calibration_year"),
             **sets,
         }

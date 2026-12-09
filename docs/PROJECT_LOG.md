@@ -1,3 +1,227 @@
+## 2026-12-09 - Reporting correction, documentation housekeeping, UI hierarchy and API timeout
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI` - **Stage / project week:** Week 12 / reporting
+
+**Done:**
+- Added `D-039`: keep the deployed seed-42 full model canonical, disclose the 5-seed observed spread, and treat tuned `0.9043` as exploratory.
+- Corrected the tuning section in `docs/STATUS.md`; replaced the outdated “single-run without repeat-seed” claim.
+- Added 5-seed context to `reports/analysis/fusion_v1_tuning.md`.
+- Documented the two GWAS-style candidate traits in `docs/STATUS.md`; no candidate filtering.
+- Fixed README/AGENTS working paths, README date and canonical `ACCHU04/TDI` links, the empty publication journal, raw italic entities and manual alias provenance.
+- UI: added Instrument Serif display headings, a 20px subhead token, one emphasized metric per view, clearer candidate field labels, a trait caveat on the two GWAS-like rows, collapsible evidence notes, and reduced-motion-aware chart animation.
+- API client: added a 30s default request timeout (60s for scoring) with a retryable `request_timeout` error.
+- No model, threshold, router or artifact changes; `D-037` freeze remains in force.
+
+**Found:**
+- Target-cold 5-seed mean `0.9024 ± 0.0030`, range `[0.8983, 0.9052]`; tuned `0.9043` is inside the range and only `+0.0019` over the mean.
+- Temporal 5-seed mean `0.8026 ± 0.0098`; tuned `0.8022` is flat/slightly lower.
+- The deployed seed-42 `0.8920` is one low draw, not the centre of the configuration's distribution.
+
+**Changed vs plan:** Documentation only. No tuning, retraining, threshold change or artifact replacement.
+
+**Decisions:** `D-039` (reporting correction; do not rewrite locked `D-035`).
+
+**Commits:** None.
+
+**Verification:**
+- Checked quoted values against `reports/analysis/fusion_seed_variance.json` and both full/tuned manifests.
+- `.venv` Python suite: `180 passed, 1 deselected`.
+- Frontend: typecheck and lint clean; `54 passed` across 11 files; production build succeeded.
+- Public-text leakage check passed for 8 routes with the API running.
+
+**Open / next:** Annotation lock and kappa remain the gate for primary work. Tuned promotion requires a separate decision and a like-for-like 5-seed comparison.
+
+**For the owner to understand:** the published `0.8920` is a real deployed result, but the same setup can score about `0.898` to `0.905` depending on the seed. The tuned `0.9043` is within that normal variation, so it is not a proven improvement.
+
+---
+
+## 2026-12-09 - Target-conditioned hybrid and 2020-2025 forward baseline
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; CPU/RTX 3060, cached embeddings - **Stage / project week:** Week 12 / temporal baseline
+
+**Done:**
+- Added `scripts/analysis/temporal_cold_hybrid.py`; it builds ECFP4, target context and out-of-fold target-conditioned Tanimoto features, trains logistic models on pre-2019 temporal rows, and validates on clean 2019 rows.
+- Added `scripts/analysis/temporal_forward_baseline.py`; it trains the same cheap models on pre-2019 rows and evaluates the saved 2020-2025 test split from the tuned artifact. It reports overall, compound-cold and per-year AUC plus a target-cluster paired bootstrap.
+- Excluded the same compound from the target-similarity reference, so the rule cannot score a query from its own training label.
+- Added `D-038`; updated `docs/STATUS.md` and this log.
+
+**Found:**
+- 2019 compound-cold: hybrid AUC `0.8569`, rule `0.8498`, frozen confirm transformer `0.8399`.
+- 2020-2025 forward: train `668,830`; test `392,879`; compound-cold `308,762`; test prevalence `0.4690`, cold `0.5872`.
+- All test: hybrid `0.8210` vs frozen `0.8022`; paired target-cluster gap `+0.0190` [`+0.0018`, `+0.0379`]. Rule `0.8001` vs frozen `-0.0014` [`-0.0196`, `+0.0162`], a tie. Hybrid minus rule `+0.0205` [`+0.0142`, `+0.0277`].
+- Compound-cold: hybrid `0.8204` vs frozen `0.7864`, gap `+0.0339` [`+0.0183`, `+0.0505`]; rule `0.8068`, gap `+0.0203` [`+0.0024`, `+0.0387`].
+- Per-year: frozen wins `2020` (`0.8477` vs `0.8370`), `2023` (`0.8237` vs `0.7726`) and `2025` (`0.7752` vs `0.7576`); hybrid wins `2021`, `2022` and `2024`. The overall advantage is not uniform.
+- Accuracy: hybrid `0.7598` vs frozen `0.7193` on all test; `0.7254` vs `0.7265` on compound-cold. Rule accuracy is not meaningful because it is a ranking score.
+
+**Changed vs plan:** No primary retraining, rethresholding, artifact replacement or router change. This is an isolated secondary baseline. The 2020+ labels are evaluation-only; they are not used for training or rule features. The target-conditioned signal is strong enough to require a regime analysis before any promotion.
+
+**Decisions:** `D-038` (cheap target-conditioned hybrid is the temporal reference challenger).
+
+**Commits:** None.
+
+**Verification:**
+- `py_compile` passed for both scripts.
+- `temporal_cold_hybrid.py` wrote `reports/analysis/temporal_cold_hybrid.{json,md}`.
+- `temporal_forward_baseline.py` wrote `reports/analysis/temporal_forward_baseline.{json,md}` with 300 valid target-cluster bootstrap draws per subset.
+- Full Python suite: `180 passed, 1 deselected`.
+
+**Open / next:** Annotation lock and kappa remain the gate for primary work. After that, investigate why frozen wins 2020 and 2023, and test whether a calibrated hybrid improves operating-point accuracy without hurting AUC. Do not replace the primary model before that review.
+
+**For the owner to understand:** a model that never sees ChemBERTa or ESM beats the frozen transformer on the future-year test overall and on new compounds. The simplest "similar compounds for the same target" rule already ties the transformer overall. The transformer still wins 2020 and 2023, so this is not a blanket win, but it is strong evidence that the transformer is not earning its cost on temporal data.
+
+---
+
+## 2026-12-09 - Prevalence-aware temporal accuracy, compound-cold baseline, annotation freeze
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; RTX 3060 CUDA, cached embeddings - **Stage / project week:** Week 12 / temporal diagnosis and Week 11 annotation gate
+
+**Done:**
+- Added `scripts/analysis/temporal_accuracy_diagnostics.py`; it reports prevalence, majority floor, accuracy lift, AUC, per-year test metrics, compound/target novelty, calibration-year AUCs and the 2020 boundary check. Outputs: `reports/analysis/temporal_accuracy_diagnostics.{json,md}`.
+- Added `scripts/analysis/temporal_cold_baseline.py`; it trains on pre-2019 temporal rows and validates on clean 2019 rows, with an all-2019 and a compound-cold subset. No 2020+ rows are loaded; no transformer embeddings are used by the ECFP/rule baselines.
+- Added `reports/analysis/temporal_conformal_limitation.md` documenting the broken exchangeability and realised coverage.
+- Added `D-037`: freeze the primary Fusion V1 model, thresholds, router, and the conformal state used to draw the Week 11 48-row annotation set until the annotation is locked and kappa is computed.
+- Updated `docs/STATUS.md` with the corrected metrics, baseline result and freeze.
+
+**Found:**
+- The previously reported accuracy gap was inflated by prevalence. Calibration `n=127,926`, prevalence `0.6482`, accuracy `0.9057`, floor `0.6482`, lift `+0.2575`, AUC `0.9622`; test `n=392,879`, prevalence `0.4690`, accuracy `0.7193`, floor `0.5310`, lift `+0.1882`, AUC `0.8022`. Real lift drop: `0.0693`; AUC drop: `0.1600`.
+- Per-year test: `2020` `n=63,313`, prevalence `0.7584`, accuracy `0.8120`, floor `0.7584`, lift `+0.0536`, AUC `0.8477`, new compounds `96.98%`; `2021` `112,772/0.4081/0.6739/0.5919/+0.0820/0.7780/77.51%`; `2022` `57,195/0.7390/0.7244/0.7390/-0.0146/0.7434/97.60%`; `2023` `117,231/0.2047/0.7236/0.7953/-0.0717/0.8237/52.28%`; `2024` `30,950/0.5411/0.6700/0.5411/+0.1289/0.7367/81.88%`; `2025` `11,418/0.6293/0.7179/0.6293/+0.0886/0.7752/98.41%`.
+- `2022` and `2023` are below their majority floors; `2025` has `11,418` rows. The test split is mainly new-compound (`76.2%` unseen compounds) not new-target (`2.1%` unseen targets).
+- `2020` is inside temporal test because `TEMPORAL_CUTOFF=2020` and `year >= cutoff` is assigned to test in `src/network/build_network1.py:157-165`; its high accuracy is a prevalence/boundary effect.
+- Clean 2019 compound-cold harness: train `668,830`; validation `56,080`; cold `53,841`, prevalence `0.7413`. Cold AUC: ECFP-only `0.6887`; ECFP + target-context logistic `0.7799`; target-conditioned Tanimoto rule `0.8498`; target-context + rule rank `0.8549`; frozen confirm transformer `0.8399`. The rule uses pre-2019 labels only and is a strong ranking baseline.
+- Split conformal exchangeability is broken by construction on temporal, so the nominal `90%` guarantee is void, not weakened. Realised coverage: `72.53%` fixed tuned Mondrian; `87.38%` walk-forward APS-Mondrian (deployment simulation, not single-shot).
+
+**Changed vs plan:** No primary retraining, retuning, rethresholding or artifact replacement. The 48-row annotation is treated as in progress and frozen; all new work is secondary analysis. The cold harness and cheap baseline were completed before any transformer hybrid. ECFP bits stay raw; only continuous target-context blocks are scaled.
+
+**Decisions:** `D-037` (freeze primary during Week 11 annotation; secondary experiments only).
+
+**Commits:** None.
+
+**Verification:**
+- `temporal_accuracy_diagnostics.py` ran and wrote both report formats.
+- `temporal_cold_baseline.py` ran after fixing invalid-fingerprint rows and wrote both report formats; 9 invalid-SMILES train rows dropped, 0 validation rows dropped.
+- `py_compile` passed for both new scripts.
+- Full Python suite: `180 passed, 1 deselected`.
+
+**Open / next:** Lock the owner/Abhishek annotations and compute kappa before any primary model, threshold or router change. After that, add a trained target-conditioned hybrid that includes the strong Tanimoto feature, and audit the router if the threshold changes. `2020` coverage and the reliance on prior-year labels remain explicit limitations. No commit or push without owner approval.
+
+**For the owner to understand:** the earlier "18-point accuracy drop" was mostly because the test set has a different mix of active/inactive pairs, not because the model got 18 points worse. The model still ranks future pairs substantially worse (AUC `0.9622` to `0.8022`). A simple "has this target seen a similar compound before?" rule scores `0.8498` on clean 2019 versus `0.8399` for the frozen transformer, so the transformer is not yet earning its cost over that baseline. The 48 annotations must be finished before changing the model underneath them.
+
+---
+
+## 2026-12-09 - Temporal coverage diagnosis and walk-forward Fusion V1 artifact
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; RTX 3060 CUDA, cached embeddings - **Stage / project week:** Week 12 / temporal calibration hardening
+
+**Done:**
+- Added `scripts/analysis/diagnose_temporal_coverage.py`; it reports tuned vs baseline temporal test metrics and Mondrian coverage by year (`2020-2025`) and by confidence bin, without retraining or using test for selection.
+- Added `scripts/analysis/compare_temporal_conformal.py`; it compares fixed one-minus-probability Mondrian, marginal, APS-marginal and APS-Mondrian sets calibrated on 2019 only. Test results are labelled exploratory.
+- Added `scripts/analysis/walkforward_temporal_calibration.py`; each year uses 2019 plus earlier test years only, refits temperature on that expanding pool, and reports fixed-temperature and refit-temperature results.
+- Added `scripts/analysis/build_walkforward_artifact.py`; it copies the tuned artifact to a new directory, writes the year-aware schedule, preserves the fixed recent-1y calibration for audit, and updates manifest/metrics.
+- Extended `FusionV1Scorer.score(..., year=Y)` and `conformal_sets(..., year=Y)` to select a walk-forward calibration. `FusionV1Scorer` without a year uses the latest saved year for the walk-forward artifact; pre-2020 years fall back to the fixed calibration.
+- Added API variant `walkforward`, backed by the latest `models/fusion_v1_full_walkforward_*` artifact. Score requests accept optional `year`; omitting it uses the latest saved year. New tests cover year selection, APS two-label sets, walk-forward status, metrics and explicit-year scoring.
+- Added `D-036`; updated `docs/STATUS.md` and this log.
+
+**Found:**
+- Temporal coverage is low in every test year, not only 2020: current tuned Mondrian coverage is `77.56%` (2020), `69.47%` (2021), `68.33%` (2022), `76.93%` (2023), `66.07%` (2024) and `68.27%` (2025). Baseline coverage is also low in every year.
+- The fixed Mondrian calibration has `0` two-label sets and an empty-set band where neither class is included; its coverage cannot approach `90%` while high-confidence sets remain singleton. APS-Mondrian alone raises overall test coverage from `72.58%` to `75.75%`, still well below target.
+- Walk-forward APS-Mondrian raises the 2020-2025 deployment-simulation coverage from `72.53%` to `87.38%`, with mean set size `1.348`, `1,022` empty sets and `137,850` two-label sets. By year: `81.59%`, `85.17%`, `84.37%`, `94.22%`, `86.79%`, `87.86%`.
+- Temperature refit and fixed temperature produce the same APS-Mondrian sets in this run; the main gain is the expanding calibration pool and APS score, not temperature.
+- 2020 remains the hardest year because only 2019 calibration labels are available; adding 2018 did not improve it (`81.59%` vs `81.60%`).
+
+**Changed vs plan:** The tuned artifact was not overwritten. The improvement is a separate artifact variant with a rolling calibration policy, because a single static calibration cannot represent year-specific shift. No model retraining was needed. The `87.38%` result is a deployment simulation using prior-year labels, not a clean single-shot held-out result.
+
+**Decisions:** `D-036` (separate walk-forward APS-Mondrian artifact, year-aware scorer, API variant).
+
+**Commits:** None for these changes yet.
+
+**Verification:**
+- Full Python suite: `180 passed, 1 deselected`.
+- New artifact: `models/fusion_v1_full_walkforward_20261209T023454Z`; model ID `fusion-v1-walkforward-20261209T023454Z`; status available with no missing files.
+- Reproduced the artifact calibration on the saved test logits: overall `87.38%`, mean set size `1.348`, `1,022` empty sets, `137,850` two-label sets.
+- Smoke-scored the temporal artifact with a dummy encoder, including `year=2025` and default-year selection; both returned the expected walk-forward policy and sets.
+- API tests for `variant=walkforward` status and temporal metrics pass.
+
+**Open / next:** Owner decided on 9 December to keep the walk-forward variant opt-in, not the default packaged/deployed model. The 2020 fold and the reliance on prior-year labels remain explicit limitations. UI display of year-specific calibration and the `/models` stale run-status wording remain open. No commit or push without owner approval.
+
+**For the owner to understand:** the model's confidence sets were too narrow and got worse over time. Instead of retraining, we let the calibration use labels from earlier years, which widened the sets when needed and raised measured coverage from about `73%` to `87%`. It is more honest but less decisive, and it needs an update as new labelled years arrive.
+
+---
+
+## 2026-12-09 - Fusion V1 target-cold and temporal tuning with full per-run outputs
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; RTX 3060 CUDA, cached ChemBERTa + ESM-2 embeddings - **Stage / project week:** Week 12 / model consolidation
+
+**Done:**
+- Added `make_validation_split`, pair metadata attachment, configurable head training and explicit-validation/full-train-refit support in `src/model/train_fusion_v1_reproduction.py`.
+- Built `scripts/analysis/tune_fusion_v1_head.py`: 8-config screen, top-3 confirmation with seeds 1 and 2, final refit on 100% of train, temperature scaling on calib, and one test evaluation.
+- Added per-run saving: every screen, confirm and final run writes `fusion_head.pt`, `scaler.joblib`, `result.json` and `predictions.npz` under `outputs/fusion_v1_tuning/runs/`.
+- Added `--resume`; it reuses only runs whose four output files exist. The earlier aborted run had 8 screen records but no per-run outputs, so those runs were retrained rather than silently skipped.
+- Final artifact: `models/fusion_v1_full_tuned_20261208T223122Z`, model ID `fusion-v1-tuned-20261208T223122Z`. It copies the baseline `random` and `drugcold` heads unchanged, includes tuned target-cold/temporal heads, final test/calib prediction arrays, tuning runs and tuning reports.
+- Added `tests/test_fusion_tuning.py` for protein-disjoint validation, chronological validation, metadata merge, full-train refit and resumable per-run saving.
+- Added `D-035`; updated `docs/STATUS.md` and this log.
+
+**Found:**
+- Target-cold improved: ROC-AUC `0.9043` vs baseline `0.8920`; accuracy `84.16%` vs `83.25%`; Mondrian coverage `93.42%`; empty sets `0`.
+- Temporal ranking was essentially flat: ROC-AUC `0.8022` vs baseline `0.8030`; accuracy `71.93%` vs `71.84%`. Mondrian coverage improved from `70.02%` to `72.53%`, but remains well below nominal `90%`.
+- Temporal empty sets fell from `16,504` to `6,357`; mean Mondrian set size is `0.984`.
+- The temporal calibration selector chose `recent_1y` on internal 2019 validation. Its exploratory test coverage was `72.53%`, close to the `full` policy (`72.26%`) and `recent_2y` (`72.95%`).
+- Protein-disjoint validation AUC (`0.7958-0.8058` across screen configs) is much lower than target-cold test AUC (`0.9043`), so validation is useful for ranking but not an unbiased test estimate.
+- The full run took about 70 minutes; prior 20-30 minute estimate was too optimistic.
+
+**Changed vs plan:** The user asked that every output be retained. The runner now saves every tuning checkpoint, scaler, result and prediction array, not only the final artifact. Resume support was added after the first aborted run.
+
+**Decisions:** `D-035` (split-aware selection, full-train refit, pre-registered temporal calibration, retain every run output).
+
+**Commits:** None for these changes yet.
+
+**Verification:**
+- Full Python test suite: `176 passed, 1 deselected`; targeted tuning/model tests pass.
+- 30 run directories contain all four required files; no missing per-run outputs.
+- `FusionV1Scorer` reports `available=True`, missing `()`; sample scoring loads `random`, `drugcold`, `targetcold` and `temporal`.
+- Artifact contains 4 head checkpoints, 4 scalers, 4 calibration files, 4 metrics files, 2 final prediction NPZ files, manifest, tuning runs and tuning reports.
+
+**Open / next:** Temporal conformal coverage is still below target; the next model-side question is whether the temporal split can support nominal coverage at all, not whether another MLP configuration will close a 17-point gap. Packaging/UI can be updated to the tuned artifact after a decision to replace the primary model. No commit or push without owner approval.
+
+**For the owner to understand:** the tuned `targetcold` model is genuinely better on the held-out test split; the tuned `temporal` model did not improve ranking, and its confidence sets are still too small to reach 90% coverage. Every training run is now saved, so an interruption no longer loses work.
+
+---
+
+## 2026-12-07 - Subsection-level term locations, nearest-hit distance and raw hit snippets
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI`; local rebuild from cached text - **Stage / project week:** Week 11 / annotation support
+
+**Done:**
+- Refined `scripts/week11/build_term_location_index.py` to retain every drug/gene hit as a document offset with the actual JATS subsection path and display label. Same-subsection co-occurrence now uses subsection IDs, not the coarse section name.
+- Added `nearest_drug_gene_char_distance` and `nearest_drug_gene_pair`. The distance is the gap between the nearest drug and gene hit edges in normalized document text; `0` means overlap and `null` means one side has no hits.
+- Refined `scripts/week11/annotate_week11.py` to show every hit in document order with about 200 characters either side, unfiltered and unranked. Raw snippets are generated locally from the cached text and are not stored in the committed index.
+- Added `tests/test_week11_term_location_index.py` for document offsets, snippet radius, subsection attribution, all-hit document order, same-subsection co-occurrence and nearest distance.
+- Rebuilt the index with `--cache-only`: still 48 rows, 37 `full_text_xml` and 11 `abstract_json_only`. New hashes: CSV `49469b716f7846d15904ffb5fcb53df831877fe9d0ca3cef3c50efd9a22420a0`; JSON `c2d9614ee501280ec827ff87b6774629242a643723560a39a2596be3f41fb187`; manifest `9b5319e9d34ad1630e9fac4baae510f7cb92d2b6ae57d97d30493d57abd3c74e`.
+- Added `D-034`; updated `scripts/week11/README.md`, `docs/STATUS.md` and this log.
+
+**Found:**
+- The old section-level `co-occurrence sections: methods` was a false positive on a long Nature paper. The drug hit was in `METHODS — Heroin Self-Administration Behavior.` and the gene hit was in `METHODS — Serotonin and Opioid Receptor Functional Assays.`, 15,301 characters apart. The rebuilt row reports no same-subsection co-occurrence.
+- The paper has 38 extracted sections, so flattening to `methods` hid the actual location.
+- Raw snippet text should not be committed: the index keeps offsets, and the local tool reconstructs snippets from cache.
+
+**Changed vs plan:** The index schema moves from section-level co-occurrence to subsection-level co-occurrence. It adds all hit spans, subsection summaries, nearest-hit distance and a schema version. The tool adds a snippet list; it still does not rank or select hits.
+
+**Decisions:** `D-034` refines `D-033`; all label-free and no-verdict rules remain.
+
+**Commits:** None for these changes yet.
+
+**Verification:**
+- Targeted pytest: `33 passed` for `tests/test_week11_pipeline.py`, `tests/test_annotation_agreement.py`, `tests/test_annotation_preflight.py`, `tests/test_retrieval_pipeline.py` and `tests/test_week11_term_location_index.py`.
+- Row 1 payload: 38 sections, 5 snippets, drug subsection `METHODS — Heroin Self-Administration Behavior.`, gene subsections include `METHODS — Serotonin and Opioid Receptor Functional Assays.`, same-subsection co-occurrence `[]`, nearest gap `15,301`.
+- All 48 tool payloads checked: 598 snippets, zero term/section/snippet-range mismatches; 30 rows have no nearest pair because one side has no hits, and 4 rows have a same-subsection co-occurrence.
+- Headless Chrome render confirmed the restarted tool displays the snippet section and nearest-distance text.
+- Index and manifest rebuilt from cache; no strategy file read.
+
+**Open / next:** The OWNER tool is restarted on the new index at `http://127.0.0.1:8765` (48 rows, 0 completed); leave Abhishek alone and continue annotation. The 11 abstract-only rows still have no full-text subsection parse.
+
+**For the owner to understand:** the tool now shows the exact subsection, how far apart the nearest drug and gene hits are, and the raw text around every hit. It still does not decide relevance; it only makes the locations inspectable.
+
+---
+
 ## 2026-12-07 - Mechanical Week 11 term-location index and annotation tool ready
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI`; local build with read-only Europe PMC fetches - **Stage / project week:** Week 11 / annotation support

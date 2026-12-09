@@ -1,7 +1,10 @@
 {
-  "generated_at_utc": "2026-12-07T16:27:56Z",
+  "generated_at_utc": "2026-12-07T18:34:22Z",
   "tool": "scripts/week11/build_term_location_index.py",
   "purpose": "Mechanical term-location index for Week 11 blinded annotation. Reports where drug/gene terms appear; no labels, no interpretation.",
+  "schema_version": 2,
+  "hit_snippet_radius_chars": 200,
+  "hit_distance_basis": "gap between nearest drug/gene hit edges in normalized document text; 0=overlap",
   "inputs": {
     "blinded_sheet": "outputs/week11/retrieval_runs/20261202T064516Z/retrieval_annotation_sheet.csv",
     "blinded_sheet_sha256": "6b0c0d9e1d64a05297db95d69248b2c6fb27e900a4febcddf598430874177612",
@@ -12,9 +15,9 @@
   },
   "outputs": {
     "index_csv": "reports/week11/term_location_index.csv",
-    "index_csv_sha256": "d93f850e20e48c6a914e26c960ebaf93e61459f56dec97036531e3760bcfa5dd",
+    "index_csv_sha256": "49469b716f7846d15904ffb5fcb53df831877fe9d0ca3cef3c50efd9a22420a0",
     "index_json": "reports/week11/term_location_index.json",
-    "index_json_sha256": "5adf6322478262f9b7cf98d9ca9ab50f78da0b0d60491e353c14b8dc1777d3b7"
+    "index_json_sha256": "c2d9614ee501280ec827ff87b6774629242a643723560a39a2596be3f41fb187"
   },
   "cache_dir": "outputs/week11/retrieval_runs/20261202T064516Z/fulltext_cache",
   "rows": 48,
