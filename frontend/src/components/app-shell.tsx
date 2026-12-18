@@ -205,8 +205,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <a
                   className="inline-flex items-center gap-1.5 font-semibold text-blue underline-offset-4 hover:underline"
                   href="/#about"
-                  target="_blank"
-                  rel="noreferrer"
                 >
                   <ShieldCheck className="size-3.5" aria-hidden />
                   About &amp; scientific boundaries

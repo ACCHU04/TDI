@@ -67,3 +67,4 @@ exports/
 
 # Locally rendered completion-plan PDF supplied outside the source tree
 docs/plans/final_completion_plan.pdf
+.vercel/

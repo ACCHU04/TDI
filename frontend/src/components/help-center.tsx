@@ -241,7 +241,7 @@ export function HelpCenter({
 
           <SheetClose asChild>
             <Button variant="secondary" full asChild>
-              <a href="/#about" target="_blank" rel="noreferrer">
+              <a href="/#about">
                 Read provenance and boundaries
               </a>
             </Button>

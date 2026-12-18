@@ -1,3 +1,36 @@
+## 2026-12-18 - Public hardening deployed and internal links corrected
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI` - **Stage / project week:** Week 12 / public deployment hardening
+
+**Done:**
+- Committed and pushed the owner-authorized hardening set as `0af45d3 feat: harden public dashboard and clarify review flow`.
+- Added Vercel build-time `NEXT_PUBLIC_ENABLE_LIVE_SCORING=false` to production and preview.
+- Deployed `0af45d3` to Vercel production as `dpl_7DfRVAJ6ngVNrYrCaHExJ51CAvMr` (`https://trustdti-24bdoopej-acchu04s-projects.vercel.app`), aliased to `https://trustdti.vercel.app`.
+- Fixed the remaining internal `/#about` links in the app shell and help center so they open in the same tab.
+- Updated `docs/STATUS.md` with the live deployment and environment state.
+
+**Found:**
+- Direct Vercel CLI upload failed with `missing_archive` / `Request Entity Too Large`; local `vercel build` hit a Windows symlink `EPERM`. A clean staging copy with only `frontend/` and project settings deployed successfully with `--archive=tgz`.
+- Live checks returned `200` for `/`, `/robots.txt`, `/disease`, `/candidates` and `/scoring`; all had `X-Robots-Tag: noindex, nofollow`.
+- Live scoring HTML no longer renders the live pair form; it shows the precomputed panel instead.
+- Azure CLI management is still blocked by `AADSTS530035`, so ACA env/image changes remain pending.
+
+**Changed vs plan:** Deploy was retried via clean staging after the normal CLI upload/build paths failed; an internal-link regression found during live verification was fixed before final deployment.
+
+**Decisions:** No research decision. `D-040` remains a draft and `D-037` freeze remains in force.
+
+**Commits:** Hardening commit `0af45d3` was already pushed; the internal-link fix and deployment documentation are included in the follow-up commit (see `git log`).
+
+**Verification:**
+- Frontend after internal-link fix: `npm run typecheck`, `npm run lint` and `npm run build` passed.
+- Live Vercel noindex, robots, route and scoring checks passed after the production deployment.
+
+**Open / next:** Set `TRUSTDTI_ENABLE_LIVE_SCORING=false` and `TRUSTDTI_ENABLE_DOCS=false` on the Container App when Azure management access is restored. Annotation lock and kappa remain the gate for primary research work.
+
+**For the owner to understand:** the public dashboard is now live with the hardening applied. Azure backend flags are the only deployment item still blocked; the AI disclosure and research conclusions have not changed.
+
+---
+
 ## 2026-12-18 - Public-surface hardening and Vercel linkfix deployment
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI` - **Stage / project week:** Week 12 / public deployment hardening
@@ -31,7 +64,7 @@
 
 **Open / next:** Set `TRUSTDTI_ENABLE_LIVE_SCORING=false` and `TRUSTDTI_ENABLE_DOCS=false` on the Container App when Azure management access is restored; `NEXT_PUBLIC_ENABLE_LIVE_SCORING=false` is applied to the Vercel build. Annotation lock and kappa remain the gate for primary research work.
 
-**For the owner to understand:** the public site is live and now points users into the dashboard without opening new tabs. The hardening work is verified locally but not yet deployed; the public build must use stored predictions, not live pair scoring, and the AI disclosure must stay hidden until you approve it.
+**For the owner to understand:** the public site is live and now points users into the dashboard without opening new tabs. The hardening work was verified locally in this entry and deployed in the following entry; the public build must use stored predictions, not live pair scoring, and the AI disclosure must stay hidden until you approve it.
 
 ---
 
