@@ -17,7 +17,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Body, FastAPI, Path, Query, Request
+from fastapi import APIRouter, Body, FastAPI, HTTPException, Path, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -63,6 +63,13 @@ def _origins() -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def _env_flag(name: str, default: bool = True) -> bool:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _request_id(request: Request) -> str | None:
     return getattr(request.state, "request_id", None)
 
@@ -82,22 +89,26 @@ def _error(request: Request, status: int, body: ApiErrorBody) -> JSONResponse:
 
 
 def create_app() -> FastAPI:
+    docs_enabled = _env_flag("TRUSTDTI_ENABLE_DOCS")
+    live_scoring_enabled = _env_flag("TRUSTDTI_ENABLE_LIVE_SCORING")
+
     application = FastAPI(
         title="TrustDTI local API",
         version=API_VERSION,
         description=(
-            "Read-only local API for the TrustDTI research dashboard. It serves "
-            "existing processed artifacts; it does not run retrieval, open sealed "
+            "Read-only API for the TrustDTI research dashboard. It serves "
+            "existing processed artifacts; it does not run retrieval, open held-out "
             "cases or read blinded annotation sheets."
         ),
-        docs_url="/docs",
-        redoc_url="/redoc",
+        docs_url="/docs" if docs_enabled else None,
+        redoc_url="/redoc" if docs_enabled else None,
+        openapi_url="/openapi.json" if docs_enabled else None,
     )
     application.add_middleware(
         CORSMiddleware,
         allow_origins=_origins(),
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "OPTIONS"] if live_scoring_enabled else ["GET", "OPTIONS"],
         allow_headers=["*"],
     )
 
@@ -270,6 +281,14 @@ def create_app() -> FastAPI:
 
     @router.post("/fusion/score", response_model=Envelope[FusionScoreData], tags=["fusion"])
     def fusion_score(request: Request, payload: Annotated[FusionScoreRequest, Body()]):
+        if not live_scoring_enabled:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": "live_scoring_disabled",
+                    "message": "Live pair scoring is disabled in this deployment.",
+                },
+            )
         data = services.fusion_score(
             payload.split,
             payload.smiles,
@@ -285,6 +304,14 @@ def create_app() -> FastAPI:
 
     @router.post("/fusion/score-candidate", response_model=Envelope[FusionScoreData], tags=["fusion"])
     def fusion_score_candidate(request: Request, payload: Annotated[FusionScoreCandidateRequest, Body()]):
+        if not live_scoring_enabled:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": "live_scoring_disabled",
+                    "message": "Live pair scoring is disabled in this deployment.",
+                },
+            )
         data = services.fusion_score_candidate(
             payload.split,
             payload.candidate_id,
@@ -304,7 +331,7 @@ def create_app() -> FastAPI:
         return {
             "service": "trustdti-api",
             "version": API_VERSION,
-            "docs": "/docs",
+            "docs": "/docs" if docs_enabled else None,
             "health": "/api/health",
         }
 

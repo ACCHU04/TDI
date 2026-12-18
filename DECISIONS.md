@@ -371,3 +371,13 @@ The contributed state is committed as `3d71055` with author Acchutha KS. The ChE
 **Evidence.** `reports/analysis/fusion_seed_variance.json` (`experiment_a_full_dataset`; seeds 1-5; `ddof=1`); `reports/analysis/fusion_seed_variance.md`; `models/fusion_v1_full/manifest.json`; `models/fusion_v1_full_tuned_20261208T223122Z/manifest.json`; `reports/analysis/fusion_v1_tuning.md`; `docs/STATUS.md`; `docs/PROJECT_LOG.md`. The 5-seed target-cold range is `[0.8983, 0.9052]`; the tuned `0.9043` falls inside it. The target-cold test set spans only 347 unseen proteins, so seed sensitivity is expected.
 
 **Status.** LOCKED as a reporting correction. No artifact, threshold, router, API or scoring change. `D-037` freeze remains in force. If the owner later promotes the tuned artifact, report `0.9043` as a new deployed-model metric only after a separate decision and a like-for-like 5-seed comparison.
+
+## D-040 - 2026-12-18 - DRAFT: disclose AI-assisted interface and documentation work
+
+**Decision.** Publish a short About-page disclosure stating that parts of the dashboard code and documentation were drafted with AI coding assistants, while the research owner reviewed and approved the scientific decisions, data handling and reported results. State explicitly that AI tools did not label pairs, adjudicate disagreements or generate reported study outcomes. Keep the disclosure gated behind `NEXT_PUBLIC_SHOW_AI_DISCLOSURE=true` until Dr. Hegde approves publication.
+
+**Why.** The public interface and API are AI-assisted implementation artefacts, but the scientific claims and labels are human-owned. A visible, bounded disclosure prevents readers from assuming either that all code was hand-written or that AI tools participated in evidence adjudication. Gating keeps unapproved wording out of the public build while preserving an auditable draft.
+
+**Evidence.** `frontend/src/app/(app)/about/about-view.tsx` gated `AI-assisted development` section; this decision entry. No annotation file, sealed case, model artifact or reported metric changes.
+
+**Status.** DRAFT ONLY. Do not publish the About disclosure until Dr. Hegde approves the wording. This entry does not alter `D-037` or any scientific result.

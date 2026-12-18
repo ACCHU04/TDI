@@ -27,6 +27,16 @@ export const metadata: Metadata = {
   description:
     "A research dashboard for comparing measured, curated, and predicted drug–target evidence without hiding uncertainty.",
   applicationName: "TrustDTI",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  openGraph: {
+    title: "TrustDTI · Evidence-aware DTI triage",
+    description:
+      "A research dashboard for comparing measured, curated, and predicted drug–target evidence without hiding uncertainty.",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {

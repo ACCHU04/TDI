@@ -1,3 +1,40 @@
+## 2026-12-18 - Public-surface hardening and Vercel linkfix deployment
+
+**Where:** Windows 11 workstation `E:\Project\Trust_DTI` - **Stage / project week:** Week 12 / public deployment hardening
+
+**Done:**
+- Redeployed the clean `544137a` frontend and then the static showcase linkfix to `https://trustdti.vercel.app`. The landing-page app links now open in the same tab, the header says `Open dashboard`, and the prototype launch goes to `/candidates`.
+- Added an explicit `Open candidate triage` button to the selected disease detail in Disease Explorer. The intended review path is now disease context → candidate triage, not a new homepage search control.
+- Added API feature flags: `TRUSTDTI_ENABLE_DOCS=false` disables `/docs`, `/redoc` and `/openapi.json`; `TRUSTDTI_ENABLE_LIVE_SCORING=false` disables the two Fusion POST routes and removes POST from CORS. GET routes remain read-only.
+- Added `robots.ts`, per-page noindex metadata and an `X-Robots-Tag: noindex, nofollow` header. Added the same robots meta tag to the static showcase.
+- Added API field-name snapshot tests, public-mode/route-surface tests and a frontend public-label test.
+- Added `D-040` as a DRAFT AI-assisted-development disclosure. It stays unpublished until Dr. Hegde approves the wording.
+- Documented the public/local feature-flag profiles in `docs/DEPLOY_AZURE.md`.
+
+**Found:**
+- The live Vercel project had been missing under `acchu04s-projects`; it was recreated with `rootDirectory=frontend`, SSO protection disabled and `NEXT_PUBLIC_API_BASE_URL` set for production/preview.
+- The live Azure backend answered `/api/health` with `200` and returned the expected Vercel origin in CORS; cold starts take 17-26 seconds.
+- Azure CLI management remained blocked by `AADSTS530035`, so no Azure Container App env or image was changed.
+- The 48-row annotation sheets still do not support the claimed 11 annotated rows; public copy says annotation is in progress.
+
+**Changed vs plan:** The earlier local-prep-only plan was superseded by the owner's explicit redeploy instruction, then by the owner's explicit commit-and-deploy instruction for the full hardening set.
+
+**Decisions:** `D-040` draft: disclose AI-assisted implementation only after owner approval; the disclosure never covers pair labelling, adjudication or study outcomes. `D-037` freeze remains in force.
+
+**Commits:** Committed and pushed to `origin/main` in the owner-authorized deployment pass; see `git log` for the exact hash.
+
+**Verification:**
+- Python: `187 passed, 1 deselected` (`pytest -q`); targeted new API/navigation tests `4 passed`.
+- Frontend: `npm run typecheck`, `npm run lint`, `npm run test -- --run` (`57 passed` across 12 files), `npm run build`, and `npm run build-storybook -- --quiet` all succeeded.
+- Live Vercel checks: `/`, `/disease`, `/candidates`, `/router`, `/models` and `/scoring` returned `200`; `/about` and `/overview` redirect to the homepage anchors. Final linkfix homepage HTML contains no `target="_blank"`.
+- `git diff --check` clean after EOF whitespace cleanup.
+
+**Open / next:** Set `TRUSTDTI_ENABLE_LIVE_SCORING=false` and `TRUSTDTI_ENABLE_DOCS=false` on the Container App when Azure management access is restored; `NEXT_PUBLIC_ENABLE_LIVE_SCORING=false` is applied to the Vercel build. Annotation lock and kappa remain the gate for primary research work.
+
+**For the owner to understand:** the public site is live and now points users into the dashboard without opening new tabs. The hardening work is verified locally but not yet deployed; the public build must use stored predictions, not live pair scoring, and the AI disclosure must stay hidden until you approve it.
+
+---
+
 ## 2026-12-09 - Reporting correction, documentation housekeeping, UI hierarchy and API timeout
 
 **Where:** Windows 11 workstation `E:\Project\Trust_DTI` - **Stage / project week:** Week 12 / reporting

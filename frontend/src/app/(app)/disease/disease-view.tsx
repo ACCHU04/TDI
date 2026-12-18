@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
   Check,
   Database,
   Dna,
@@ -373,6 +375,12 @@ export function DiseaseDetail({
               {detail.disease.description ||
                 "No description is available in the local disease metadata."}
             </p>
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/candidates">
+                Open candidate triage
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
           </div>
           <dl className="grid shrink-0 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-1">
             <div>

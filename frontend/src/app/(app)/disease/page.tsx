@@ -4,6 +4,7 @@ import { DiseaseContent } from "./disease-content";
 
 export const metadata: Metadata = {
   title: "Disease explorer",
+  robots: { index: false, follow: false },
 };
 
 export default async function DiseasePage({

@@ -1,6 +1,14 @@
 # STATUS: current TrustDTI project state
 
-*Last updated: 2026-12-09. Detailed history is maintained in `PROJECT_LOG.md`.*
+*Last updated: 2026-12-18. Detailed history is maintained in `PROJECT_LOG.md`.*
+
+## Public-surface hardening (18 December 2026)
+
+- Live Vercel: `https://trustdti.vercel.app`, project `acchu04s-projects/trustdti`, root directory `frontend`, SSO protection disabled. Live static showcase links open in the same tab and the prototype launch goes to `/candidates`.
+- Live Azure backend: `https://trustdti-api.nicedune-ca0946fc.uaenorth.azurecontainerapps.io`; `/api/health` is `200` with cold starts around 17-26 seconds. Azure CLI management remains blocked by `AADSTS530035`, so no ACA image or env was changed.
+- Owner-authorized commit/deploy set: API docs/live-scoring flags, `robots.ts`, noindex page metadata, `X-Robots-Tag` header, explicit `Open candidate triage` button in Disease Explorer, contract/public-surface/navigation tests and deployment docs.
+- Public profile still needs env application: `TRUSTDTI_ENABLE_LIVE_SCORING=false`, `TRUSTDTI_ENABLE_DOCS=false` and Vercel build-time `NEXT_PUBLIC_ENABLE_LIVE_SCORING=false`. The AI-disclosure flag stays off until `D-040` is approved.
+- Verification: Python `187 passed, 1 deselected`; frontend typecheck/lint clean, `57` tests passed, Next build and Storybook build succeeded; `git diff --check` clean. Commit and push were made in the owner-authorized deployment pass.
 
 ## One-line state
 

@@ -380,3 +380,22 @@ Roll back to a previous SHA tag with the same command.
   ID and the workflow's `packages: write` permission.
 - **Slow `/api/health`:** expected on a large runtime bundle; use `/` for
   probes and `/api/health` for manual checks.
+
+## Public-mode feature flags (18 December 2026)
+
+The API and frontend now support a read-only public profile:
+
+- Set `TRUSTDTI_ENABLE_LIVE_SCORING=false` on the Container App to disable
+  `POST /api/fusion/score` and `POST /api/fusion/score-candidate`. GET routes
+  remain available. Set it to `true` only for local/live-scoring deployments.
+- Set `TRUSTDTI_ENABLE_DOCS=false` to disable `/docs`, `/redoc` and
+  `/openapi.json`. Keep it enabled only for local development.
+- Set `NEXT_PUBLIC_ENABLE_LIVE_SCORING=false` at Vercel build time to hide the
+  pair-scoring form and show the stored candidate predictions instead. The
+  production Vercel project also carries `NEXT_PUBLIC_API_BASE_URL`.
+- All pages are `noindex, nofollow` via `robots.ts`, page metadata and an
+  `X-Robots-Tag` response header. This is deliberately reversible after
+  supervisor review.
+- The About-page AI-assisted-development disclosure is gated behind
+  `NEXT_PUBLIC_SHOW_AI_DISCLOSURE=true` and is not published until approved
+  under `D-040`.
