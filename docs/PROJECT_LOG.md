@@ -5,7 +5,7 @@
 **Done:**
 - Committed and pushed the owner-authorized hardening set as `0af45d3 feat: harden public dashboard and clarify review flow`.
 - Added Vercel build-time `NEXT_PUBLIC_ENABLE_LIVE_SCORING=false` to production and preview.
-- Deployed `0af45d3` to Vercel production as `dpl_7DfRVAJ6ngVNrYrCaHExJ51CAvMr` (`https://trustdti-24bdoopej-acchu04s-projects.vercel.app`), aliased to `https://trustdti.vercel.app`.
+- Deployed the hardening set to Vercel production as `dpl_497UoT3sSFYvdwJpKuCPXEn7wtdh` (`https://trustdti-b0w7r0x97-acchu04s-projects.vercel.app`), aliased to `https://trustdti.vercel.app`.
 - Fixed the remaining internal `/#about` links in the app shell and help center so they open in the same tab.
 - Updated `docs/STATUS.md` with the live deployment and environment state.
 

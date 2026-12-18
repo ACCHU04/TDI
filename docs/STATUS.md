@@ -4,7 +4,7 @@
 
 ## Public-surface hardening (18 December 2026)
 
-- Live Vercel: `https://trustdti.vercel.app`, project `acchu04s-projects/trustdti`, root directory `frontend`, SSO protection disabled. Production deployment `dpl_7DfRVAJ6ngVNrYrCaHExJ51CAvMr` (`https://trustdti-24bdoopej-acchu04s-projects.vercel.app`) is aliased to the production URL. Static showcase links and footer/help About links open in the same tab; the prototype launch goes to `/candidates`.
+- Live Vercel: `https://trustdti.vercel.app`, project `acchu04s-projects/trustdti`, root directory `frontend`, SSO protection disabled. Production deployment `dpl_497UoT3sSFYvdwJpKuCPXEn7wtdh` (`https://trustdti-b0w7r0x97-acchu04s-projects.vercel.app`) is aliased to the production URL. Static showcase links and footer/help About links open in the same tab; the prototype launch goes to `/candidates`.
 - Live Azure backend: `https://trustdti-api.nicedune-ca0946fc.uaenorth.azurecontainerapps.io`; `/api/health` is `200` with cold starts around 17-26 seconds. Azure CLI management remains blocked by `AADSTS530035`, so no ACA image or env was changed.
 - Owner-authorized commit/deploy set: API docs/live-scoring flags, `robots.ts`, noindex page metadata, `X-Robots-Tag` header, explicit `Open candidate triage` button in Disease Explorer, contract/public-surface/navigation tests and deployment docs.
 - Vercel production/preview now have build-time `NEXT_PUBLIC_ENABLE_LIVE_SCORING=false`; the live deployment uses stored predictions. Azure Container App still needs `TRUSTDTI_ENABLE_LIVE_SCORING=false` and `TRUSTDTI_ENABLE_DOCS=false`. The AI-disclosure flag stays off until `D-040` is approved.
